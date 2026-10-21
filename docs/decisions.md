@@ -1,0 +1,1 @@
+- 2026-10-21: Monorepo with api, web, worker folders. Reason: solo project, pieces change together.
