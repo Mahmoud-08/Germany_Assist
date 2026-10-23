@@ -12,3 +12,4 @@
 - All three set to true: bad or unexpected input is rejected loudly and clearly, and only validated, correctly typed data reaches the code.
 
 - API address lives in VITE_API_URL so it changes in one place when the API moves. Response types are promises to TypeScript, not runtime checks.
+- CORS allows one specific origin (WEB_ORIGIN), not *, so only our own web app can read API responses.
