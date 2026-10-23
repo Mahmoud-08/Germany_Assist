@@ -10,3 +10,5 @@
 - `forbidNonWhitelisted: true`: the request is rejected with a 400 error instead.
 - `transform: true`: the raw JSON becomes a real instance of the DTO class, with types converted (e.g. `"5"` becomes `5` in query params).
 - All three set to true: bad or unexpected input is rejected loudly and clearly, and only validated, correctly typed data reaches the code.
+
+- API address lives in VITE_API_URL so it changes in one place when the API moves. Response types are promises to TypeScript, not runtime checks.
