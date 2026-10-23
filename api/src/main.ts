@@ -14,6 +14,9 @@ async function bootstrap() {
   );
   const config = app.get(ConfigService);
   const port = config.getOrThrow<number>('PORT');
+  app.enableCors({
+    origin: config.getOrThrow<string>('WEB_ORIGIN'),
+  });
   await app.listen(port);
 }
 bootstrap();

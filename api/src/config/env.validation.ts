@@ -1,5 +1,13 @@
 import { plainToInstance } from 'class-transformer';
-import { IsEnum, IsInt, Max, Min, validateSync } from 'class-validator';
+import {
+  IsEnum,
+  IsInt,
+  Max,
+  Min,
+  validateSync,
+  IsString,
+  IsNotEmpty,
+} from 'class-validator';
 
 enum Environment {
   Development = 'development',
@@ -15,6 +23,10 @@ class EnvironmentVariables {
   @Min(1)
   @Max(65535)
   PORT!: number;
+
+  @IsString()
+  @IsNotEmpty()
+  WEB_ORIGIN!: string;
 }
 
 export function validate(config: Record<string, unknown>) {
