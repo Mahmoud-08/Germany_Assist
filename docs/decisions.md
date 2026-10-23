@@ -6,7 +6,10 @@
 - `!` on the env class fields: TypeScript can't see that `plainToInstance` fills them, and we never create the class with `new`. The `!` says "this gets assigned elsewhere". Only safe because of that.
 - Ignored dev-only audit warnings: `npm audit --omit=dev` showed 0, so the warnings are only in dev tooling (Jest, SWC). `--force` does breaking major upgrades (e.g. a new Jest major) that could break the working scaffold for no real gain.
 - `getOrThrow` instead of `get` for PORT: `get` returns `undefined` when missing, which forces a fallback (a guess). `getOrThrow` either works or crashes, so no guessing.
-- ValidationPipe `whitelist: true`: properties the DTO doesn't declare are silently stripped from the request.
-- `forbidNonWhitelisted: true`: those undeclared properties are not stripped, the request is rejected with a 400 error instead.
+- ValidationPipe `whitelist: true`: removes the extra fields in a request.
+- `forbidNonWhitelisted: true`: the request is rejected with a 400 error instead.
 - `transform: true`: the raw JSON becomes a real instance of the DTO class, with types converted (e.g. `"5"` becomes `5` in query params).
 - All three set to true: bad or unexpected input is rejected loudly and clearly, and only validated, correctly typed data reaches the code.
+
+- API address lives in VITE_API_URL so it changes in one place when the API moves. Response types are promises to TypeScript, not runtime checks.
+- CORS allows one specific origin (WEB_ORIGIN), not *, so only our own web app can read API responses.
