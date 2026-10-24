@@ -31,3 +31,4 @@
 - Many-to-many links use explicit join tables (ProgramDocument, DocumentStep, StepDependency): I control table and column names, and can add columns to a link later.
 - One `YesNoUnknown` enum for every yes/no/unknown field: the ERD uses the same three values everywhere, so one type keeps them consistent.
 - `Report.targetId` has no foreign key: it points at different tables depending on `targetType`, and a database foreign key cannot do that.
+- `Program.edition` = which yearly DAAD release (e.g. 2026/2027) the row came from; `daad_ref` is unique, one row per program. A newer release updates the row, and history lives in Source (fetched_at, content_hash). Keeping every edition as its own row would force every query and shortlist to pick "the latest", too much for v1. Reversible later with a new migration.
