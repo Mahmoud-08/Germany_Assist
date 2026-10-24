@@ -1,0 +1,761 @@
+// Hand-entered seed data. One entry per program.
+// Rules (docs/decisions.md): every fact has a source (url + exact quote), unknown stays unknown,
+// nothing is copied wholesale from DAAD. Our own short summaries only.
+// All pages below are DAAD "International Programmes 2026/2027" (edition).
+
+export interface Cited {
+  quote: string;
+}
+
+export type Group = 'eu' | 'non_eu' | 'all';
+export type Route = 'uni_assist' | 'direct' | 'unknown';
+
+export interface SeedProgram {
+  university: {
+    name: string;
+    city: string;
+    website?: string;
+    type: 'university' | 'applied_sciences' | 'research_institute' | 'unknown';
+  };
+  program: {
+    daadRef: string;
+    edition: string;
+    name: string;
+    degreeType: string;
+    subjectGroup?: string;
+    areaOfStudy?: string;
+    teachingLanguages: string[];
+    studyModes: string[];
+    startTerms: string[];
+    durationSemesters: number;
+    officialUrl: string;
+    extra: Record<string, unknown>;
+  } & Cited;
+  // DAAD detail page the quotes come from
+  sourceUrl: string;
+  fees: Array<
+    {
+      kind: 'tuition' | 'semester_contribution' | 'application_fee' | 'other';
+      status: 'yes' | 'no' | 'unknown';
+      applicantGroup?: Group;
+      amount?: string;
+      isApproximate?: boolean;
+      currency?: string;
+      per?: 'semester' | 'year' | 'once';
+      validFor?: string;
+    } & Cited
+  >;
+  requirements: Array<
+    {
+      type:
+        | 'english_level'
+        | 'german_level'
+        | 'academic_background'
+        | 'gpa'
+        | 'gre'
+        | 'other';
+      status: 'yes' | 'no' | 'unknown';
+      isCheckable: boolean;
+      value?: Record<string, unknown>;
+    } & Cited
+  >;
+  deadlines: Array<
+    {
+      intake: 'winter' | 'summer';
+      applicantGroup: Group;
+      // dates are optional: some pages only say "see our website"
+      opensMonth?: number;
+      opensDay?: number;
+      closesMonth?: number;
+      closesDay?: number;
+      applicationRoute: Route;
+      applicationUrl?: string;
+    } & Cited
+  >;
+}
+
+// Subject group and area of study come from the DAAD search filter used to find these
+// programs (Mathematics, Natural Sciences > Computer Science). Per-program subjects
+// (Artificial Intelligence / Data Science) are not shown on the detail pages, so they stay empty.
+const SUBJECT_GROUP = 'Mathematics, Natural Sciences';
+const AREA_OF_STUDY = 'Computer Science';
+const EDITION = '2026/2027';
+
+export const programs: SeedProgram[] = [
+  // ---------------------------------------------------------------- BTU Cottbus (DAAD 8322)
+  {
+    sourceUrl:
+      'https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/8322/',
+    university: {
+      name: 'Brandenburg University of Technology Cottbus-Senftenberg',
+      city: 'Cottbus',
+      website: 'https://www.b-tu.de/',
+      type: 'university',
+    },
+    program: {
+      daadRef: '8322',
+      edition: EDITION,
+      name: 'Artificial Intelligence',
+      degreeType: 'Master of Science',
+      subjectGroup: SUBJECT_GROUP,
+      areaOfStudy: AREA_OF_STUDY,
+      teachingLanguages: ['English'],
+      studyModes: ['full_time'],
+      startTerms: ['winter', 'summer'],
+      durationSemesters: 4,
+      officialUrl: 'https://www.b-tu.de/en/artificial-intelligence-ms/',
+      quote: 'The programme is designed to be completed entirely in English.',
+      extra: {
+        courseOrganisation:
+          '4 semesters of 30 credit points; three mandatory elective blocks, seminars or labs, one general studies course, a thesis and a mandatory internship',
+        internshipMandatory: true,
+        combinedMasterPhd: false,
+        jointDegree: false,
+        integratedGermanCourses: false,
+        fundingWithinUniversity: true,
+      },
+    },
+    fees: [
+      {
+        kind: 'tuition',
+        status: 'no',
+        quote: 'Tuition fees per semester None',
+      },
+      {
+        kind: 'semester_contribution',
+        status: 'yes',
+        amount: '391.80',
+        currency: 'EUR',
+        per: 'semester',
+        validFor: 'winter semester 2026/27',
+        quote:
+          'the university does charge a semester fee each semester (currently: winter semester 2026/27: 391.80 EUR)',
+      },
+    ],
+    requirements: [
+      {
+        type: 'german_level',
+        status: 'no',
+        isCheckable: true,
+        quote: 'No minimum language level required',
+      },
+      {
+        type: 'english_level',
+        status: 'yes',
+        isCheckable: true,
+        value: {
+          cefr: 'B2',
+          accepted: [
+            { test: 'Cambridge English Qualifications', level: 'B2 First' },
+            {
+              test: 'TOEFL iBT (since 2026)',
+              overall: 4.5,
+              sections: { reading: 4, listening: 4.5, speaking: 4, writing: 4.5 },
+            },
+            {
+              test: 'TOEFL iBT (before 2026)',
+              overall: 79,
+              sections: { reading: 19, listening: 20, speaking: 19, writing: 20 },
+            },
+            { test: 'UNIcert English', level: 'UNIcert II' },
+            { test: 'IELTS Academic', overall: 6 },
+          ],
+          exemptions: 'see the course website',
+        },
+        quote: 'B2 required, please provide an official language certificate',
+      },
+      {
+        type: 'academic_background',
+        status: 'yes',
+        isCheckable: false,
+        value: {
+          summary:
+            'Bachelor degree or equivalent in a programme closely related to computer science (for example AI, or mathematics with a computer science focus)',
+        },
+        quote:
+          "Admission requirements include a first qualifying degree (at least a Bachelor's degree) or a qualification equivalent to this in a programme closely related to Computer Sciences",
+      },
+      // No GPA, GRE or document rows: the page does not state them, so they stay unknown
+      // (a missing requirement row means unknown).
+    ],
+    deadlines: [
+      {
+        intake: 'winter',
+        applicantGroup: 'eu',
+        opensMonth: 3,
+        opensDay: 1,
+        closesMonth: 8,
+        closesDay: 15,
+        applicationRoute: 'uni_assist',
+        applicationUrl: 'https://my.uni-assist.de/',
+        quote:
+          'The following is valid for applicants from: EU countries For the winter semester: 1 March - 15 August',
+      },
+      {
+        intake: 'winter',
+        applicantGroup: 'non_eu',
+        opensMonth: 3,
+        opensDay: 1,
+        closesMonth: 7,
+        closesDay: 15,
+        applicationRoute: 'uni_assist',
+        applicationUrl: 'https://my.uni-assist.de/',
+        quote:
+          'The following is valid for applicants from: non-EU countries For the winter semester: 1 March - 15 July',
+      },
+      {
+        // opens in November, closes in February: the window crosses new year
+        intake: 'summer',
+        applicantGroup: 'eu',
+        opensMonth: 11,
+        opensDay: 1,
+        closesMonth: 2,
+        closesDay: 15,
+        applicationRoute: 'uni_assist',
+        applicationUrl: 'https://my.uni-assist.de/',
+        quote:
+          'The following is valid for applicants from: EU countries For the summer semester: 1 November - 15 February',
+      },
+      {
+        intake: 'summer',
+        applicantGroup: 'non_eu',
+        opensMonth: 11,
+        opensDay: 1,
+        closesMonth: 1,
+        closesDay: 15,
+        applicationRoute: 'uni_assist',
+        applicationUrl: 'https://my.uni-assist.de/',
+        quote:
+          'The following is valid for applicants from: non-EU countries For the summer semester: 1 November - 15 January',
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------- University of Bonn (DAAD 11006)
+  {
+    sourceUrl:
+      'https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/11006/',
+    university: {
+      name: 'University of Bonn',
+      city: 'Bonn',
+      website: 'https://www.uni-bonn.de/de',
+      type: 'university',
+    },
+    program: {
+      daadRef: '11006',
+      edition: EDITION,
+      name: 'Artificial Intelligence',
+      degreeType: 'Master of Science',
+      subjectGroup: SUBJECT_GROUP,
+      areaOfStudy: AREA_OF_STUDY,
+      teachingLanguages: ['English'],
+      studyModes: ['full_time'],
+      startTerms: ['winter'],
+      durationSemesters: 4,
+      officialUrl:
+        'https://www.informatik.uni-bonn.de/en/studies/master-programs/master-artificial-intelligence',
+      quote: 'Courses are held completely in English.',
+      extra: {
+        inCooperationWith: 'Lamarr Institute for Machine Learning and Artificial Intelligence',
+        combinedMasterPhd: false,
+        jointDegree: false,
+        integratedGermanCourses: false,
+        fundingWithinUniversity: false,
+        thesisEcts: 32,
+      },
+    },
+    fees: [
+      {
+        kind: 'tuition',
+        status: 'no',
+        quote: 'Tuition fees per semester None',
+      },
+      {
+        kind: 'semester_contribution',
+        status: 'yes',
+        amount: '350',
+        isApproximate: true,
+        currency: 'EUR',
+        per: 'semester',
+        quote: 'all students must pay the semester fee of about 350 EUR per semester',
+      },
+    ],
+    requirements: [
+      {
+        type: 'german_level',
+        status: 'no',
+        isCheckable: true,
+        quote: 'No minimum language level required',
+      },
+      {
+        type: 'english_level',
+        status: 'yes',
+        isCheckable: true,
+        value: {
+          cefr: 'C1',
+          accepted: [
+            { test: 'Cambridge English Qualifications', level: 'C1 Advanced' },
+            { test: 'IELTS Academic', overall: 7 },
+            { test: 'TOEFL iBT (since 2026)', overall: 5 },
+            { test: 'TOEFL iBT (before 2026)', overall: 95 },
+          ],
+          exemptions: 'see the course website',
+        },
+        quote: 'C1 required, please provide an official language certificate',
+      },
+      {
+        type: 'academic_background',
+        status: 'yes',
+        isCheckable: false,
+        value: { summary: 'University degree (domestic or foreign) in a relevant subject' },
+        quote: 'University degree (domestic or foreign) in a relevant subject',
+      },
+      {
+        type: 'academic_background',
+        status: 'yes',
+        isCheckable: false,
+        value: {
+          minEcts: {
+            mathematicalFoundations: 18,
+            algorithmsComplexityFormalLanguages: 14,
+            programmingSoftwareTechnologyInformationSystems: 20,
+          },
+        },
+        quote:
+          'Completed course work in the areas of mathematical foundations (18 ECTS), algorithms and complexity theory and formal languages (14 ECTS), programming, software technology and information systems (20 ECTS)',
+      },
+      {
+        type: 'academic_background',
+        status: 'yes',
+        isCheckable: false,
+        value: { bachelorThesisEcts: 12 },
+        quote: "Bachelor's thesis worth 12 ECTS",
+      },
+      // No GPA row: the page states no minimum grade.
+    ],
+    deadlines: [
+      {
+        // No dates on the DAAD page, only a link to the university's application page.
+        intake: 'winter',
+        applicantGroup: 'all',
+        applicationRoute: 'unknown',
+        applicationUrl:
+          'https://www.informatik.uni-bonn.de/en/studies/master-programs/master-program-application',
+        quote:
+          'There is an application period that is open for everyone, and one for specific European countries.',
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------- HHU Düsseldorf (DAAD 6937)
+  {
+    sourceUrl:
+      'https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/6937/',
+    university: {
+      name: 'Heinrich Heine University Düsseldorf',
+      city: 'Düsseldorf',
+      website: 'https://www.hhu.de/',
+      type: 'university',
+    },
+    program: {
+      daadRef: '6937',
+      edition: EDITION,
+      name: 'Artificial Intelligence and Data Science',
+      degreeType: 'Master of Science',
+      subjectGroup: SUBJECT_GROUP,
+      areaOfStudy: AREA_OF_STUDY,
+      teachingLanguages: ['English'],
+      studyModes: ['full_time'],
+      startTerms: ['winter'],
+      durationSemesters: 4,
+      officialUrl: 'https://www.heicad.hhu.de/lehre/masters-programme-ai-and-data-science',
+      quote: 'Courses are held in English (100%).',
+      extra: {
+        restrictedAdmission: true,
+        combinedMasterPhd: false,
+        jointDegree: false,
+        integratedGermanCourses: false,
+        fundingWithinUniversity: false,
+        // The DAAD page contradicts itself on the semester fee. We store the higher figure (350)
+        // so a student budgets safely. A human should still check the university site.
+        dataIssues: [
+          'Description says a semester contribution of approx. 300 EUR, the costs section says approx. 350 EUR',
+        ],
+      },
+    },
+    fees: [
+      {
+        kind: 'tuition',
+        status: 'no',
+        quote: 'Tuition fees per semester None',
+      },
+      {
+        kind: 'semester_contribution',
+        status: 'yes',
+        amount: '350',
+        isApproximate: true,
+        currency: 'EUR',
+        per: 'semester',
+        quote:
+          'A semester fee of approx. 350 EUR is required upon registration/enrolment as a student or doctoral researcher.',
+      },
+    ],
+    requirements: [
+      {
+        type: 'german_level',
+        status: 'no',
+        isCheckable: true,
+        quote: 'No minimum language level required',
+      },
+      {
+        type: 'english_level',
+        status: 'yes',
+        isCheckable: true,
+        value: {
+          cefr: 'B2',
+          accepted: [
+            {
+              test: 'TOEFL iBT (since 2026)',
+              overall: 4,
+              sections: { reading: 4, listening: 4, speaking: 4, writing: 4 },
+            },
+            { test: 'IELTS Academic', overall: 6 },
+            { test: 'Cambridge English Qualifications', level: 'B2 First' },
+          ],
+        },
+        quote: 'B2 required, please provide an official language certificate',
+      },
+      {
+        type: 'gpa',
+        status: 'yes',
+        isCheckable: true,
+        // Convention: every grade requirement is stored as a German grade (1.0 is best, so
+        // "not below 2.5" means 2.5 or better). The student's grade is converted at intake (GM-24).
+        value: { worstAllowedGermanGrade: 2.5 },
+        quote:
+          "The final grade of your Bachelor's degree must not be below 2.5 with respect to the German grading system.",
+      },
+      {
+        type: 'academic_background',
+        status: 'yes',
+        isCheckable: false,
+        value: {
+          summary:
+            'Bachelor degree in mathematics, computer science, physics, electrical engineering or a related area, including analysis I and II, linear algebra I and stochastics I or numerics I (30 ECTS together)',
+          examBoardDecides: true,
+        },
+        quote:
+          "In brief, you need a Bachelor's degree in Mathematics, Computer Science, Physics, Electrical Engineering or a related area, whose curricula include the modules Analysis I + II, Linear Algebra I, and either Stochastics I or Numerics I, that together comprise 30 ECTS",
+      },
+    ],
+    deadlines: [
+      {
+        // No dates on the DAAD page, only a link to the programme's application page.
+        intake: 'winter',
+        applicantGroup: 'all',
+        applicationRoute: 'unknown',
+        applicationUrl:
+          'https://www.heicad.hhu.de/lehre/masters-programme-ai-and-data-science/application',
+        quote: 'Please see our website for information about the application period',
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------- OTH Amberg-Weiden (DAAD 8977)
+  {
+    sourceUrl:
+      'https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/8977/',
+    university: {
+      name: 'Ostbayerische Technische Hochschule Amberg-Weiden (OTH)',
+      city: 'Amberg',
+      website: 'https://www.oth-aw.de/',
+      // Source: DAAD's "Type of institution" filter (University of applied sciences).
+      type: 'applied_sciences',
+    },
+    program: {
+      daadRef: '8977',
+      edition: EDITION,
+      name: 'Artificial Intelligence for Industrial Applications (MSc)',
+      degreeType: 'Master of Science',
+      subjectGroup: SUBJECT_GROUP,
+      areaOfStudy: AREA_OF_STUDY,
+      teachingLanguages: ['English'],
+      studyModes: ['full_time', 'part_time'],
+      startTerms: ['winter', 'summer'],
+      durationSemesters: 4,
+      officialUrl:
+        'https://www.oth-aw.de/en/studies/study-offers/study-programmes/master/artificial-intelligence-industrial-applications/',
+      quote: 'Courses are held 100 percent in English.',
+      extra: {
+        // our own summary: the plan has a bridge semester first, then three semesters
+        studyPlan: 'one bridge semester followed by three Master semesters',
+        aptitudeTestOnline: true,
+        combinedMasterPhd: false,
+        jointDegree: false,
+        integratedGermanCourses: false,
+        fundingWithinUniversity: false,
+      },
+    },
+    fees: [
+      {
+        kind: 'tuition',
+        status: 'yes',
+        applicantGroup: 'non_eu',
+        amount: '500',
+        currency: 'EUR',
+        per: 'semester',
+        quote:
+          'The following tuition fees apply for applicants from: non-EU countries 500 EUR',
+      },
+      {
+        kind: 'semester_contribution',
+        status: 'yes',
+        amount: '87',
+        currency: 'EUR',
+        per: 'semester',
+        quote: 'All students need to pay a semester contribution of 87 EUR (student union fee).',
+      },
+      {
+        kind: 'application_fee',
+        status: 'yes',
+        amount: '50',
+        currency: 'EUR',
+        per: 'once',
+        quote:
+          'Please note that there is a non-refundable 50 EUR application fee for each study programme application.',
+      },
+    ],
+    requirements: [
+      {
+        type: 'german_level',
+        status: 'yes',
+        isCheckable: true,
+        value: {
+          cefr: 'A2',
+          accepted: [{ test: 'Goethe-Zertifikat', level: 'A2' }],
+        },
+        quote: 'A2 required, please provide an official language certificate',
+      },
+      {
+        type: 'english_level',
+        status: 'yes',
+        isCheckable: true,
+        value: {
+          cefr: 'B2',
+          accepted: [{ test: 'IELTS Academic', overall: 6 }],
+        },
+        quote: 'B2 required, please provide an official language certificate',
+      },
+      {
+        type: 'academic_background',
+        status: 'yes',
+        isCheckable: false,
+        value: {
+          summary:
+            'First degree in a relevant engineering or natural science subject, such as computer science, electrical engineering and information technology, or mechatronics and digital automation',
+          examBoardDecides: true,
+        },
+        quote:
+          "The consecutive Master's programme is aimed at graduates with a first relevant engineering or natural science university degree.",
+      },
+      {
+        type: 'other',
+        status: 'yes',
+        isCheckable: false,
+        value: { kind: 'degree_verification', body: 'uni-assist (given as an example)' },
+        quote:
+          'Applicants from outside the European Union need to have their degree verified by an independent organisation (e.g. uni-assist) before applying to the university.',
+      },
+      {
+        type: 'other',
+        status: 'yes',
+        isCheckable: false,
+        value: { kind: 'aptitude_test', mode: 'online' },
+        quote:
+          'In addition, an aptitude test will take place online, which tests the technical aptitude in the competence fields of computer science and mathematics.',
+      },
+    ],
+    deadlines: [
+      {
+        intake: 'winter',
+        applicantGroup: 'all',
+        opensMonth: 4,
+        opensDay: 15,
+        closesMonth: 6,
+        closesDay: 8,
+        applicationRoute: 'unknown',
+        applicationUrl: 'https://www3.primuss.de/cgi-bin/bew_anmeldung_v3/index.pl?FH=fhaw',
+        quote: 'Winter semester application period: 15 April to 8 June',
+      },
+      {
+        intake: 'summer',
+        applicantGroup: 'all',
+        opensMonth: 11,
+        opensDay: 1,
+        closesMonth: 12,
+        closesDay: 8,
+        applicationRoute: 'unknown',
+        applicationUrl: 'https://www3.primuss.de/cgi-bin/bew_anmeldung_v3/index.pl?FH=fhaw',
+        quote: 'Summer semester application period: 1 November to 8 December',
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------- Deggendorf IT (DAAD 7124)
+  {
+    sourceUrl:
+      'https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/7124/',
+    university: {
+      name: 'Deggendorf Institute of Technology',
+      city: 'Deggendorf',
+      website: 'https://www.th-deg.de/',
+      // Source: DAAD's "Type of institution" filter (University of applied sciences).
+      type: 'applied_sciences',
+    },
+    program: {
+      daadRef: '7124',
+      edition: EDITION,
+      name: 'MSc Artificial Intelligence and Data Science',
+      degreeType: 'Master of Science',
+      subjectGroup: SUBJECT_GROUP,
+      areaOfStudy: AREA_OF_STUDY,
+      teachingLanguages: ['English'],
+      // The page does not say full-time or part-time, so the list stays empty (unknown).
+      studyModes: [],
+      startTerms: ['winter', 'summer'],
+      durationSemesters: 4,
+      officialUrl: 'https://th-deg.de/aid-m-en',
+      quote:
+        'All courses are taught 100% in English, with the exception of the compulsory German or Czech language courses.',
+      extra: {
+        jointDegree: true,
+        partnerUniversity: 'University of South Bohemia',
+        // our own summary of the course organisation
+        partnerSemester: 'at least the second semester is spent at the partner university',
+        internshipMandatory: true,
+        compulsoryLanguageCourse: 'German or Czech',
+        integratedGermanCourses: true,
+        integratedEnglishCourses: true,
+        combinedMasterPhd: false,
+        fundingWithinUniversity: true,
+      },
+    },
+    fees: [
+      {
+        kind: 'tuition',
+        status: 'yes',
+        applicantGroup: 'non_eu',
+        amount: '500',
+        currency: 'EUR',
+        per: 'semester',
+        quote:
+          'The following tuition fees apply for applicants from: non-EU countries Switzerland United Kingdom 500 EUR',
+      },
+      {
+        kind: 'tuition',
+        status: 'no',
+        applicantGroup: 'eu',
+        amount: '0',
+        currency: 'EUR',
+        per: 'semester',
+        quote:
+          'The following tuition fees apply for applicants from: EU countries Iceland Norway Liechtenstein 0 EUR',
+      },
+      {
+        kind: 'semester_contribution',
+        status: 'yes',
+        amount: '87',
+        currency: 'EUR',
+        per: 'semester',
+        validFor: 'summer semester 2027',
+        quote:
+          'The student union fee for all students will be adjusted to 87 EUR for the summer semester 2027.',
+      },
+      {
+        kind: 'semester_contribution',
+        status: 'yes',
+        amount: '92',
+        currency: 'EUR',
+        per: 'semester',
+        validFor: 'from winter semester 2027/28',
+        quote: 'From the winter semester 2027/28 onwards, the student union fee will be 92 EUR.',
+      },
+      {
+        kind: 'application_fee',
+        status: 'yes',
+        applicantGroup: 'non_eu',
+        amount: '60',
+        currency: 'EUR',
+        per: 'once',
+        quote:
+          'Additionally, international students from non-EU/EEA countries are required to pay the application fee of 60 EUR.',
+      },
+    ],
+    requirements: [
+      {
+        type: 'german_level',
+        status: 'no',
+        isCheckable: true,
+        quote: 'No minimum language level required',
+      },
+      {
+        type: 'english_level',
+        status: 'yes',
+        isCheckable: true,
+        value: {
+          cefr: 'B2',
+          accepted: [
+            { test: 'TOEFL iBT (before 2026)', overall: 72 },
+            { test: 'TOEIC', sections: { reading: 385, listening: 400 } },
+            { test: 'IELTS Academic', overall: 5.5 },
+            { test: 'telc English', level: 'telc English B2' },
+            { test: 'PTE Academic', overall: 59 },
+          ],
+          exemptions: 'see the course website',
+        },
+        quote: 'B2 required, please provide an official language certificate',
+      },
+      {
+        type: 'academic_background',
+        status: 'yes',
+        isCheckable: false,
+        // credits are not collected at intake, so this is shown as "check manually"
+        value: {
+          minCreditsComputerScience: 90,
+          minCreditsAiOrDataScience: 18,
+        },
+        quote:
+          "The eligibility requirements are a Bachelor's degree and at least 90 credit points from the field of computer science including 18 credits from the fields of artificial intelligence and/or data science.",
+      },
+      {
+        type: 'other',
+        status: 'yes',
+        isCheckable: false,
+        value: { kind: 'admission_test' },
+        quote: 'In addition, an admission test has to be completed successfully.',
+      },
+    ],
+    deadlines: [
+      {
+        intake: 'summer',
+        applicantGroup: 'all',
+        opensMonth: 10,
+        opensDay: 15,
+        closesMonth: 11,
+        closesDay: 15,
+        applicationRoute: 'unknown',
+        applicationUrl: 'https://www.th-deg.de/en/apply#international',
+        quote: '15 October to 15 November for March entries (summer semester at DIT )',
+      },
+      {
+        // The winter semester is at the partner university, which only gives "mid-January".
+        intake: 'winter',
+        applicantGroup: 'all',
+        applicationRoute: 'direct',
+        applicationUrl: 'https://www.prf.jcu.cz/en/admissions/admission-documents',
+        quote:
+          'The application deadline for the winter semester at the University of South Bohemia is in mid-January. Applications for the winter semester must be submitted directly on the USB portal',
+      },
+    ],
+  },
+];
