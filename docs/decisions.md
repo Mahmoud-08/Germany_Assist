@@ -62,3 +62,7 @@
 - API returns all fee, requirement and deadline rows: choosing the Egyptian row (non_eu, else all) is deterministic logic for the detail page and matching engine, the API stays faithful to the data.
 - Jest needed two changes: `@nestjs/config` 12 is ESM-only, so ts-jest also compiles it (`tsconfig.jest.json` with `allowJs` and `esModuleInterop`), and test files use `import request from 'supertest'`. Only Jest uses that config, the app build is unchanged.
 - Unit tests fake PrismaService (fast, no database), e2e tests use the real seeded database and run locally; CI test job comes with GM-15.
+
+## Line endings
+
+- Prettier `endOfLine` is `auto` in `api/`: on Windows git writes CRLF to disk (`autocrlf=true`) while it stores LF, and Prettier's default (LF) flagged every line of every file as an error. `auto` accepts whichever the file already uses, so lint and `--fix` stop rewriting files, and CI on Linux is unaffected. A `.gitattributes` forcing LF would also work but touches every file in the repo.

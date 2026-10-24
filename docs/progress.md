@@ -24,9 +24,8 @@ Workflow from GM-12 on: every ticket starts in plan mode, Claude implements and 
 - Scope: all CS and engineering programs (not 30), shown as unverified until reviewed. Target 2 to 3 months, realistic 3 to 4. Track real hours per ticket.
 - GM-28 (can we pull DAAD data, what do the terms allow) stays in Sprint 4 but decides whether "all programs" is feasible. Flag it again before Sprint 4.
 - Still to confirm by hand: HHU Duesseldorf semester fee (page says both 300 and 350 EUR, 350 is stored).
-- Lint noise: `npm run lint` uses `--fix` and rewrites CRLF files on Windows, and 3 old files (`app.module.ts`, `env.validation.ts`, `main.ts`) show `Delete ␍` errors locally. Decide a `.gitattributes` (`* text=auto eol=lf`) or Prettier `endOfLine` setting. CI on Linux is unaffected.
+- Line endings (resolved for `api/`): git's `autocrlf=true` writes CRLF to disk, Prettier wanted LF, so lint showed `Delete ␍` on every line. Fixed with `"endOfLine": "auto"` in `api/.prettierrc`. `web/` has no Prettier yet, so decide the same there when it gets one.
 - `page=abc` gives two messages (not less than 1, and not an integer): fine, but could be tidier.
-- `web/` has no Prettier yet. Line-ending (LF/CRLF) noise on Windows is unresolved; a `.gitattributes` or Prettier `endOfLine` decision is pending.
 - DAAD program pages seen so far have no GPA minimum, GRE, or document list; those come from university sites.
 - Schema choices to revisit: `gre_status` reuses `YesNoUnknown` (ERD never listed its values); no unique constraint on Deadline rows; list columns (`subjects`, etc.) use an empty list for "no info".
 - Postgres is also installed natively on Windows (port 5432). Our container uses 5433 to avoid the clash.
