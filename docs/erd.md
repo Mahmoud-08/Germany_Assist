@@ -1,0 +1,164 @@
+# Germany_Assist: data model (ERD v0.3)
+
+Status: draft for GM-06, October 2026. Changes from v0.2: DAAD subject taxonomy (`subject_group` + `subjects`), and application route and link moved onto `Deadline` because many programs use a different route for EU and non-EU applicants.
+
+```mermaid
+erDiagram
+  UNIVERSITY ||--o{ PROGRAM : offers
+  PROGRAM ||--o{ FEE : has
+  PROGRAM ||--o{ REQUIREMENT : has
+  PROGRAM ||--o{ DEADLINE : has
+  PROGRAM }o--o{ DOCUMENT : requires
+  DOCUMENT }o--o{ STEP : "obtained via"
+  STEP }o--o{ STEP : "depends on"
+  SOURCE ||--o{ PROGRAM : backs
+  SOURCE ||--o{ FEE : backs
+  SOURCE ||--o{ REQUIREMENT : backs
+  SOURCE ||--o{ DEADLINE : backs
+  SOURCE ||--o{ DOCUMENT : backs
+  SOURCE ||--o{ STEP : backs
+  USER_PROFILE ||--o{ SHORTLIST : saves
+  PROGRAM ||--o{ SHORTLIST : "saved in"
+  USER_PROFILE ||--o{ PROGRESS : tracks
+  STEP ||--o{ PROGRESS : "done in"
+  USER_PROFILE ||--o{ REPORT : files
+
+  UNIVERSITY {
+    uuid id PK
+    string name
+    string city
+    string website
+  }
+  PROGRAM {
+    uuid id PK
+    uuid university_id FK
+    uuid source_id FK
+    string daad_ref
+    string edition
+    string name
+    string degree_type
+    string subject_group
+    string[] subjects
+    string[] teaching_languages
+    string[] study_modes
+    string[] start_terms
+    int duration_semesters
+    string official_url
+    enum verification_status
+    jsonb extra
+  }
+  FEE {
+    uuid id PK
+    uuid program_id FK
+    enum kind
+    decimal amount
+    string currency
+    enum per
+    string valid_for
+    enum status
+    uuid source_id FK
+    timestamp last_verified_at
+  }
+  REQUIREMENT {
+    uuid id PK
+    uuid program_id FK
+    enum type
+    jsonb value
+    enum status
+    bool is_checkable
+    uuid source_id FK
+    timestamp last_verified_at
+  }
+  DEADLINE {
+    uuid id PK
+    uuid program_id FK
+    enum intake
+    enum applicant_group
+    int opens_month
+    int opens_day
+    int closes_month
+    int closes_day
+    enum application_route
+    string application_url
+    uuid source_id FK
+  }
+  SOURCE {
+    uuid id PK
+    string url
+    text quote
+    timestamp fetched_at
+    string content_hash
+  }
+  DOCUMENT {
+    uuid id PK
+    string name
+    enum needs_translation
+    enum needs_attestation
+    text notes
+    uuid source_id FK
+  }
+  STEP {
+    uuid id PK
+    string title
+    jsonb details
+    int estimated_days
+    int phase_order
+    uuid source_id FK
+    timestamp last_verified_at
+  }
+  USER_PROFILE {
+    uuid id PK
+    string degree
+    string field
+    string grading_system
+    decimal gpa
+    jsonb certificates
+    enum gre_status
+    enum target_intake
+    jsonb preferences
+  }
+  SHORTLIST {
+    uuid profile_id PK,FK
+    uuid program_id PK,FK
+  }
+  PROGRESS {
+    uuid profile_id PK,FK
+    uuid step_id PK,FK
+    timestamp completed_at
+  }
+  REPORT {
+    uuid id PK
+    uuid profile_id FK
+    string target_type
+    uuid target_id
+    text message
+    enum status
+  }
+```
+
+## Proposed enum values (adjust while writing the Prisma schema)
+
+- `status` (Requirement, Fee): yes, no, unknown
+- `needs_translation`, `needs_attestation` (Document): yes, no, unknown
+- `intake`: winter, summer
+- `applicant_group`: eu, non_eu, all
+- `application_route`: uni_assist, direct, unknown
+- `Fee.kind`: tuition, semester_contribution, application_fee, other
+- `Fee.per`: semester, year, once
+- `verification_status`: unverified, verified
+- `Requirement.type`: english_level, german_level, academic_background, gpa, gre, other (to be extended)
+- `Report.status`: open, resolved, rejected
+
+## Rules
+
+- Every factual row has a `source_id` that is not null.
+- Unknown is a real value: nothing is guessed.
+- Fields used for filtering (duration, start terms, languages, subjects, fees) are real columns. Details that are only displayed live in JSONB.
+- Deadlines are month and day windows with no year. The real date is computed from the intake year the student targets.
+- Egyptian applicants use the `non_eu` deadline row, or the `all` row if there is no `non_eu` row.
+- A requirement with `is_checkable = false` (free text) is shown to the student as "check manually" and is never auto-evaluated.
+- JSONB is used in: `Program.extra`, `Requirement.value`, `Step.details`, `UserProfile.certificates`, `UserProfile.preferences`.
+
+## Not in this version
+
+User accounts (Sprint 6), extraction candidates and review queue (Sprint 4 and 5), Arabic translations (Sprint 8), general cost-of-living content.
