@@ -19,6 +19,8 @@ jobs:
           cache: npm
           cache-dependency-path: api/package-lock.json
       - run: npm ci
+      # The Prisma client is generated code and gitignored, so CI has to create it
+      - run: npx prisma generate
       - run: npm run lint
       - run: npm run build
 

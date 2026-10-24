@@ -27,6 +27,10 @@ class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   WEB_ORIGIN!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  DATABASE_URL!: string;
 }
 
 export function validate(config: Record<string, unknown>) {
