@@ -32,3 +32,7 @@
 - One `YesNoUnknown` enum for every yes/no/unknown field: the ERD uses the same three values everywhere, so one type keeps them consistent.
 - `Report.targetId` has no foreign key: it points at different tables depending on `targetType`, and a database foreign key cannot do that.
 - `Program.edition` = which yearly DAAD release (e.g. 2026/2027) the row came from; `daad_ref` is unique, one row per program. A newer release updates the row, and history lives in Source (fetched_at, content_hash). Keeping every edition as its own row would force every query and shortlist to pick "the latest", too much for v1. Reversible later with a new migration.
+- `University.type` enum (university, applied_sciences, unknown): Germany has two main kinds of institution and students care which one they apply to. `unknown` is a real value, so we never guess the type.
+- Step cost is real columns (min, max, currency), not JSON: the checklist has to sum and compare costs, and steps are priced in EGP or EUR.
+- UserProfile gets university and graduation status/date: the intake form in the vision needs them.
+- "Verified by" is deferred to GM-36: there are no user accounts until Sprint 6, and a text column now would have to be migrated into a foreign key later.
