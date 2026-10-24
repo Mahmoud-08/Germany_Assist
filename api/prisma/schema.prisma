@@ -104,7 +104,9 @@ model Program {
   university         University         @relation(fields: [universityId], references: [id])
   sourceId           String             @map("source_id") @db.Uuid
   source             Source             @relation(fields: [sourceId], references: [id])
-  daadRef            String?            @map("daad_ref")
+  daadRef            String?            @unique @map("daad_ref")
+  // Which yearly DAAD release this row's data came from, e.g. "2026/2027".
+  // One row per program: a newer release updates the row, history lives in Source.
   edition            String?
   name               String
   degreeType         String             @map("degree_type")
