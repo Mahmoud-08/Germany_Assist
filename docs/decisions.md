@@ -13,3 +13,8 @@
 
 - API address lives in VITE_API_URL so it changes in one place when the API moves. Response types are promises to TypeScript, not runtime checks.
 - CORS allows one specific origin (WEB_ORIGIN), not *, so only our own web app can read API responses.
+
+## GM-03: local database
+
+- DB container is exposed on port 5433, not 5432: Postgres is already installed on Windows and uses 5432, so two databases on one port would clash or connect me to the wrong one.
+- Image tag is pinned (`0.8.7-pg17-trixie`), not `latest`: `latest` can silently jump to a new Postgres or pgvector version and break my data or migrations. Pinning means the DB only changes when I decide.
