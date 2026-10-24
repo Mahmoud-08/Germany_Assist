@@ -25,6 +25,18 @@ enum YesNoUnknown {
   unknown
 }
 
+// Germany has two main types of higher-education institution (DAAD lists both).
+enum UniversityType {
+  university
+  applied_sciences
+  unknown
+}
+
+enum GraduationStatus {
+  graduated
+  final_year
+}
+
 enum Intake {
   winter
   summer
@@ -88,10 +100,11 @@ model Source {
 }
 
 model University {
-  id      String  @id @default(uuid()) @db.Uuid
+  id      String         @id @default(uuid()) @db.Uuid
   name    String
   city    String?
   website String?
+  type    UniversityType @default(unknown)
 
   programs Program[]
 
@@ -209,6 +222,9 @@ model Step {
   title          String
   details        Json?
   estimatedDays  Int?      @map("estimated_days")
+  costMin        Decimal?  @map("cost_min") @db.Decimal(10, 2)
+  costMax        Decimal?  @map("cost_max") @db.Decimal(10, 2)
+  costCurrency   String?   @map("cost_currency")
   phaseOrder     Int       @map("phase_order")
   sourceId       String    @map("source_id") @db.Uuid
   source         Source    @relation(fields: [sourceId], references: [id])
@@ -262,15 +278,18 @@ model StepDependency {
 // --- user side ---
 
 model UserProfile {
-  id            String       @id @default(uuid()) @db.Uuid
-  degree        String?
-  field         String?
-  gradingSystem String?      @map("grading_system")
-  gpa           Decimal?     @db.Decimal(4, 2)
-  certificates  Json?
-  greStatus     YesNoUnknown @default(unknown) @map("gre_status")
-  targetIntake  Intake?      @map("target_intake")
-  preferences   Json?
+  id               String            @id @default(uuid()) @db.Uuid
+  degree           String?
+  field            String?
+  university       String?
+  graduationStatus GraduationStatus? @map("graduation_status")
+  graduationDate   DateTime?         @map("graduation_date") @db.Date
+  gradingSystem    String?           @map("grading_system")
+  gpa              Decimal?          @db.Decimal(4, 2)
+  certificates     Json?
+  greStatus        YesNoUnknown      @default(unknown) @map("gre_status")
+  targetIntake     Intake?           @map("target_intake")
+  preferences      Json?
 
   shortlists Shortlist[]
   progress   Progress[]
