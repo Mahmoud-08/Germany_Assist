@@ -1,0 +1,315 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum VerificationStatus {
+  unverified
+  verified
+}
+
+// One enum for every "yes / no / unknown" field (Fee.status, Requirement.status,
+// Document.needsTranslation, Document.needsAttestation, UserProfile.greStatus).
+enum YesNoUnknown {
+  yes
+  no
+  unknown
+}
+
+enum Intake {
+  winter
+  summer
+}
+
+enum ApplicantGroup {
+  eu
+  non_eu
+  all
+}
+
+enum ApplicationRoute {
+  uni_assist
+  direct
+  unknown
+}
+
+enum FeeKind {
+  tuition
+  semester_contribution
+  application_fee
+  other
+}
+
+enum FeePer {
+  semester
+  year
+  once
+}
+
+enum RequirementType {
+  english_level
+  german_level
+  academic_background
+  gpa
+  gre
+  other
+}
+
+enum ReportStatus {
+  open
+  resolved
+  rejected
+}
+
+model Source {
+  id          String   @id @default(uuid()) @db.Uuid
+  url         String
+  quote       String   @db.Text
+  fetchedAt   DateTime @map("fetched_at")
+  contentHash String   @map("content_hash")
+
+  programs     Program[]
+  fees         Fee[]
+  requirements Requirement[]
+  deadlines    Deadline[]
+  documents    Document[]
+  steps        Step[]
+
+  @@map("source")
+}
+
+model University {
+  id      String  @id @default(uuid()) @db.Uuid
+  name    String
+  city    String?
+  website String?
+
+  programs Program[]
+
+  @@map("university")
+}
+
+model Program {
+  id                 String             @id @default(uuid()) @db.Uuid
+  universityId       String             @map("university_id") @db.Uuid
+  university         University         @relation(fields: [universityId], references: [id])
+  sourceId           String             @map("source_id") @db.Uuid
+  source             Source             @relation(fields: [sourceId], references: [id])
+  daadRef            String?            @map("daad_ref")
+  edition            String?
+  name               String
+  degreeType         String             @map("degree_type")
+  subjectGroup       String?            @map("subject_group")
+  subjects           String[]
+  teachingLanguages  String[]           @map("teaching_languages")
+  studyModes         String[]           @map("study_modes")
+  startTerms         String[]           @map("start_terms")
+  durationSemesters  Int?               @map("duration_semesters")
+  officialUrl        String?            @map("official_url")
+  verificationStatus VerificationStatus @default(unverified) @map("verification_status")
+  extra              Json?
+
+  fees         Fee[]
+  requirements Requirement[]
+  deadlines    Deadline[]
+  documents    ProgramDocument[]
+  shortlists   Shortlist[]
+
+  @@index([universityId])
+  @@index([sourceId])
+  @@map("program")
+}
+
+model Fee {
+  id             String       @id @default(uuid()) @db.Uuid
+  programId      String       @map("program_id") @db.Uuid
+  program        Program      @relation(fields: [programId], references: [id])
+  kind           FeeKind
+  amount         Decimal?     @db.Decimal(10, 2)
+  currency       String?
+  per            FeePer?
+  validFor       String?      @map("valid_for")
+  status         YesNoUnknown @default(unknown)
+  sourceId       String       @map("source_id") @db.Uuid
+  source         Source       @relation(fields: [sourceId], references: [id])
+  lastVerifiedAt DateTime?    @map("last_verified_at")
+
+  @@index([programId])
+  @@index([sourceId])
+  @@map("fee")
+}
+
+model Requirement {
+  id             String          @id @default(uuid()) @db.Uuid
+  programId      String          @map("program_id") @db.Uuid
+  program        Program         @relation(fields: [programId], references: [id])
+  type           RequirementType
+  value          Json?
+  status         YesNoUnknown    @default(unknown)
+  isCheckable    Boolean         @default(false) @map("is_checkable")
+  sourceId       String          @map("source_id") @db.Uuid
+  source         Source          @relation(fields: [sourceId], references: [id])
+  lastVerifiedAt DateTime?       @map("last_verified_at")
+
+  @@index([programId])
+  @@index([sourceId])
+  @@map("requirement")
+}
+
+// Month/day windows with no year: the real date is computed from the intake year the student targets.
+model Deadline {
+  id               String           @id @default(uuid()) @db.Uuid
+  programId        String           @map("program_id") @db.Uuid
+  program          Program          @relation(fields: [programId], references: [id])
+  intake           Intake
+  applicantGroup   ApplicantGroup   @map("applicant_group")
+  opensMonth       Int?             @map("opens_month")
+  opensDay         Int?             @map("opens_day")
+  closesMonth      Int              @map("closes_month")
+  closesDay        Int              @map("closes_day")
+  applicationRoute ApplicationRoute @default(unknown) @map("application_route")
+  applicationUrl   String?          @map("application_url")
+  sourceId         String           @map("source_id") @db.Uuid
+  source           Source           @relation(fields: [sourceId], references: [id])
+
+  @@index([programId])
+  @@index([sourceId])
+  @@map("deadline")
+}
+
+model Document {
+  id               String       @id @default(uuid()) @db.Uuid
+  name             String
+  needsTranslation YesNoUnknown @default(unknown) @map("needs_translation")
+  needsAttestation YesNoUnknown @default(unknown) @map("needs_attestation")
+  notes            String?      @db.Text
+  sourceId         String       @map("source_id") @db.Uuid
+  source           Source       @relation(fields: [sourceId], references: [id])
+
+  programs ProgramDocument[]
+  steps    DocumentStep[]
+
+  @@index([sourceId])
+  @@map("document")
+}
+
+model Step {
+  id             String    @id @default(uuid()) @db.Uuid
+  title          String
+  details        Json?
+  estimatedDays  Int?      @map("estimated_days")
+  phaseOrder     Int       @map("phase_order")
+  sourceId       String    @map("source_id") @db.Uuid
+  source         Source    @relation(fields: [sourceId], references: [id])
+  lastVerifiedAt DateTime? @map("last_verified_at")
+
+  documents  DocumentStep[]
+  dependsOn  StepDependency[] @relation("StepDependsOn")
+  requiredBy StepDependency[] @relation("StepRequiredBy")
+  progress   Progress[]
+
+  @@index([sourceId])
+  @@map("step")
+}
+
+// --- join tables for the many-to-many links (explicit, so we control names) ---
+
+model ProgramDocument {
+  programId  String   @map("program_id") @db.Uuid
+  program    Program  @relation(fields: [programId], references: [id], onDelete: Cascade)
+  documentId String   @map("document_id") @db.Uuid
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([programId, documentId])
+  @@index([documentId])
+  @@map("program_document")
+}
+
+model DocumentStep {
+  documentId String   @map("document_id") @db.Uuid
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  stepId     String   @map("step_id") @db.Uuid
+  step       Step     @relation(fields: [stepId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, stepId])
+  @@index([stepId])
+  @@map("document_step")
+}
+
+// "step depends on dependsOnStep" (self-relation on Step)
+model StepDependency {
+  stepId          String @map("step_id") @db.Uuid
+  step            Step   @relation("StepDependsOn", fields: [stepId], references: [id], onDelete: Cascade)
+  dependsOnStepId String @map("depends_on_step_id") @db.Uuid
+  dependsOnStep   Step   @relation("StepRequiredBy", fields: [dependsOnStepId], references: [id], onDelete: Cascade)
+
+  @@id([stepId, dependsOnStepId])
+  @@index([dependsOnStepId])
+  @@map("step_dependency")
+}
+
+// --- user side ---
+
+model UserProfile {
+  id            String       @id @default(uuid()) @db.Uuid
+  degree        String?
+  field         String?
+  gradingSystem String?      @map("grading_system")
+  gpa           Decimal?     @db.Decimal(4, 2)
+  certificates  Json?
+  greStatus     YesNoUnknown @default(unknown) @map("gre_status")
+  targetIntake  Intake?      @map("target_intake")
+  preferences   Json?
+
+  shortlists Shortlist[]
+  progress   Progress[]
+  reports    Report[]
+
+  @@map("user_profile")
+}
+
+model Shortlist {
+  profileId String      @map("profile_id") @db.Uuid
+  profile   UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  programId String      @map("program_id") @db.Uuid
+  program   Program     @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, programId])
+  @@index([programId])
+  @@map("shortlist")
+}
+
+model Progress {
+  profileId   String      @map("profile_id") @db.Uuid
+  profile     UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  stepId      String      @map("step_id") @db.Uuid
+  step        Step        @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  completedAt DateTime    @default(now()) @map("completed_at")
+
+  @@id([profileId, stepId])
+  @@index([stepId])
+  @@map("progress")
+}
+
+// targetType + targetId point at any row (a Program, a Fee, ...), so there is no foreign key on targetId.
+model Report {
+  id         String       @id @default(uuid()) @db.Uuid
+  profileId  String       @map("profile_id") @db.Uuid
+  profile    UserProfile  @relation(fields: [profileId], references: [id])
+  targetType String       @map("target_type")
+  targetId   String       @map("target_id") @db.Uuid
+  message    String       @db.Text
+  status     ReportStatus @default(open)
+
+  @@index([profileId])
+  @@map("report")
+}

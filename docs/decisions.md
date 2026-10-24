@@ -18,3 +18,16 @@
 
 - DB container is exposed on port 5433, not 5432: Postgres is already installed on Windows and uses 5432, so two databases on one port would clash or connect me to the wrong one.
 - Image tag is pinned (`0.8.7-pg17-trixie`), not `latest`: `latest` can silently jump to a new Postgres or pgvector version and break my data or migrations. Pinning means the DB only changes when I decide.
+
+
+## GM-08: Prisma
+
+- Prisma pinned to exact 7.10.1 (no `^`): npm `latest` for the CLI was a release candidate (8.0.0-rc), and a stable CLI and client must match. I upgrade on purpose, not by accident.
+- DB columns are snake_case via `@map`, TypeScript fields are camelCase: matches the ERD and normal SQL style while keeping the code idiomatic.
+- `source_id` is NOT NULL on Program: the database itself enforces "every fact has a source", so it cannot be forgotten in code.
+- Unknown optional program details are NULL, not defaults: guessing a value would break the trust rule.
+- Indexes on Program foreign keys: Postgres does not create them automatically, and we will filter programs by university a lot.
+- Whole ERD modelled in a second migration (`add_rest_of_erd`), not by editing the first: an applied migration is history and is never edited.
+- Many-to-many links use explicit join tables (ProgramDocument, DocumentStep, StepDependency): I control table and column names, and can add columns to a link later.
+- One `YesNoUnknown` enum for every yes/no/unknown field: the ERD uses the same three values everywhere, so one type keeps them consistent.
+- `Report.targetId` has no foreign key: it points at different tables depending on `targetType`, and a database foreign key cannot do that.
