@@ -1,0 +1,138 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client';
+import { PrismaService } from '../prisma/prisma.service';
+import { ListProgramsQuery } from './dto/list-programs.query';
+
+// We pick exactly which columns leave the API (select), instead of returning whole rows.
+// That keeps internal fields such as Source.contentHash private.
+
+// Every fact shows where it came from: the page, the exact sentence, and when we read it.
+const sourceSelect = {
+  select: { url: true, quote: true, fetchedAt: true },
+} satisfies Prisma.SourceDefaultArgs;
+
+// A light version of a program, for list cards.
+const listSelect = {
+  id: true,
+  name: true,
+  degreeType: true,
+  areaOfStudy: true,
+  teachingLanguages: true,
+  studyModes: true,
+  startTerms: true,
+  durationSemesters: true,
+  verificationStatus: true,
+  university: { select: { id: true, name: true, city: true, type: true } },
+} satisfies Prisma.ProgramSelect;
+
+// Everything for the detail page. Rows are returned as they are in the database: choosing
+// the Egyptian row (non_eu, else all) is not the API's job.
+const detailSelect = {
+  id: true,
+  daadRef: true,
+  edition: true,
+  name: true,
+  degreeType: true,
+  subjectGroup: true,
+  areaOfStudy: true,
+  subjects: true,
+  teachingLanguages: true,
+  studyModes: true,
+  startTerms: true,
+  durationSemesters: true,
+  officialUrl: true,
+  verificationStatus: true,
+  extra: true,
+  university: {
+    select: { id: true, name: true, city: true, website: true, type: true },
+  },
+  source: sourceSelect,
+  fees: {
+    select: {
+      id: true,
+      kind: true,
+      amount: true,
+      currency: true,
+      isApproximate: true,
+      applicantGroup: true,
+      per: true,
+      validFor: true,
+      status: true,
+      lastVerifiedAt: true,
+      source: sourceSelect,
+    },
+    orderBy: [{ kind: 'asc' }, { applicantGroup: 'asc' }],
+  },
+  requirements: {
+    select: {
+      id: true,
+      type: true,
+      value: true,
+      status: true,
+      isCheckable: true,
+      lastVerifiedAt: true,
+      source: sourceSelect,
+    },
+    orderBy: { type: 'asc' },
+  },
+  deadlines: {
+    select: {
+      id: true,
+      intake: true,
+      applicantGroup: true,
+      opensMonth: true,
+      opensDay: true,
+      closesMonth: true,
+      closesDay: true,
+      applicationRoute: true,
+      applicationUrl: true,
+      source: sourceSelect,
+    },
+    orderBy: [{ intake: 'asc' }, { applicantGroup: 'asc' }],
+  },
+} satisfies Prisma.ProgramSelect;
+
+@Injectable()
+export class ProgramsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findAll(query: ListProgramsQuery) {
+    const { field, language, intake, page, limit } = query;
+
+    // Only the filters the caller sent become conditions. Several filters mean AND.
+    const where: Prisma.ProgramWhereInput = {
+      ...(field && { areaOfStudy: { equals: field, mode: 'insensitive' } }),
+      ...(language && { teachingLanguages: { has: language } }),
+      ...(intake && { startTerms: { has: intake } }),
+    };
+
+    // One transaction, so the total and the page come from the same moment in the data.
+    const [total, data] = await this.prisma.$transaction([
+      this.prisma.program.count({ where }),
+      this.prisma.program.findMany({
+        where,
+        select: listSelect,
+        // name alone can tie, so id breaks the tie: pages never repeat or skip a row
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
+
+    return {
+      data,
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
+  async findOne(id: string) {
+    const program = await this.prisma.program.findUnique({
+      where: { id },
+      select: detailSelect,
+    });
+    if (!program) {
+      throw new NotFoundException(`Program ${id} not found`);
+    }
+    return program;
+  }
+}

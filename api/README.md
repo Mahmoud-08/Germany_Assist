@@ -25,6 +25,30 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## API
+
+Needs the local database running (`docker compose up -d` from the repo root) and seeded (`npm run seed`), and `api/.env` copied from `.env.example`. After any schema change run `npx prisma generate`.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /health` | `{ "status": "ok" }` |
+| `GET /programs` | Paged list of programs. Optional filters: `field` (DAAD area of study, e.g. `Computer Science`, any case), `language` (`English` or `German`), `intake` (`winter` or `summer`), `page` (default 1), `limit` (default 20, max 100). Filters combine with AND. Answer: `{ data, meta: { page, limit, total, totalPages } }`. |
+| `GET /programs/:id` | One program with university, fees, requirements and deadlines. Every fact carries its source (`url`, `quote`, `fetchedAt`). |
+
+Errors: a bad filter, a bad paging value or an unknown query parameter gives `400` with a message that says what is wrong. A malformed `:id` gives `400`, an unknown one gives `404`.
+
+The API returns every row exactly as stored. Picking the Egyptian applicant's row (`non_eu`, else `all`) is not its job.
+
+Amounts are strings (for example `"391.8"`), dates are ISO strings.
+
+```bash
+# unit tests (no database needed)
+npm run test
+
+# end-to-end tests (real database, run `npm run seed` first)
+npm run test:e2e
+```
+
 ## Project setup
 
 ```bash

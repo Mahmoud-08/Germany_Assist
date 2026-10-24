@@ -4,10 +4,14 @@ import { AppService } from './app.service';
 import { HealthModule } from './health/health.module';
 import { ConfigModule } from '@nestjs/config';
 import { validate } from './config/env.validation';
+import { PrismaModule } from './prisma/prisma.module';
+import { ProgramsModule } from './programs/programs.module';
 
 @Module({
   imports: [
     HealthModule,
+    PrismaModule,
+    ProgramsModule,
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validate,

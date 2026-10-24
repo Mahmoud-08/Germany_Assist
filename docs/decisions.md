@@ -49,3 +49,16 @@
 - Entered a 5th program (Deggendorf, a joint degree whose winter intake is handled by a partner university in the Czech Republic) with no study mode stated: the study_modes list stays empty (unknown), and the winter deadline row has no dates, only the partner application link.
 - Semester fee that the DAAD page states two ways (Duesseldorf: 300 and 350 EUR): store the higher one, so a student never budgets too little; the conflict stays recorded in the program extra for a human check.
 - Institution types come from DAAD Type of institution filter, entered by hand for now; for a bulk import, save one filtered result page per type and map institution names to types.
+
+## GM-12: Programs API
+
+- `PrismaService` is one shared client created by Nest (global module): one connection pool for the whole app, and any service can ask for it without wiring.
+- `DATABASE_URL` is validated at startup like the other settings: the app refuses to start and names the variable instead of failing on the first request.
+- CI runs `npx prisma generate` before lint and build: the Prisma client is generated code and gitignored, so a fresh checkout does not have it. Checked that generate needs no `DATABASE_URL`.
+- Validation and CORS setup moved to `app.setup.ts`, used by `main.ts` and by the e2e tests: a test must run against the same rules as the real app, otherwise it can pass while production behaves differently.
+- `field` filters the DAAD area of study (case-insensitive), `language` is limited to the languages we have data for, `intake` reuses the Prisma `Intake` enum: every bad value gets a 400 that says what is allowed, so a typo never looks like "no results".
+- Pagination is page and limit (max 100) with a stable order (name, then id): pages never repeat or skip a program, and `total` and the page come from one transaction.
+- API selects exact columns, never whole rows: internal fields like `Source.contentHash` stay private.
+- API returns all fee, requirement and deadline rows: choosing the Egyptian row (non_eu, else all) is deterministic logic for the detail page and matching engine, the API stays faithful to the data.
+- Jest needed two changes: `@nestjs/config` 12 is ESM-only, so ts-jest also compiles it (`tsconfig.jest.json` with `allowJs` and `esModuleInterop`), and test files use `import request from 'supertest'`. Only Jest uses that config, the app build is unchanged.
+- Unit tests fake PrismaService (fast, no database), e2e tests use the real seeded database and run locally; CI test job comes with GM-15.
