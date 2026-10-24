@@ -36,3 +36,16 @@
 - Step cost is real columns (min, max, currency), not JSON: the checklist has to sum and compare costs, and steps are priced in EGP or EUR.
 - UserProfile gets university and graduation status/date: the intake form in the vision needs them.
 - "Verified by" is deferred to GM-36: there are no user accounts until Sprint 6, and a text column now would have to be migrated into a foreign key later.
+- Seed data lives in `api/prisma/seed/programs.ts`, the logic in `api/prisma/seed.ts`: adding a program means editing data only, and `npm run seed` wipes and rebuilds everything, so the DB is always reproducible from files.
+- A missing requirement row means `unknown`: the matching engine and the UI treat an absent type as unknown, so we do not store empty rows for things a page never states.
+- One `Source` row per citation (same URL, different exact quote): each fact points at the sentence that backs it. Raw page storage comes with the ingestion worker (GM-30), then we revisit.
+- Use the same words for terms everywhere: `start_terms` uses `winter`/`summer` like `Deadline.intake`, and `study_modes` uses `full_time`/`part_time`.
+- Summer deadline windows can cross new year (opens Nov, closes Feb): the timeline engine must treat opens-after-closes as starting in the previous year (GM-44).
+- Entered 4 real DAAD pages before pushing and fixed what they exposed: fees have an applicant group (OTH charges only non-EU, which includes Egyptians), fees can be approximate, deadline dates are optional (Bonn and Düsseldorf only link to a page), area of study added, research institutes added as a university type. Real data finds schema gaps that thinking on paper does not.
+- `Program.edition` is the DAAD release label shown on every page ("International Programmes 2026/2027"); the DAAD imprint says the database is published annually.
+- After any schema change run `npx prisma generate`: Prisma 7 does not regenerate the client after `migrate dev`, so TypeScript keeps the old types.
+- A deadline row with no dates still carries the apply link and the route (`unknown`), so the student always gets somewhere to go instead of an empty screen.
+- Grade requirements are always stored as German grades (`worstAllowedGermanGrade`): one scale for matching, and the student grade is converted once at intake (GM-24). German-to-Egyptian conversion is not needed for matching, so it waits until we want to show it.
+- Entered a 5th program (Deggendorf, a joint degree whose winter intake is handled by a partner university in the Czech Republic) with no study mode stated: the study_modes list stays empty (unknown), and the winter deadline row has no dates, only the partner application link.
+- Semester fee that the DAAD page states two ways (Duesseldorf: 300 and 350 EUR): store the higher one, so a student never budgets too little; the conflict stays recorded in the program extra for a human check.
+- Institution types come from DAAD Type of institution filter, entered by hand for now; for a bulk import, save one filtered result page per type and map institution names to types.
