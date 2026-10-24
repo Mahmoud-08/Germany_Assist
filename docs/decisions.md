@@ -66,3 +66,4 @@
 ## Line endings
 
 - Prettier `endOfLine` is `auto` in `api/`: on Windows git writes CRLF to disk (`autocrlf=true`) while it stores LF, and Prettier's default (LF) flagged every line of every file as an error. `auto` accepts whichever the file already uses, so lint and `--fix` stop rewriting files, and CI on Linux is unaffected. A `.gitattributes` forcing LF would also work but touches every file in the repo.
+- `api/tsconfig.json` lists `"types": ["node", "jest"]`: VS Code bundles TypeScript 6, which no longer loads every installed @types package by default, so the editor showed 37 fake errors on test files while the project's own TypeScript 5.9 was fine. Listing them works on both versions.
