@@ -1,6 +1,6 @@
-# Germany_Assist: data model (ERD v0.3)
+# Germany_Assist: data model (ERD v0.4)
 
-Status: draft for GM-06, October 2026. Changes from v0.2: DAAD subject taxonomy (`subject_group` + `subjects`), and application route and link moved onto `Deadline` because many programs use a different route for EU and non-EU applicants.
+Status: October 2026. Changes from v0.3: `University.type` (university or applied_sciences), `Step` cost range (`cost_min`, `cost_max`, `cost_currency`), and `UserProfile` gets `university`, `graduation_status`, `graduation_date`. Also: `Program.daad_ref` is unique and `edition` is the yearly DAAD release the row came from. Changes from v0.2: DAAD subject taxonomy (`subject_group` + `subjects`), and application route and link moved onto `Deadline` because many programs use a different route for EU and non-EU applicants.
 
 ```mermaid
 erDiagram
@@ -28,6 +28,7 @@ erDiagram
     string name
     string city
     string website
+    enum type
   }
   PROGRAM {
     uuid id PK
@@ -102,6 +103,9 @@ erDiagram
     string title
     jsonb details
     int estimated_days
+    decimal cost_min
+    decimal cost_max
+    string cost_currency
     int phase_order
     uuid source_id FK
     timestamp last_verified_at
@@ -110,6 +114,9 @@ erDiagram
     uuid id PK
     string degree
     string field
+    string university
+    enum graduation_status
+    date graduation_date
     string grading_system
     decimal gpa
     jsonb certificates
@@ -148,6 +155,9 @@ erDiagram
 - `verification_status`: unverified, verified
 - `Requirement.type`: english_level, german_level, academic_background, gpa, gre, other (to be extended)
 - `Report.status`: open, resolved, rejected
+- `University.type`: university, applied_sciences, unknown
+- `UserProfile.graduation_status`: graduated, final_year
+- `UserProfile.gre_status`: reuses yes, no, unknown (values were never defined)
 
 ## Rules
 
@@ -161,4 +171,4 @@ erDiagram
 
 ## Not in this version
 
-User accounts (Sprint 6), extraction candidates and review queue (Sprint 4 and 5), Arabic translations (Sprint 8), general cost-of-living content.
+A "verified by" field (GM-36, needs user accounts first), user accounts (Sprint 6), extraction candidates and review queue (Sprint 4 and 5), Arabic translations (Sprint 8), general cost-of-living content.
