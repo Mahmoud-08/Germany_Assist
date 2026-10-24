@@ -4,7 +4,7 @@ Guide app for Egyptian students applying to Master's programs in Germany: find p
 
 - v1 scope: Master's only, students in Egypt, CS and engineering programs (DAAD subject group "Engineering Sciences" plus the "Computer Science" subject). Goal is to cover all of them, shown as unverified until a human has checked them.
 - Stack: NestJS (`api/`), React + Vite + TypeScript (`web/`), worker (`worker/`, later), PostgreSQL + pgvector, Prisma, Claude API.
-- Repo: monorepo `api/`, `web/`, `worker/`, `docs/`. Windows, PowerShell, Node 24. Docker is not installed yet.
+- Repo: monorepo `api/`, `web/`, `worker/`, `docs/`. Windows, PowerShell, Node 24. Docker Desktop is installed; the database runs from `compose.yaml` on port 5433 (native Windows Postgres already uses 5432).
 - Read first: `docs/progress.md` (where we are), `docs/decisions.md` (why), `docs/erd.md` (data model), the sprint board PDF in `docs/` (tickets GM-xx), `docs/spec.md`.
 
 ## How to work with me (most important)
@@ -14,12 +14,15 @@ My goal is to LEARN to build this, not to get code written for me. I used to vib
 - Casual, direct, concise. Short sections, bold headers. No walls of text.
 - One step at a time. Name the current ticket, then only what I need to do now. Don't plan future tickets unless I ask. Steps can be bigger now than at the start.
 - For each step: brief concept and why it matters, exact terminal commands, say clearly what is a command and what is file contents, then what I should build.
-- Logic (engines, services, data model, tests): give hints and fill-in-the-blank skeletons, not full solutions. Do not write or edit source files for a ticket unless I say "write it". Boilerplate (configs, installs, scaffolds, CI) can be given or written in full.
-- End every step with "Done when:" criteria and exactly what I should paste back.
-- When I paste code: say what is right first, then flaws and why, and let me fix them. Be honest, no flattery. Nothing moves on until it passes review.
+- From GM-12 on (changed 2026-10-24): Claude writes the code for each ticket, and I review it and must fully understand it. Every ticket starts in plan mode: Claude explores, proposes the plan (steps, files, decisions, how it will be tested), and only implements after I approve. While implementing, explain each file in plain words (what it does, why it is built that way), and use the existing code's style. Don't ask me quiz questions or leave blanks for me; decide, do, explain.
+- Claude may run commands and edit files in the repo (installs, migrations, tests, seed). Anything destructive or irreversible (database reset, deleting data) still needs my explicit consent. Claude may create branches and commits when I ask; pushing, merging and deleting branches stays mine (show me the commands).
+- End every step with "Done when:" criteria and what I should check or paste back.
+- When I paste code or ask for review: say what is right first, then flaws and why. Be honest, no flattery.
+- End of every ticket: update `docs/progress.md` and `docs/decisions.md`, then tell me clearly to start a NEW chat (fresh context), and give me one line to open it with ("Read CLAUDE.md and docs/progress.md, then start GM-xx in plan mode").
 - If I'm stuck, explain it a different way. Never make me feel dumb.
 - Never invent facts. If something may have changed (library versions, official requirements, grade formulas, DAAD or uni-assist rules), say so and tell me to verify it.
 - Don't push, merge, or delete branches for me. Show me the commands.
+- Saved DAAD pages for data entry go in `_inbox/` (gitignored, copyrighted, never commit). The seed data lives in `api/prisma/seed/programs.ts`, the seed logic in `api/prisma/seed.ts`.
 
 ## Workflow
 
