@@ -1,6 +1,6 @@
-# Germany_Assist: data model (ERD v0.4)
+# Germany_Assist: data model (ERD v0.5)
 
-Status: October 2026. Changes from v0.3: `University.type` (university or applied_sciences), `Step` cost range (`cost_min`, `cost_max`, `cost_currency`), and `UserProfile` gets `university`, `graduation_status`, `graduation_date`. Also: `Program.daad_ref` is unique and `edition` is the yearly DAAD release the row came from. Changes from v0.2: DAAD subject taxonomy (`subject_group` + `subjects`), and application route and link moved onto `Deadline` because many programs use a different route for EU and non-EU applicants.
+Status: October 2026. Changes from v0.4 (found by entering 4 real DAAD pages): `Fee.applicant_group` (OTH charges non-EU applicants only), `Fee.is_approximate` ("about 350 EUR"), `Deadline.closes_month/closes_day` optional (some pages only link to a deadline page, the row then carries the apply link), `Program.area_of_study` (DAAD level between subject group and subject), `University.type` gets `research_institute`. Changes from v0.3: `University.type` (university or applied_sciences), `Step` cost range (`cost_min`, `cost_max`, `cost_currency`), and `UserProfile` gets `university`, `graduation_status`, `graduation_date`. Also: `Program.daad_ref` is unique and `edition` is the yearly DAAD release the row came from. Changes from v0.2: DAAD subject taxonomy (`subject_group` + `subjects`), and application route and link moved onto `Deadline` because many programs use a different route for EU and non-EU applicants.
 
 ```mermaid
 erDiagram
@@ -39,6 +39,7 @@ erDiagram
     string name
     string degree_type
     string subject_group
+    string area_of_study
     string[] subjects
     string[] teaching_languages
     string[] study_modes
@@ -54,6 +55,8 @@ erDiagram
     enum kind
     decimal amount
     string currency
+    bool is_approximate
+    enum applicant_group
     enum per
     string valid_for
     enum status
@@ -155,12 +158,15 @@ erDiagram
 - `verification_status`: unverified, verified
 - `Requirement.type`: english_level, german_level, academic_background, gpa, gre, other (to be extended)
 - `Report.status`: open, resolved, rejected
-- `University.type`: university, applied_sciences, unknown
+- `University.type`: university, applied_sciences, research_institute, unknown (DAAD filter: University / University of applied sciences / Non-university research institute)
 - `UserProfile.graduation_status`: graduated, final_year
 - `UserProfile.gre_status`: reuses yes, no, unknown (values were never defined)
 
 ## Rules
 
+- Grade requirements are always stored as German grades (1.0 is best, a higher number is worse): `Requirement.value` for `gpa` is `{ "worstAllowedGermanGrade": 2.5 }`. The student grade is converted to the German scale at intake (GM-24), so matching compares one scale only. A German-to-Egyptian conversion is not needed for matching and may come later for display.
+- A deadline row may have no dates (`closes_*` empty): it means "dates not stated, see the link". Never invent them.
+- `Fee.applicant_group` works like `Deadline.applicant_group`: Egyptian applicants use the `non_eu` fee row, or the `all` row if there is none.
 - Every factual row has a `source_id` that is not null.
 - Unknown is a real value: nothing is guessed.
 - Fields used for filtering (duration, start terms, languages, subjects, fees) are real columns. Details that are only displayed live in JSONB.

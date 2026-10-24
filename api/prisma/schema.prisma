@@ -29,6 +29,7 @@ enum YesNoUnknown {
 enum UniversityType {
   university
   applied_sciences
+  research_institute
   unknown
 }
 
@@ -124,6 +125,7 @@ model Program {
   name               String
   degreeType         String             @map("degree_type")
   subjectGroup       String?            @map("subject_group")
+  areaOfStudy        String?            @map("area_of_study")
   subjects           String[]
   teachingLanguages  String[]           @map("teaching_languages")
   studyModes         String[]           @map("study_modes")
@@ -145,18 +147,20 @@ model Program {
 }
 
 model Fee {
-  id             String       @id @default(uuid()) @db.Uuid
-  programId      String       @map("program_id") @db.Uuid
-  program        Program      @relation(fields: [programId], references: [id])
+  id             String         @id @default(uuid()) @db.Uuid
+  programId      String         @map("program_id") @db.Uuid
+  program        Program        @relation(fields: [programId], references: [id])
   kind           FeeKind
-  amount         Decimal?     @db.Decimal(10, 2)
+  amount         Decimal?       @db.Decimal(10, 2)
   currency       String?
+  isApproximate  Boolean        @default(false) @map("is_approximate")
+  applicantGroup ApplicantGroup @default(all) @map("applicant_group")
   per            FeePer?
-  validFor       String?      @map("valid_for")
-  status         YesNoUnknown @default(unknown)
-  sourceId       String       @map("source_id") @db.Uuid
-  source         Source       @relation(fields: [sourceId], references: [id])
-  lastVerifiedAt DateTime?    @map("last_verified_at")
+  validFor       String?        @map("valid_for")
+  status         YesNoUnknown   @default(unknown)
+  sourceId       String         @map("source_id") @db.Uuid
+  source         Source         @relation(fields: [sourceId], references: [id])
+  lastVerifiedAt DateTime?      @map("last_verified_at")
 
   @@index([programId])
   @@index([sourceId])
@@ -189,8 +193,8 @@ model Deadline {
   applicantGroup   ApplicantGroup   @map("applicant_group")
   opensMonth       Int?             @map("opens_month")
   opensDay         Int?             @map("opens_day")
-  closesMonth      Int              @map("closes_month")
-  closesDay        Int              @map("closes_day")
+  closesMonth      Int?             @map("closes_month")
+  closesDay        Int?             @map("closes_day")
   applicationRoute ApplicationRoute @default(unknown) @map("application_route")
   applicationUrl   String?          @map("application_url")
   sourceId         String           @map("source_id") @db.Uuid
