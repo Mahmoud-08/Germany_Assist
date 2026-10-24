@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Jest cannot load ESM-only packages (@nestjs/config 12 is "type": "module").
+    // allowJs lets ts-jest also compile those few node_modules files to CommonJS.
+    "allowJs": true
+  }
+}
