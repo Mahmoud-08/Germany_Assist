@@ -1,0 +1,95 @@
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../src/generated/prisma/client';
+import { programs } from './seed/programs';
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
+
+// Delete children before parents, otherwise foreign keys (ON DELETE RESTRICT) stop us.
+async function wipe() {
+  await prisma.$transaction([
+    prisma.progress.deleteMany(),
+    prisma.shortlist.deleteMany(),
+    prisma.report.deleteMany(),
+    prisma.userProfile.deleteMany(),
+    prisma.programDocument.deleteMany(),
+    prisma.documentStep.deleteMany(),
+    prisma.stepDependency.deleteMany(),
+    prisma.step.deleteMany(),
+    prisma.document.deleteMany(),
+    prisma.fee.deleteMany(),
+    prisma.requirement.deleteMany(),
+    prisma.deadline.deleteMany(),
+    prisma.program.deleteMany(),
+    prisma.university.deleteMany(),
+    prisma.source.deleteMany(),
+  ]);
+}
+
+async function main() {
+  const fetchedAt = new Date();
+
+  await wipe();
+
+  for (const p of programs) {
+    // One Source row per citation: same URL, different exact quote.
+    const source = (quote: string) => ({
+      create: {
+        url: p.sourceUrl,
+        quote,
+        fetchedAt,
+        contentHash: 'manual-entry',
+      },
+    });
+
+    const university = await prisma.university.create({
+      data: {
+        name: p.university.name,
+        city: p.university.city,
+        website: p.university.website,
+        type: p.university.type,
+      },
+    });
+
+    const { quote, ...programFields } = p.program;
+    await prisma.program.create({
+      data: {
+        ...programFields,
+        extra: programFields.extra as object,
+        // verificationStatus stays at its default: unverified
+        university: { connect: { id: university.id } },
+        source: source(quote),
+        fees: {
+          create: p.fees.map(({ quote, ...fee }) => ({
+            ...fee,
+            source: source(quote),
+          })),
+        },
+        requirements: {
+          create: p.requirements.map(({ quote, value, ...req }) => ({
+            ...req,
+            value: value as object | undefined,
+            source: source(quote),
+          })),
+        },
+        deadlines: {
+          create: p.deadlines.map(({ quote, ...deadline }) => ({
+            ...deadline,
+            source: source(quote),
+          })),
+        },
+      },
+    });
+  }
+
+  console.log(`Seeded ${programs.length} program(s).`);
+}
+
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());

@@ -10,3 +10,6 @@ coverage/
 .vscode/
 # Prisma generated client (rebuilt from schema.prisma)
 api/src/generated/
+
+# Saved DAAD pages for data entry: copyrighted, never commit
+/_inbox/

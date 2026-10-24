@@ -2,6 +2,10 @@
 
 Last updated: 2026-10-24
 
+## Done on branch `feat/gm-11-seed` (needs PR and merge)
+- GM-11 seed script: 5 real DAAD programs (BTU Cottbus, Bonn, HHU Duesseldorf, OTH Amberg-Weiden, Deggendorf), every fact with its own source quote, `npm run seed` rebuilds from scratch. Schema reached ERD v0.5 while entering real data.
+- Still to confirm by hand: HHU semester fee (page says both 300 and 350 EUR, 350 is stored).
+
 ## Done (merged to main)
 - GM-01 repo and structure, GM-02 one-page spec
 - GM-04 NestJS API scaffold: `/health`, env validation at startup, global ValidationPipe (PR #2)
@@ -10,10 +14,9 @@ Last updated: 2026-10-24
 - GM-08 Prisma 7.10.1 (pinned) with the whole ERD modelled: 3 migrations in `api/prisma/migrations/` (PR #7 and a follow-up making `Program.daad_ref` unique)
 
 ## Next
-Sprint 0 is complete. Sprint 1 (weeks 2 to 3, goal: browse 5 seeded programs end to end), from `docs/sprint-board.pdf`:
-1. GM-09 and GM-10 (Requirement, Deadline, Document, Step models): the schema already exists from GM-08. What is left is checking their "Done when" lines (a requirement without a source is rejected, no cycles in the step graph).
-2. GM-11 Seed script: hand-enter 5 real programs with sources, `npm run seed` rebuilds the data from scratch.
-3. GM-12 Programs API, GM-13 list page, GM-14 detail page, GM-15 first tests.
+1. Merge the GM-11 PR.
+2. GM-12 Programs API: GET /programs with filters (field, language, intake) and pagination, GET /programs/:id, DTOs and validation. Also needs PrismaService wired into Nest and DATABASE_URL in env validation.
+3. GM-13 list page, GM-14 detail page, GM-15 first tests.
 
 ## Open decisions and notes
 - Scope: all CS and engineering programs (not 30), shown as unverified until reviewed. Target 2 to 3 months, realistic 3 to 4. Track real hours per ticket.
