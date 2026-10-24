@@ -8,3 +8,5 @@ coverage/
 *.log
 .DS_Store
 .vscode/
+# Prisma generated client (rebuilt from schema.prisma)
+api/src/generated/
