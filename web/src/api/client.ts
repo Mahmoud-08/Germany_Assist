@@ -11,3 +11,53 @@ export async function getHealth(): Promise<HealthResponse> {
   }
   return response.json();
 }
+
+// These types mirror `listSelect` in api/src/programs/programs.service.ts.
+// If the API changes what a list card gets, change them together.
+export type VerificationStatus = 'unverified' | 'verified';
+
+export interface ProgramListItem {
+  id: string;
+  name: string;
+  degreeType: string;
+  areaOfStudy: string | null;
+  teachingLanguages: string[];
+  studyModes: string[];
+  startTerms: string[];
+  durationSemesters: number | null;
+  verificationStatus: VerificationStatus;
+  university: { id: string; name: string; city: string; type: string };
+}
+
+export interface ProgramsPage {
+  data: ProgramListItem[];
+  meta: { page: number; limit: number; total: number; totalPages: number };
+}
+
+// The filters the API accepts on GET /programs. Empty ones are left out of the URL.
+export interface ProgramFilters {
+  field?: string;
+  language?: string;
+  intake?: string;
+  page?: number;
+}
+
+export async function getPrograms(
+  filters: ProgramFilters,
+  signal?: AbortSignal,
+): Promise<ProgramsPage> {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== '') params.set(key, String(value));
+  }
+  const response = await fetch(`${API_URL}/programs?${params}`, { signal });
+  if (!response.ok) {
+    // Nest sends { message: string | string[] } on a 400. Show it as readable text.
+    const body = await response.json().catch(() => null);
+    const message = Array.isArray(body?.message)
+      ? body.message.join(', ')
+      : body?.message;
+    throw new Error(message ?? `Request failed: ${response.status}`);
+  }
+  return response.json();
+}
