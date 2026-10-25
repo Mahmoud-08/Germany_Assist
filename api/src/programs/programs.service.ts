@@ -106,7 +106,9 @@ export class ProgramsService {
       ...(intake && { startTerms: { has: intake } }),
     };
 
-    // One transaction, so the total and the page come from the same moment in the data.
+    // One round trip for both queries. Postgres defaults to read committed, so each query
+    // sees what is committed when it starts: a row added between the two could make total
+    // and page disagree by one. That is fine here, data only changes on seed or import.
     const [total, data] = await this.prisma.$transaction([
       this.prisma.program.count({ where }),
       this.prisma.program.findMany({
