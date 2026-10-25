@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
+  getFilterOptions,
   getPrograms,
+  type FilterOptions,
   type ProgramFilters as Filters,
   type ProgramsPage,
 } from '../api/client';
@@ -22,9 +24,13 @@ export function ProgramListPage() {
   // The URL is the single source of truth for filters and page.
   const [searchParams, setSearchParams] = useSearchParams();
   const filters: Filters = {
-    field: searchParams.get('field') ?? undefined,
+    category: searchParams.get('category') ?? undefined,
+    specialty: searchParams.getAll('specialty'),
     language: searchParams.get('language') ?? undefined,
     intake: searchParams.getAll('intake'),
+    type: searchParams.get('type') ?? undefined,
+    q: searchParams.get('q') ?? undefined,
+    sort: searchParams.get('sort') ?? undefined,
     page: Number(searchParams.get('page')) || 1,
   };
 
@@ -54,24 +60,38 @@ export function ProgramListPage() {
 
   const loading = result?.key !== key;
 
-  // Single-value filters (field, language, page): set it, or remove it when empty.
+  // The dropdown options (with counts) come from the API, once. If this fails the page
+  // still works: the controls that need the options are just empty.
+  const [options, setOptions] = useState<FilterOptions | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    getFilterOptions(controller.signal)
+      .then(setOptions)
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+
+  // Single-value parameters (category, language, type, q, sort, page): set it, or remove
+  // it when empty.
   function setParam(name: string, value: string) {
     const next = new URLSearchParams(searchParams);
     if (value) next.set(name, value);
     else next.delete(name);
     if (name !== 'page') next.delete('page'); // a new filter starts at page 1
+    // Specialties belong to one category, so a new category starts with none selected.
+    if (name === 'category') next.delete('specialty');
     setSearchParams(next);
   }
 
-  // Intake allows several values: add or remove just this one.
-  function toggleIntake(value: string) {
+  // Repeatable parameters (intake, specialty): add or remove just this one value.
+  function toggleParam(name: string, value: string) {
     const next = new URLSearchParams(searchParams);
-    const current = next.getAll('intake');
-    next.delete('intake');
+    const current = next.getAll(name);
+    next.delete(name);
     const updated = current.includes(value)
       ? current.filter((v) => v !== value)
       : [...current, value];
-    for (const v of updated) next.append('intake', v);
+    for (const v of updated) next.append(name, v);
     next.delete('page');
     setSearchParams(next);
   }
@@ -79,17 +99,16 @@ export function ProgramListPage() {
   return (
     <main>
       <h1>Master&apos;s programs in Germany</h1>
+      {/* key: when the search text changes in the URL (a chip was removed), start the box fresh */}
       <ProgramFilters
+        key={filters.q ?? ''}
         filters={filters}
-        onChange={setParam}
-        onToggleIntake={toggleIntake}
+        options={options}
+        onSet={setParam}
+        onToggle={toggleParam}
         onClear={() => setSearchParams({})}
       />
-      <ActiveFilters
-        filters={filters}
-        onRemove={setParam}
-        onToggleIntake={toggleIntake}
-      />
+      <ActiveFilters filters={filters} onSet={setParam} onToggle={toggleParam} />
 
       <p aria-live="polite" className="count">
         {loading

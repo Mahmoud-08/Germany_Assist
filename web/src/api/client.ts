@@ -21,12 +21,16 @@ export interface ProgramListItem {
   name: string;
   degreeType: string;
   areaOfStudy: string | null;
+  category: string | null;
+  specialties: string[];
   teachingLanguages: string[];
   studyModes: string[];
   startTerms: string[];
   durationSemesters: number | null;
   verificationStatus: VerificationStatus;
   university: { id: string; name: string; city: string; type: string };
+  // Only confirmed admission tests (status yes) come back, so any entry means "has a test".
+  requirements: Array<{ value: { kind?: string } | null }>;
 }
 
 export interface ProgramsPage {
@@ -35,11 +39,43 @@ export interface ProgramsPage {
 }
 
 // The filters the API accepts on GET /programs. Empty ones are left out of the URL.
+// Arrays are repeatable parameters: several values of one filter mean "any of them".
 export interface ProgramFilters {
-  field?: string;
+  category?: string;
+  specialty?: string[];
   language?: string;
-  intake?: string[]; // several intakes mean "any of them"
+  intake?: string[];
+  type?: string;
+  q?: string;
+  sort?: string;
   page?: number;
+}
+
+export interface FilterOption {
+  value: string;
+  count: number;
+}
+
+export interface FilterOptions {
+  categories: Array<FilterOption & { specialties: FilterOption[] }>;
+  types: FilterOption[];
+}
+
+async function readError(response: Response): Promise<Error> {
+  // Nest sends { message: string | string[] } on a 400. Show it as readable text.
+  const body = await response.json().catch(() => null);
+  const message = Array.isArray(body?.message)
+    ? body.message.join(', ')
+    : body?.message;
+  return new Error(message ?? `Request failed: ${response.status}`);
+}
+
+export async function getFilterOptions(
+  signal?: AbortSignal,
+): Promise<FilterOptions> {
+  const response = await fetch(`${API_URL}/programs/filters`, { signal });
+  if (!response.ok) throw await readError(response);
+  return response.json();
 }
 
 export async function getPrograms(
@@ -56,13 +92,6 @@ export async function getPrograms(
     }
   }
   const response = await fetch(`${API_URL}/programs?${params}`, { signal });
-  if (!response.ok) {
-    // Nest sends { message: string | string[] } on a 400. Show it as readable text.
-    const body = await response.json().catch(() => null);
-    const message = Array.isArray(body?.message)
-      ? body.message.join(', ')
-      : body?.message;
-    throw new Error(message ?? `Request failed: ${response.status}`);
-  }
+  if (!response.ok) throw await readError(response);
   return response.json();
 }

@@ -259,3 +259,27 @@ legend {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Search box and specialty list */
+input[type='search'] {
+  font: inherit;
+  font-size: 15px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+}
+.specialties {
+  flex-wrap: wrap;
+  flex-basis: 100%;
+}
+.badges {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+}
+.badge-test {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}

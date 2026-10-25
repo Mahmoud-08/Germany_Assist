@@ -24,10 +24,19 @@ export function ProgramCard({ program }: { program: ProgramListItem }) {
         {program.durationSemesters !== null &&
           ` · ${program.durationSemesters} semesters`}
       </p>
-      {/* Trust rule: only say "verified" when the API says so. */}
-      <span className={`badge badge-${program.verificationStatus}`}>
-        {program.verificationStatus === 'verified' ? 'Verified' : 'Unverified'}
-      </span>
+      {program.specialties.length > 0 && (
+        <p className="card-meta">{program.specialties.join(' · ')}</p>
+      )}
+      <div className="badges">
+        {/* Trust rule: only say "verified" when the API says so. */}
+        <span className={`badge badge-${program.verificationStatus}`}>
+          {program.verificationStatus === 'verified' ? 'Verified' : 'Unverified'}
+        </span>
+        {/* The API only sends confirmed tests, so any entry means this program has one. */}
+        {program.requirements.length > 0 && (
+          <span className="badge badge-test">Admission test</span>
+        )}
+      </div>
     </li>
   );
 }

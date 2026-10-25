@@ -1,22 +1,37 @@
 import type { ProgramFilters } from '../api/client';
-import { INTAKE_OPTIONS, LANGUAGE_OPTIONS } from './filterOptions';
+import { INTAKE_OPTIONS, LANGUAGE_OPTIONS, TYPE_LABEL } from './filterOptions';
 
 interface Props {
   filters: ProgramFilters;
-  onRemove: (key: 'field' | 'language', value: string) => void;
-  onToggleIntake: (value: string) => void;
+  onSet: (name: string, value: string) => void;
+  onToggle: (name: string, value: string) => void;
 }
 
 // One removable chip per active filter, so the student sees what is applied and can
 // drop a single one without hunting for it in the controls.
-export function ActiveFilters({ filters, onRemove, onToggleIntake }: Props) {
+// (Sort is a way of showing the list, not a filter, so it has no chip.)
+export function ActiveFilters({ filters, onSet, onToggle }: Props) {
   const chips: { key: string; label: string; remove: () => void }[] = [];
 
-  if (filters.field) {
+  if (filters.q) {
     chips.push({
-      key: 'field',
-      label: filters.field,
-      remove: () => onRemove('field', ''),
+      key: 'q',
+      label: `"${filters.q}"`,
+      remove: () => onSet('q', ''),
+    });
+  }
+  if (filters.category) {
+    chips.push({
+      key: 'category',
+      label: filters.category,
+      remove: () => onSet('category', ''),
+    });
+  }
+  for (const specialty of filters.specialty ?? []) {
+    chips.push({
+      key: `specialty-${specialty}`,
+      label: specialty,
+      remove: () => onToggle('specialty', specialty),
     });
   }
   if (filters.language) {
@@ -25,14 +40,21 @@ export function ActiveFilters({ filters, onRemove, onToggleIntake }: Props) {
       label:
         LANGUAGE_OPTIONS.find((o) => o.value === filters.language)?.label ??
         filters.language,
-      remove: () => onRemove('language', ''),
+      remove: () => onSet('language', ''),
     });
   }
   for (const intake of filters.intake ?? []) {
     chips.push({
       key: `intake-${intake}`,
       label: INTAKE_OPTIONS.find((o) => o.value === intake)?.label ?? intake,
-      remove: () => onToggleIntake(intake),
+      remove: () => onToggle('intake', intake),
+    });
+  }
+  if (filters.type) {
+    chips.push({
+      key: 'type',
+      label: TYPE_LABEL[filters.type] ?? filters.type,
+      remove: () => onSet('type', ''),
     });
   }
 
