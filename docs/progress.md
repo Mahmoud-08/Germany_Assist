@@ -2,6 +2,10 @@
 
 Last updated: 2026-10-25 (GM-13)
 
+## Done on branch `feat/gm-13b-filters-v2` (includes the GM-13 branch; needs migration run, manual check, PR and merge)
+- GM-13b Filters v2: three-way language, repeatable intake, topic tree (`category`, `specialties`), institution type, search, sort, `GET /programs/filters` with counts, filter chips, admission test tag. 38 API unit tests pass. **Not yet run:** the migration `20261025130000_topic_tree_admission_test` (needs Docker: `npx prisma migrate dev` in `api/`, then `npm run seed`), the e2e tests, and a look in the browser. The detail page does not show the admission test yet (GM-14).
+- Open: owner reviews the CS specialty grouping in `api/src/programs/taxonomy.ts`, and which engineering areas to keep.
+
 ## Done on branch `feat/gm-13-program-list` (needs manual check, PR and merge)
 - GM-13 Program list page: `/` shows program cards with field, language and intake filters, paging, loading, error (with Retry) and empty states. Filters live in the URL. `react-router` added. Lint and build pass; not yet checked in the browser (Docker was off), and there are no web tests until GM-15.
 - Fixed the "same moment" comment in `programs.service.ts` (read committed).
