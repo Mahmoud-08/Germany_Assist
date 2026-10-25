@@ -1,11 +1,7 @@
 import { Link } from 'react-router';
 import type { ProgramListItem } from '../api/client';
 
-// DB values are snake/lowercase; this is what the student reads.
-const TERM_LABEL: Record<string, string> = {
-  winter: 'Winter',
-  summer: 'Summer',
-};
+import { TERM_LABEL } from '../labels';
 
 export function ProgramCard({ program }: { program: ProgramListItem }) {
   const { university } = program;
