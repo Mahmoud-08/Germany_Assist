@@ -1,7 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { LANGUAGE_FILTERS, ListProgramsQuery } from './dto/list-programs.query';
+import {
+  LANGUAGE_FILTERS,
+  ListProgramsQuery,
+  SORTS,
+} from './dto/list-programs.query';
 
 // We pick exactly which columns leave the API (select), instead of returning whole rows.
 // That keeps internal fields such as Source.contentHash private.
@@ -17,12 +21,19 @@ const listSelect = {
   name: true,
   degreeType: true,
   areaOfStudy: true,
+  category: true,
+  specialties: true,
   teachingLanguages: true,
   studyModes: true,
   startTerms: true,
   durationSemesters: true,
   verificationStatus: true,
   university: { select: { id: true, name: true, city: true, type: true } },
+  // Only a confirmed admission test (status yes) is shown as a tag on the card.
+  requirements: {
+    where: { type: 'admission_test', status: 'yes' },
+    select: { value: true },
+  },
 } satisfies Prisma.ProgramSelect;
 
 // Everything for the detail page. Rows are returned as they are in the database: choosing
@@ -35,6 +46,8 @@ const detailSelect = {
   degreeType: true,
   subjectGroup: true,
   areaOfStudy: true,
+  category: true,
+  specialties: true,
   subjects: true,
   teachingLanguages: true,
   studyModes: true,
@@ -92,6 +105,15 @@ const detailSelect = {
   },
 } satisfies Prisma.ProgramSelect;
 
+// Both orders end with id, so pages never repeat or skip a row.
+const ORDER_BY = {
+  name: [{ name: 'asc' }, { id: 'asc' }],
+  university: [{ university: { name: 'asc' } }, { name: 'asc' }, { id: 'asc' }],
+} satisfies Record<
+  (typeof SORTS)[number],
+  Prisma.ProgramOrderByWithRelationInput[]
+>;
+
 // teachingLanguages holds the list DAAD gives, e.g. ['English'] or ['English', 'German'].
 // "English only" must exclude German & English programs, so "has English" is not enough.
 const LANGUAGE_CONDITION = {
@@ -111,14 +133,33 @@ export class ProgramsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(query: ListProgramsQuery) {
-    const { field, language, intake, page, limit } = query;
+    const {
+      category,
+      specialty,
+      language,
+      intake,
+      type,
+      q,
+      sort,
+      page,
+      limit,
+    } = query;
 
     // Only the filters the caller sent become conditions. Several filters mean AND.
     const where: Prisma.ProgramWhereInput = {
-      ...(field && { areaOfStudy: { equals: field, mode: 'insensitive' } }),
+      ...(category && { category }),
+      ...(specialty && { specialties: { hasSome: specialty } }),
       ...(language && LANGUAGE_CONDITION[language]),
       // Several intakes mean "starts in any of them" (OR), unlike different filters (AND).
       ...(intake && { startTerms: { hasSome: intake } }),
+      ...(type && { university: { type: { in: type } } }),
+      // Search matches the program name or the university name, ignoring case.
+      ...(q && {
+        OR: [
+          { name: { contains: q, mode: 'insensitive' } },
+          { university: { name: { contains: q, mode: 'insensitive' } } },
+        ],
+      }),
     };
 
     // One round trip for both queries. Postgres defaults to read committed, so each query
@@ -130,7 +171,7 @@ export class ProgramsService {
         where,
         select: listSelect,
         // name alone can tie, so id breaks the tie: pages never repeat or skip a row
-        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        orderBy: ORDER_BY[sort],
         skip: (page - 1) * limit,
         take: limit,
       }),
@@ -139,6 +180,47 @@ export class ProgramsService {
     return {
       data,
       meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
+  // The options for the filter controls, with how many programs each has. Counts are over
+  // ALL programs (not the current selection), so they do not jump around while filtering.
+  async findFilters() {
+    const programs = await this.prisma.program.findMany({
+      where: { category: { not: null } },
+      select: {
+        category: true,
+        specialties: true,
+        university: { select: { type: true } },
+      },
+    });
+
+    const categories = new Map<string, Map<string, number>>();
+    const types = new Map<string, number>();
+    for (const p of programs) {
+      const specialties =
+        categories.get(p.category!) ?? new Map<string, number>();
+      for (const s of p.specialties)
+        specialties.set(s, (specialties.get(s) ?? 0) + 1);
+      categories.set(p.category!, specialties);
+      types.set(p.university.type, (types.get(p.university.type) ?? 0) + 1);
+    }
+
+    const byValue = (a: { value: string }, b: { value: string }) =>
+      a.value.localeCompare(b.value);
+    return {
+      categories: [...categories]
+        .map(([value, specialties]) => ({
+          value,
+          count: programs.filter((p) => p.category === value).length,
+          specialties: [...specialties]
+            .map(([value, count]) => ({ value, count }))
+            .sort(byValue),
+        }))
+        .sort(byValue),
+      types: [...types]
+        .map(([value, count]) => ({ value, count }))
+        .sort(byValue),
     };
   }
 

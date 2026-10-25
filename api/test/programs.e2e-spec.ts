@@ -111,15 +111,55 @@ describe('Programs (e2e)', () => {
       expect((res.body as ListBody).meta.total).toBe(5);
     });
 
-    it('filters by field, ignoring case', async () => {
-      const res = await get('/programs?field=computer%20science').expect(200);
+    it('filters by category and specialty', async () => {
+      const cs = await get('/programs?category=Computer%20Science').expect(200);
+      const eng = await get('/programs?category=Engineering').expect(200);
+      const ai = await get(
+        '/programs?specialty=Artificial%20Intelligence&specialty=Data%20Science',
+      ).expect(200);
 
-      expect((res.body as ListBody).meta.total).toBe(5);
+      expect((cs.body as ListBody).meta.total).toBe(5);
+      expect((eng.body as ListBody).meta.total).toBe(0);
+      expect((ai.body as ListBody).meta.total).toBe(5);
+    });
+
+    it('searches by name and sorts by university', async () => {
+      const found = (await get('/programs?q=bonn').expect(200))
+        .body as ListBody;
+      const sorted = (await get('/programs?sort=university').expect(200))
+        .body as ListBody;
+      const names = sorted.data.map((p) => p.university.name);
+
+      expect(
+        found.data.every((p) => /bonn/i.test(p.name + p.university.name)),
+      ).toBe(true);
+      expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    });
+
+    it('GET /programs/filters lists categories, specialties and types with counts', async () => {
+      const res = await get('/programs/filters').expect(200);
+      const body = res.body as {
+        categories: Array<{
+          value: string;
+          count: number;
+          specialties: Array<{ value: string; count: number }>;
+        }>;
+        types: Array<{ value: string; count: number }>;
+      };
+
+      expect(body.categories[0].value).toBe('Computer Science');
+      expect(body.categories[0].count).toBe(5);
+      expect(
+        body.categories[0].specialties.some(
+          (s) => s.value === 'Artificial Intelligence',
+        ),
+      ).toBe(true);
+      expect(body.types.reduce((n, t) => n + t.count, 0)).toBe(5);
     });
 
     it('combines filters with AND', async () => {
       const res = await get(
-        '/programs?intake=summer&language=english_only&field=Computer%20Science',
+        '/programs?intake=summer&language=english_only&category=Computer%20Science',
       ).expect(200);
 
       expect((res.body as ListBody).meta.total).toBe(3);

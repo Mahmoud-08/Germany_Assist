@@ -13,6 +13,12 @@ export class ProgramsController {
     return this.programs.findAll(query);
   }
 
+  // Declared before ':id' so "filters" is not read as a program id.
+  @Get('filters')
+  filters() {
+    return this.programs.findFilters();
+  }
+
   // ParseUUIDPipe rejects a malformed id with a 400 before we touch the database.
   @Get(':id')
   detail(@Param('id', ParseUUIDPipe) id: string) {

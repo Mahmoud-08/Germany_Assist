@@ -30,7 +30,11 @@ describe('ListProgramsQuery', () => {
 
   it('accepts valid filters, and turns page and limit from text into numbers', async () => {
     const { dto, messages } = await check({
-      field: 'Computer Science',
+      category: 'Computer Science',
+      specialty: 'Cybersecurity',
+      type: 'university',
+      q: 'ai',
+      sort: 'university',
       language: 'english_only',
       intake: 'summer',
       page: '2',
@@ -73,7 +77,16 @@ describe('ListProgramsQuery', () => {
     [{ page: '1.5' }, 'page must be an integer number'],
     [{ limit: '0' }, 'limit must not be less than 1'],
     [{ limit: '101' }, 'limit must not be greater than 100'],
-    [{ field: '' }, 'field should not be empty'],
+    [{ q: '' }, 'q should not be empty'],
+    [{ sort: 'city' }, 'sort must be one of: name, university'],
+    [
+      { category: 'Biology' },
+      'category must be one of: Computer Science, Engineering',
+    ],
+    [
+      { type: 'private' },
+      'each value in type must be one of the following values: university, applied_sciences, research_institute, unknown',
+    ],
     [{ foo: '1' }, 'property foo should not exist'],
   ])('rejects %j', async (plain, expected) => {
     const { messages } = await check(plain);

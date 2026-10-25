@@ -50,14 +50,57 @@ describe('ProgramsService', () => {
       expect(prisma.program.count).toHaveBeenCalledWith({ where: {} });
     });
 
-    it('filters field by area of study, ignoring case', async () => {
-      await service.findAll(query({ field: 'computer science' }));
+    it('filters category exactly, and several specialties mean any of them', async () => {
+      await service.findAll(
+        query({
+          category: 'Computer Science',
+          specialty: ['Artificial Intelligence', 'Cybersecurity'],
+        }),
+      );
 
       expect(prisma.program.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: {
-            areaOfStudy: { equals: 'computer science', mode: 'insensitive' },
+            category: 'Computer Science',
+            specialties: {
+              hasSome: ['Artificial Intelligence', 'Cybersecurity'],
+            },
           },
+        }),
+      );
+    });
+
+    it('filters institution type through the university', async () => {
+      await service.findAll(query({ type: ['applied_sciences'] }));
+
+      expect(prisma.program.count).toHaveBeenCalledWith({
+        where: { university: { type: { in: ['applied_sciences'] } } },
+      });
+    });
+
+    it('searches program name or university name, ignoring case', async () => {
+      await service.findAll(query({ q: 'bonn' }));
+
+      expect(prisma.program.count).toHaveBeenCalledWith({
+        where: {
+          OR: [
+            { name: { contains: 'bonn', mode: 'insensitive' } },
+            { university: { name: { contains: 'bonn', mode: 'insensitive' } } },
+          ],
+        },
+      });
+    });
+
+    it('sorts by university name when asked, always ending with id', async () => {
+      await service.findAll(query({ sort: 'university' }));
+
+      expect(prisma.program.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          orderBy: [
+            { university: { name: 'asc' } },
+            { name: 'asc' },
+            { id: 'asc' },
+          ],
         }),
       );
     });
@@ -146,6 +189,52 @@ describe('ProgramsService', () => {
 
       expect(result.meta.totalPages).toBe(0);
       expect(result.data).toEqual([]);
+    });
+  });
+
+  describe('findFilters', () => {
+    it('counts programs per category, specialty and institution type', async () => {
+      prisma.program.findMany.mockResolvedValue([
+        {
+          category: 'Computer Science',
+          specialties: ['Artificial Intelligence', 'Data Science'],
+          university: { type: 'university' },
+        },
+        {
+          category: 'Computer Science',
+          specialties: ['Artificial Intelligence'],
+          university: { type: 'applied_sciences' },
+        },
+        {
+          category: 'Engineering',
+          specialties: ['Civil Engineering'],
+          university: { type: 'university' },
+        },
+      ]);
+
+      const result = await service.findFilters();
+
+      expect(result).toEqual({
+        categories: [
+          {
+            value: 'Computer Science',
+            count: 2,
+            specialties: [
+              { value: 'Artificial Intelligence', count: 2 },
+              { value: 'Data Science', count: 1 },
+            ],
+          },
+          {
+            value: 'Engineering',
+            count: 1,
+            specialties: [{ value: 'Civil Engineering', count: 1 }],
+          },
+        ],
+        types: [
+          { value: 'applied_sciences', count: 1 },
+          { value: 'university', count: 2 },
+        ],
+      });
     });
   });
 
