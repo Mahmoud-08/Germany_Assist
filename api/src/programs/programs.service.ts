@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { ListProgramsQuery } from './dto/list-programs.query';
+import { LANGUAGE_FILTERS, ListProgramsQuery } from './dto/list-programs.query';
 
 // We pick exactly which columns leave the API (select), instead of returning whole rows.
 // That keeps internal fields such as Source.contentHash private.
@@ -92,6 +92,20 @@ const detailSelect = {
   },
 } satisfies Prisma.ProgramSelect;
 
+// teachingLanguages holds the list DAAD gives, e.g. ['English'] or ['English', 'German'].
+// "English only" must exclude German & English programs, so "has English" is not enough.
+const LANGUAGE_CONDITION = {
+  english_only: {
+    teachingLanguages: { has: 'English' },
+    NOT: { teachingLanguages: { has: 'German' } },
+  },
+  german_only: {
+    teachingLanguages: { has: 'German' },
+    NOT: { teachingLanguages: { has: 'English' } },
+  },
+  both: { teachingLanguages: { hasEvery: ['English', 'German'] } },
+} satisfies Record<(typeof LANGUAGE_FILTERS)[number], Prisma.ProgramWhereInput>;
+
 @Injectable()
 export class ProgramsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -102,8 +116,9 @@ export class ProgramsService {
     // Only the filters the caller sent become conditions. Several filters mean AND.
     const where: Prisma.ProgramWhereInput = {
       ...(field && { areaOfStudy: { equals: field, mode: 'insensitive' } }),
-      ...(language && { teachingLanguages: { has: language } }),
-      ...(intake && { startTerms: { has: intake } }),
+      ...(language && LANGUAGE_CONDITION[language]),
+      // Several intakes mean "starts in any of them" (OR), unlike different filters (AND).
+      ...(intake && { startTerms: { hasSome: intake } }),
     };
 
     // One round trip for both queries. Postgres defaults to read committed, so each query

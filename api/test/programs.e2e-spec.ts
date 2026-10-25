@@ -90,14 +90,25 @@ describe('Programs (e2e)', () => {
     });
 
     it('filters by language, and an unused language gives an empty page', async () => {
-      const english = (await get('/programs?language=English').expect(200))
+      const english = (await get('/programs?language=english_only').expect(200))
         .body as ListBody;
-      const german = (await get('/programs?language=German').expect(200))
+      const german = (await get('/programs?language=german_only').expect(200))
+        .body as ListBody;
+      const both = (await get('/programs?language=both').expect(200))
         .body as ListBody;
 
       expect(english.meta.total).toBe(5);
       expect(german.meta.total).toBe(0);
       expect(german.data).toEqual([]);
+      expect(both.meta.total).toBe(0);
+    });
+
+    it('several intakes mean any of them: winter + summer returns every program', async () => {
+      const res = await get('/programs?intake=winter&intake=summer').expect(
+        200,
+      );
+
+      expect((res.body as ListBody).meta.total).toBe(5);
     });
 
     it('filters by field, ignoring case', async () => {
@@ -108,7 +119,7 @@ describe('Programs (e2e)', () => {
 
     it('combines filters with AND', async () => {
       const res = await get(
-        '/programs?intake=summer&language=English&field=Computer%20Science',
+        '/programs?intake=summer&language=english_only&field=Computer%20Science',
       ).expect(200);
 
       expect((res.body as ListBody).meta.total).toBe(3);
@@ -129,7 +140,10 @@ describe('Programs (e2e)', () => {
 
     it.each([
       ['/programs?intake=autumn', 'intake must be one of'],
-      ['/programs?language=French', 'language must be one of: English, German'],
+      [
+        '/programs?language=English',
+        'language must be one of: english_only, german_only, both',
+      ],
       ['/programs?page=0', 'page must not be less than 1'],
       ['/programs?limit=500', 'limit must not be greater than 100'],
       ['/programs?foo=1', 'property foo should not exist'],

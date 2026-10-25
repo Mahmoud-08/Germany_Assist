@@ -62,23 +62,53 @@ describe('ProgramsService', () => {
       );
     });
 
-    it('filters language and intake with "has" on the list columns', async () => {
-      await service.findAll(query({ language: 'English', intake: 'summer' }));
+    it('english_only means has English and does not have German', async () => {
+      await service.findAll(query({ language: 'english_only' }));
 
       expect(prisma.program.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: {
             teachingLanguages: { has: 'English' },
-            startTerms: { has: 'summer' },
+            NOT: { teachingLanguages: { has: 'German' } },
+          },
+        }),
+      );
+    });
+
+    it('german_only and both build their own conditions', async () => {
+      await service.findAll(query({ language: 'german_only' }));
+      expect(prisma.program.count).toHaveBeenLastCalledWith({
+        where: {
+          teachingLanguages: { has: 'German' },
+          NOT: { teachingLanguages: { has: 'English' } },
+        },
+      });
+
+      await service.findAll(query({ language: 'both' }));
+      expect(prisma.program.count).toHaveBeenLastCalledWith({
+        where: { teachingLanguages: { hasEvery: ['English', 'German'] } },
+      });
+    });
+
+    it('several intakes mean "any of them", combined with other filters by AND', async () => {
+      await service.findAll(
+        query({ language: 'both', intake: ['winter', 'summer'] }),
+      );
+
+      expect(prisma.program.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            teachingLanguages: { hasEvery: ['English', 'German'] },
+            startTerms: { hasSome: ['winter', 'summer'] },
           },
         }),
       );
     });
 
     it('uses the same conditions for the count and for the page', async () => {
-      await service.findAll(query({ intake: 'winter' }));
+      await service.findAll(query({ intake: ['winter'] }));
 
-      const where = { startTerms: { has: 'winter' } };
+      const where = { startTerms: { hasSome: ['winter'] } };
       expect(prisma.program.count).toHaveBeenCalledWith({ where });
       expect(prisma.program.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ where }),
@@ -112,7 +142,7 @@ describe('ProgramsService', () => {
     it('has zero pages when nothing matches', async () => {
       prisma.program.count.mockResolvedValue(0);
 
-      const result = await service.findAll(query({ language: 'German' }));
+      const result = await service.findAll(query({ language: 'german_only' }));
 
       expect(result.meta.totalPages).toBe(0);
       expect(result.data).toEqual([]);
