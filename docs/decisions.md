@@ -91,3 +91,11 @@
 - Filter counts (`GET /programs/filters`) are over all programs, not the current selection, so numbers do not jump while filtering.
 - Admission test = a test taken before acceptance, stored as Requirement type `admission_test` (status yes/no/unknown) with `value` `{ kind, mode, date, dateNote }`. The date is optional because pages often do not publish it; never guessed. The card shows a tag only for status yes. Not a filter.
 - UI wording and controls: "Type of institution" (not "Institution"), and "Beginning" as a dropdown (All, Winter, Summer) like the others. Picking both semesters meant "any", the same as All, so a dropdown loses nothing. The API still accepts repeated `intake`. Sort was removed from API and web: not useful, the list is always ordered by program name.
+
+## GM-14 program detail page
+
+- The detail page picks the Egyptian deadline row in the web (`web/src/lib/egyptianDeadlines.ts`): per intake `non_eu`, else `all`, else "not known yet"; `eu` rows are never shown. The API still returns every row. It is plain code so GM-15 can test it.
+- Admission test has its own section with three states (test / no test / not known yet). A missing row counts as "not known", never "no". A missing date shows "not published", never a guess.
+- One `SourceNote` (quote, URL, date checked) under every fact, collapsed by default so the page stays readable.
+- Shared display words live in `web/src/labels.ts`, so the card and the detail page say the same thing.
+- "All programs" link goes to `/` without the old filters. Keeping them needs the previous URL; revisit if it annoys.

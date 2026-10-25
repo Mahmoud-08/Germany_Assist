@@ -1,10 +1,12 @@
 # Progress
 
-Last updated: 2026-10-25 (GM-13)
+Last updated: 2026-10-25 (GM-14)
+
+## Done on branch `feat/gm-14-program-detail` (cut from `feat/gm-13b-filters-v2`; needs browser check, PR and merge after 13b)
+- GM-14 Program detail page: `/programs/:id` shows overview, **admission test** (test / no test / not known yet, date or "not published"), other requirements, fees, and deadlines for Egyptian applicants (`non_eu` row, else `all`). Every fact has a collapsible source (quote, URL, date checked). Loading, error with Retry, and not-found states. No API change. Web lint and build pass; **not yet looked at in the browser**. The 13b migration was already applied and the seed is current. No web tests until GM-15: `egyptianDeadlines` (`web/src/lib/`) is the first thing to test there.
 
 ## Done on branch `feat/gm-13b-filters-v2` (includes the GM-13 branch; needs migration run, manual check, PR and merge)
-- GM-13b Filters v2: three-way language, repeatable intake, topic tree (`category`, `specialties`), institution type, search, sort, `GET /programs/filters` with counts, filter chips, admission test tag. 38 API unit tests pass. **Not yet run:** the migration `20261025130000_topic_tree_admission_test` (needs Docker: `npx prisma migrate dev` in `api/`, then `npm run seed`), the e2e tests, and a look in the browser. The detail page does not show the admission test yet (GM-14).
-- Open: owner reviews the CS specialty grouping in `api/src/programs/taxonomy.ts`, and which engineering areas to keep.
+- GM-13b Filters v2: three-way language, repeatable intake, topic tree (`category`, `specialties`), institution type, search, sort, `GET /programs/filters` with counts, filter chips, admission test tag. 38 API unit tests pass. **Not yet run:** the migration `20261025130000_topic_tree_admission_test` (needs Docker: `npx prisma migrate dev` in `api/`, then `npm run seed`), the e2e tests, and a look in the browser.- Open: owner reviews the CS specialty grouping in `api/src/programs/taxonomy.ts`, and which engineering areas to keep.
 
 ## Done on branch `feat/gm-13-program-list` (needs manual check, PR and merge)
 - GM-13 Program list page: `/` shows program cards with field, language and intake filters, paging, loading, error (with Retry) and empty states. Filters live in the URL. `react-router` added. Lint and build pass; not yet checked in the browser (Docker was off), and there are no web tests until GM-15.
@@ -20,13 +22,16 @@ Last updated: 2026-10-25 (GM-13)
 - GM-08 Prisma 7.10.1 (pinned) with the whole ERD modelled: 3 migrations in `api/prisma/migrations/` (PR #7 and a follow-up making `Program.daad_ref` unique)
 
 ## Next
-1. Check GM-13 in the browser, push, open the PR, merge.
-2. GM-14 Program detail page (the cards already link to `/programs/:id`).
-3. GM-15 first tests and a CI test job.
+1. Check GM-13b and GM-14 in the browser, push, open the PRs, merge 13b first, then 14.
+2. GM-15 first tests and a CI test job (first test: `egyptianDeadlines`).
+3. "Sources checked" field per program (schema ticket, number to be assigned): which sources were searched and when, so `unknown` means "searched everywhere, not published", not "nobody looked".
+4. Data pilot: about 10 programs from 4 to 5 universities (include uni-assist and direct), fully researched from DAAD, program page, admissions page, regulations PDF and uni-assist. Pages saved to `_inbox/`, Claude drafts records with quotes, owner verifies. Time every program.
+5. Decide the real scope from the pilot hours, and run GM-28 (terms, scraping) before any automation. Then assisted extraction.
 
 Workflow from GM-12 on: every ticket starts in plan mode, Claude implements and explains, the user reviews, then a new chat for the next ticket.
 
 ## Open decisions and notes
+- Data completeness (decided 2026-10-25): "unknown" is only allowed after searching every place a fact can live (DAAD page, program page, admissions page, regulations PDF, uni-assist). Facts that belong to the university or to Egypt (portal, semester fee, attestation steps) are entered once, not per program. Prefer fewer complete programs over many half-filled ones. Verify Egypt-side requirements against official sources.
 - Scope: all CS and engineering programs (not 30), shown as unverified until reviewed. Target 2 to 3 months, realistic 3 to 4. Track real hours per ticket.
 - GM-28 (can we pull DAAD data, what do the terms allow) stays in Sprint 4 but decides whether "all programs" is feasible. Flag it again before Sprint 4.
 - Still to confirm by hand: HHU Duesseldorf semester fee (page says both 300 and 350 EUR, 350 is stored).
