@@ -74,6 +74,8 @@ enum RequirementType {
   academic_background
   gpa
   gre
+  // A test or interview taken before acceptance. Date and format are in `value`.
+  admission_test
   other
 }
 
@@ -127,6 +129,10 @@ model Program {
   subjectGroup       String?            @map("subject_group")
   areaOfStudy        String?            @map("area_of_study")
   subjects           String[]
+  // Our own two-level topic tree, derived from the DAAD fields above (src/programs/taxonomy.ts).
+  // Real columns because the list page filters on them.
+  category           String?
+  specialties        String[]
   teachingLanguages  String[]           @map("teaching_languages")
   studyModes         String[]           @map("study_modes")
   startTerms         String[]           @map("start_terms")
@@ -143,6 +149,7 @@ model Program {
 
   @@index([universityId])
   @@index([sourceId])
+  @@index([category])
   @@map("program")
 }
 

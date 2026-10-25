@@ -1,11 +1,17 @@
 # Progress
 
-Last updated: 2026-10-25
+Last updated: 2026-10-25 (GM-13)
 
-## Done on branch `feat/gm-12-programs-api` (needs PR and merge)
-- GM-12 Programs API: `GET /programs` (filters `field`, `language`, `intake`, paging) and `GET /programs/:id` with sources on every fact. PrismaService in Nest, `DATABASE_URL` validated, `prisma generate` in CI, shared `app.setup.ts`. 21 unit tests and 17 e2e tests pass locally. Details in `api/README.md`.
+## Done on branch `feat/gm-13b-filters-v2` (includes the GM-13 branch; needs migration run, manual check, PR and merge)
+- GM-13b Filters v2: three-way language, repeatable intake, topic tree (`category`, `specialties`), institution type, search, sort, `GET /programs/filters` with counts, filter chips, admission test tag. 38 API unit tests pass. **Not yet run:** the migration `20261025130000_topic_tree_admission_test` (needs Docker: `npx prisma migrate dev` in `api/`, then `npm run seed`), the e2e tests, and a look in the browser. The detail page does not show the admission test yet (GM-14).
+- Open: owner reviews the CS specialty grouping in `api/src/programs/taxonomy.ts`, and which engineering areas to keep.
+
+## Done on branch `feat/gm-13-program-list` (needs manual check, PR and merge)
+- GM-13 Program list page: `/` shows program cards with field, language and intake filters, paging, loading, error (with Retry) and empty states. Filters live in the URL. `react-router` added. Lint and build pass; not yet checked in the browser (Docker was off), and there are no web tests until GM-15.
+- Fixed the "same moment" comment in `programs.service.ts` (read committed).
 
 ## Done (merged to main)
+- GM-12 Programs API: `GET /programs` (filters `field`, `language`, `intake`, paging) and `GET /programs/:id` with sources on every fact. PrismaService in Nest, `DATABASE_URL` validated, `prisma generate` in CI, shared `app.setup.ts`. 21 unit tests and 17 e2e tests pass locally. Details in `api/README.md` (PR #12)
 - GM-11 seed script: 5 real DAAD programs, every fact with its own source quote (PR #11)
 - GM-01 repo and structure, GM-02 one-page spec
 - GM-04 NestJS API scaffold: `/health`, env validation at startup, global ValidationPipe (PR #2)
@@ -14,9 +20,9 @@ Last updated: 2026-10-25
 - GM-08 Prisma 7.10.1 (pinned) with the whole ERD modelled: 3 migrations in `api/prisma/migrations/` (PR #7 and a follow-up making `Program.daad_ref` unique)
 
 ## Next
-1. Merge the GM-12 PR.
-2. GM-13 Program list page (cards, filters, loading and error states) on top of `GET /programs`.
-3. GM-14 Program detail page, GM-15 first tests and a CI test job.
+1. Check GM-13 in the browser, push, open the PR, merge.
+2. GM-14 Program detail page (the cards already link to `/programs/:id`).
+3. GM-15 first tests and a CI test job.
 
 Workflow from GM-12 on: every ticket starts in plan mode, Claude implements and explains, the user reviews, then a new chat for the next ticket.
 

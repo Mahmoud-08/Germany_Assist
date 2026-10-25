@@ -32,7 +32,8 @@ Needs the local database running (`docker compose up -d` from the repo root) and
 | Endpoint | What it does |
 |---|---|
 | `GET /health` | `{ "status": "ok" }` |
-| `GET /programs` | Paged list of programs. Optional filters: `field` (DAAD area of study, e.g. `Computer Science`, any case), `language` (`English` or `German`), `intake` (`winter` or `summer`), `page` (default 1), `limit` (default 20, max 100). Filters combine with AND. Answer: `{ data, meta: { page, limit, total, totalPages } }`. |
+| `GET /programs` | Paged list of programs. Optional filters: `category` (`Computer Science` or `Engineering`), `specialty` (repeatable, values from `/programs/filters`), `type` (institution type, repeatable: `university`, `applied_sciences`, ...), `q` (search in program and university name), `language` (`english_only`, `german_only` or `both`, where both means German and English), `intake` (`winter` or `summer`, repeatable: `?intake=winter&intake=summer` means either), `page` (default 1), `limit` (default 20, max 100). Different filters combine with AND, several values of one filter with OR. Answer: `{ data, meta: { page, limit, total, totalPages } }`. |
+| `GET /programs/filters` | Options for the filter controls with counts over all programs: `{ categories: [{ value, count, specialties: [{ value, count }] }], types: [{ value, count }] }`. |
 | `GET /programs/:id` | One program with university, fees, requirements and deadlines. Every fact carries its source (`url`, `quote`, `fetchedAt`). |
 
 Errors: a bad filter, a bad paging value or an unknown query parameter gives `400` with a message that says what is wrong. A malformed `:id` gives `400`, an unknown one gives `404`.

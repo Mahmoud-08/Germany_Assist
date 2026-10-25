@@ -1,16 +1,14 @@
-import { useEffect, useState } from 'react'
-import { getHealth } from './api/client'
+import { Route, Routes } from 'react-router';
+import { ProgramListPage } from './pages/ProgramListPage';
 
 function App() {
-  const [status, setStatus] = useState<string>('loading...')
-
-  useEffect(() => {
-    getHealth()
-      .then((data) => setStatus(data.status))
-      .catch((error) => setStatus(String(error)))
-  }, [])
-
-  return <p>API status: {status}</p>
+  return (
+    <Routes>
+      <Route path="/" element={<ProgramListPage />} />
+      {/* GM-14 adds /programs/:id. Until then the cards link to a page that does not exist. */}
+      <Route path="*" element={<p>Page not found.</p>} />
+    </Routes>
+  );
 }
 
-export default App
+export default App;

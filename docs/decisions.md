@@ -67,3 +67,27 @@
 
 - Prettier `endOfLine` is `auto` in `api/`: on Windows git writes CRLF to disk (`autocrlf=true`) while it stores LF, and Prettier's default (LF) flagged every line of every file as an error. `auto` accepts whichever the file already uses, so lint and `--fix` stop rewriting files, and CI on Linux is unaffected. A `.gitattributes` forcing LF would also work but touches every file in the repo.
 - `api/tsconfig.json` lists `"types": ["node", "jest"]`: VS Code bundles TypeScript 6, which no longer loads every installed @types package by default, so the editor showed 37 fake errors on test files while the project's own TypeScript 5.9 was fine. Listing them works on both versions.
+
+## GM-13 program list page
+
+- Filters and page live in the URL (`/?language=English&page=2`), not in component state: refresh, back button and shared links keep working, and GM-14 needs routing anyway.
+- `react-router` 8.5.0 (pinned) for routing. Plain `fetch` + `useEffect` + `AbortController`, no TanStack Query yet: learn loading, error and stale-response handling first, revisit if pages grow.
+- Each response is stored with the request key it answers; "loading" means the stored key is not the current one. An aborted request is ignored, so a slow old answer can never replace a newer one.
+- Field, language and intake dropdowns use fixed lists in the web code (same idea as `LANGUAGES` in the API). Only "Computer Science" exists in the data now. A "list all fields" endpoint can come later.
+- Every card shows an Unverified badge unless the API says `verified` (trust rule).
+- `programs.service.ts` comment fixed: the batch `$transaction` runs at Postgres's default read committed level, so total and page are not one snapshot. Fine, because data only changes on seed or import.
+- Removed the unused Vite demo `App.css`. `web/` still has no Prettier.
+
+## Filters v2 (GM-13b)
+
+- Scope: only public, low-cost universities. A data-entry rule, not a field or filter. Gap to revisit: DAAD's institution type does not separate public from private, and our schema has no field for it.
+- No fee filter and no city filter. "No fees" on DAAD means no tuition, but every student still pays a semester contribution (about 300 EUR), and in our scope fees barely differ. Fees are shown as information only.
+- Language filter is three-way (English only, German only, German & English). "has English" wrongly included German & English programs, and English only matters most for Egyptian applicants (no German certificate).
+- Several values of one filter mean OR (`?intake=winter&intake=summer`), different filters mean AND.
+- Our own two-level topic tree replaces DAAD's three levels (subject group, area, subject). Level 1 `category` (Computer Science, Engineering), level 2 `specialties`. Both are real columns on `Program`, derived at seed time by `src/programs/taxonomy.ts` (plain code). DAAD's own fields stay stored untouched as the source facts.
+- Engineering specialty = the DAAD area itself (24 areas), so we do not need DAAD's engineering subjects. CS specialties group DAAD's 14 CS subjects into 7 (AI, Data Science, Software Engineering, Computer Science core, Computer Engineering and Systems, Applied Informatics, Information Systems and Management). The grouping is my proposal and needs the owner's review.
+- Cybersecurity is not a DAAD subject, so it comes from a name rule (name contains "security" or "cyber"). Programs matching nothing get specialty "Other", and the seed prints anything it could not place.
+- The old `field` filter (DAAD area of study) is gone from the API, replaced by `category` and `specialty`.
+- Filter counts (`GET /programs/filters`) are over all programs, not the current selection, so numbers do not jump while filtering.
+- Admission test = a test taken before acceptance, stored as Requirement type `admission_test` (status yes/no/unknown) with `value` `{ kind, mode, date, dateNote }`. The date is optional because pages often do not publish it; never guessed. The card shows a tag only for status yes. Not a filter.
+- UI wording and controls: "Type of institution" (not "Institution"), and "Beginning" as a dropdown (All, Winter, Summer) like the others. Picking both semesters meant "any", the same as All, so a dropdown loses nothing. The API still accepts repeated `intake`. Sort was removed from API and web: not useful, the list is always ordered by program name.

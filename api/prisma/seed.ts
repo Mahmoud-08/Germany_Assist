@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
+import { deriveTopics } from '../src/programs/taxonomy';
 import { programs } from './seed/programs';
 
 const prisma = new PrismaClient({
@@ -54,10 +55,19 @@ async function main() {
     });
 
     const { quote, ...programFields } = p.program;
+    const topics = deriveTopics(programFields);
+    if (topics.unmapped.length > 0) {
+      console.warn(
+        `Not placed in the topic tree (${p.program.name}):`,
+        topics.unmapped,
+      );
+    }
     await prisma.program.create({
       data: {
         ...programFields,
         extra: programFields.extra as object,
+        category: topics.category,
+        specialties: topics.specialties,
         // verificationStatus stays at its default: unverified
         university: { connect: { id: university.id } },
         source: source(quote),

@@ -53,6 +53,7 @@ export interface SeedProgram {
         | 'academic_background'
         | 'gpa'
         | 'gre'
+        | 'admission_test'
         | 'other';
       status: 'yes' | 'no' | 'unknown';
       isCheckable: boolean;
@@ -150,12 +151,22 @@ export const programs: SeedProgram[] = [
             {
               test: 'TOEFL iBT (since 2026)',
               overall: 4.5,
-              sections: { reading: 4, listening: 4.5, speaking: 4, writing: 4.5 },
+              sections: {
+                reading: 4,
+                listening: 4.5,
+                speaking: 4,
+                writing: 4.5,
+              },
             },
             {
               test: 'TOEFL iBT (before 2026)',
               overall: 79,
-              sections: { reading: 19, listening: 20, speaking: 19, writing: 20 },
+              sections: {
+                reading: 19,
+                listening: 20,
+                speaking: 19,
+                writing: 20,
+              },
             },
             { test: 'UNIcert English', level: 'UNIcert II' },
             { test: 'IELTS Academic', overall: 6 },
@@ -256,7 +267,8 @@ export const programs: SeedProgram[] = [
         'https://www.informatik.uni-bonn.de/en/studies/master-programs/master-artificial-intelligence',
       quote: 'Courses are held completely in English.',
       extra: {
-        inCooperationWith: 'Lamarr Institute for Machine Learning and Artificial Intelligence',
+        inCooperationWith:
+          'Lamarr Institute for Machine Learning and Artificial Intelligence',
         combinedMasterPhd: false,
         jointDegree: false,
         integratedGermanCourses: false,
@@ -277,7 +289,8 @@ export const programs: SeedProgram[] = [
         isApproximate: true,
         currency: 'EUR',
         per: 'semester',
-        quote: 'all students must pay the semester fee of about 350 EUR per semester',
+        quote:
+          'all students must pay the semester fee of about 350 EUR per semester',
       },
     ],
     requirements: [
@@ -307,7 +320,10 @@ export const programs: SeedProgram[] = [
         type: 'academic_background',
         status: 'yes',
         isCheckable: false,
-        value: { summary: 'University degree (domestic or foreign) in a relevant subject' },
+        value: {
+          summary:
+            'University degree (domestic or foreign) in a relevant subject',
+        },
         quote: 'University degree (domestic or foreign) in a relevant subject',
       },
       {
@@ -368,7 +384,8 @@ export const programs: SeedProgram[] = [
       studyModes: ['full_time'],
       startTerms: ['winter'],
       durationSemesters: 4,
-      officialUrl: 'https://www.heicad.hhu.de/lehre/masters-programme-ai-and-data-science',
+      officialUrl:
+        'https://www.heicad.hhu.de/lehre/masters-programme-ai-and-data-science',
       quote: 'Courses are held in English (100%).',
       extra: {
         restrictedAdmission: true,
@@ -456,7 +473,8 @@ export const programs: SeedProgram[] = [
         applicationRoute: 'unknown',
         applicationUrl:
           'https://www.heicad.hhu.de/lehre/masters-programme-ai-and-data-science/application',
-        quote: 'Please see our website for information about the application period',
+        quote:
+          'Please see our website for information about the application period',
       },
     ],
   },
@@ -489,7 +507,6 @@ export const programs: SeedProgram[] = [
       extra: {
         // our own summary: the plan has a bridge semester first, then three semesters
         studyPlan: 'one bridge semester followed by three Master semesters',
-        aptitudeTestOnline: true,
         combinedMasterPhd: false,
         jointDegree: false,
         integratedGermanCourses: false,
@@ -513,7 +530,8 @@ export const programs: SeedProgram[] = [
         amount: '87',
         currency: 'EUR',
         per: 'semester',
-        quote: 'All students need to pay a semester contribution of 87 EUR (student union fee).',
+        quote:
+          'All students need to pay a semester contribution of 87 EUR (student union fee).',
       },
       {
         kind: 'application_fee',
@@ -562,15 +580,19 @@ export const programs: SeedProgram[] = [
         type: 'other',
         status: 'yes',
         isCheckable: false,
-        value: { kind: 'degree_verification', body: 'uni-assist (given as an example)' },
+        value: {
+          kind: 'degree_verification',
+          body: 'uni-assist (given as an example)',
+        },
         quote:
           'Applicants from outside the European Union need to have their degree verified by an independent organisation (e.g. uni-assist) before applying to the university.',
       },
       {
-        type: 'other',
+        type: 'admission_test',
         status: 'yes',
         isCheckable: false,
-        value: { kind: 'aptitude_test', mode: 'online' },
+        // taken before acceptance; the page gives no date, so date stays null (not guessed)
+        value: { kind: 'aptitude', mode: 'online', date: null, dateNote: null },
         quote:
           'In addition, an aptitude test will take place online, which tests the technical aptitude in the competence fields of computer science and mathematics.',
       },
@@ -584,7 +606,8 @@ export const programs: SeedProgram[] = [
         closesMonth: 6,
         closesDay: 8,
         applicationRoute: 'unknown',
-        applicationUrl: 'https://www3.primuss.de/cgi-bin/bew_anmeldung_v3/index.pl?FH=fhaw',
+        applicationUrl:
+          'https://www3.primuss.de/cgi-bin/bew_anmeldung_v3/index.pl?FH=fhaw',
         quote: 'Winter semester application period: 15 April to 8 June',
       },
       {
@@ -595,7 +618,8 @@ export const programs: SeedProgram[] = [
         closesMonth: 12,
         closesDay: 8,
         applicationRoute: 'unknown',
-        applicationUrl: 'https://www3.primuss.de/cgi-bin/bew_anmeldung_v3/index.pl?FH=fhaw',
+        applicationUrl:
+          'https://www3.primuss.de/cgi-bin/bew_anmeldung_v3/index.pl?FH=fhaw',
         quote: 'Summer semester application period: 1 November to 8 December',
       },
     ],
@@ -631,7 +655,8 @@ export const programs: SeedProgram[] = [
         jointDegree: true,
         partnerUniversity: 'University of South Bohemia',
         // our own summary of the course organisation
-        partnerSemester: 'at least the second semester is spent at the partner university',
+        partnerSemester:
+          'at least the second semester is spent at the partner university',
         internshipMandatory: true,
         compulsoryLanguageCourse: 'German or Czech',
         integratedGermanCourses: true,
@@ -678,7 +703,8 @@ export const programs: SeedProgram[] = [
         currency: 'EUR',
         per: 'semester',
         validFor: 'from winter semester 2027/28',
-        quote: 'From the winter semester 2027/28 onwards, the student union fee will be 92 EUR.',
+        quote:
+          'From the winter semester 2027/28 onwards, the student union fee will be 92 EUR.',
       },
       {
         kind: 'application_fee',
@@ -732,7 +758,8 @@ export const programs: SeedProgram[] = [
         status: 'yes',
         isCheckable: false,
         value: { kind: 'admission_test' },
-        quote: 'In addition, an admission test has to be completed successfully.',
+        quote:
+          'In addition, an admission test has to be completed successfully.',
       },
     ],
     deadlines: [
@@ -745,14 +772,16 @@ export const programs: SeedProgram[] = [
         closesDay: 15,
         applicationRoute: 'unknown',
         applicationUrl: 'https://www.th-deg.de/en/apply#international',
-        quote: '15 October to 15 November for March entries (summer semester at DIT )',
+        quote:
+          '15 October to 15 November for March entries (summer semester at DIT )',
       },
       {
         // The winter semester is at the partner university, which only gives "mid-January".
         intake: 'winter',
         applicantGroup: 'all',
         applicationRoute: 'direct',
-        applicationUrl: 'https://www.prf.jcu.cz/en/admissions/admission-documents',
+        applicationUrl:
+          'https://www.prf.jcu.cz/en/admissions/admission-documents',
         quote:
           'The application deadline for the winter semester at the University of South Bohemia is in mid-January. Applications for the winter semester must be submitted directly on the USB portal',
       },

@@ -30,8 +30,11 @@ describe('ListProgramsQuery', () => {
 
   it('accepts valid filters, and turns page and limit from text into numbers', async () => {
     const { dto, messages } = await check({
-      field: 'Computer Science',
-      language: 'English',
+      category: 'Computer Science',
+      specialty: 'Cybersecurity',
+      type: 'university',
+      q: 'ai',
+      language: 'english_only',
       intake: 'summer',
       page: '2',
       limit: '50',
@@ -42,18 +45,30 @@ describe('ListProgramsQuery', () => {
     expect(dto.limit).toBe(50);
   });
 
+  it('turns one intake into a list, and keeps a list as it is', async () => {
+    const one = await check({ intake: 'summer' });
+    const two = await check({ intake: ['winter', 'summer'] });
+
+    expect(one.messages).toEqual([]);
+    expect(one.dto.intake).toEqual(['summer']);
+    expect(two.messages).toEqual([]);
+    expect(two.dto.intake).toEqual(['winter', 'summer']);
+  });
+
   it('rejects an unknown intake with the allowed values in the message', async () => {
     const { messages } = await check({ intake: 'autumn' });
 
     expect(messages).toEqual([
-      'intake must be one of the following values: winter, summer',
+      'each value in intake must be one of the following values: winter, summer',
     ]);
   });
 
   it('rejects an unsupported language and lists the supported ones', async () => {
-    const { messages } = await check({ language: 'French' });
+    const { messages } = await check({ language: 'English' });
 
-    expect(messages).toEqual(['language must be one of: English, German']);
+    expect(messages).toEqual([
+      'language must be one of: english_only, german_only, both',
+    ]);
   });
 
   it.each([
@@ -61,7 +76,15 @@ describe('ListProgramsQuery', () => {
     [{ page: '1.5' }, 'page must be an integer number'],
     [{ limit: '0' }, 'limit must not be less than 1'],
     [{ limit: '101' }, 'limit must not be greater than 100'],
-    [{ field: '' }, 'field should not be empty'],
+    [{ q: '' }, 'q should not be empty'],
+    [
+      { category: 'Biology' },
+      'category must be one of: Computer Science, Engineering',
+    ],
+    [
+      { type: 'private' },
+      'each value in type must be one of the following values: university, applied_sciences, research_institute, unknown',
+    ],
     [{ foo: '1' }, 'property foo should not exist'],
   ])('rejects %j', async (plain, expected) => {
     const { messages } = await check(plain);
