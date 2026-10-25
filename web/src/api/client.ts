@@ -38,7 +38,7 @@ export interface ProgramsPage {
 export interface ProgramFilters {
   field?: string;
   language?: string;
-  intake?: string;
+  intake?: string[]; // several intakes mean "any of them"
   page?: number;
 }
 
@@ -48,7 +48,12 @@ export async function getPrograms(
 ): Promise<ProgramsPage> {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
-    if (value !== undefined && value !== '') params.set(key, String(value));
+    if (Array.isArray(value)) {
+      // repeated parameter: ?intake=winter&intake=summer
+      for (const item of value) params.append(key, item);
+    } else if (value !== undefined && value !== '') {
+      params.set(key, String(value));
+    }
   }
   const response = await fetch(`${API_URL}/programs?${params}`, { signal });
   if (!response.ok) {

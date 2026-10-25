@@ -5,6 +5,7 @@ import {
   type ProgramFilters as Filters,
   type ProgramsPage,
 } from '../api/client';
+import { ActiveFilters } from '../components/ActiveFilters';
 import { Pagination } from '../components/Pagination';
 import { ProgramCard } from '../components/ProgramCard';
 import { ProgramFilters } from '../components/ProgramFilters';
@@ -23,7 +24,7 @@ export function ProgramListPage() {
   const filters: Filters = {
     field: searchParams.get('field') ?? undefined,
     language: searchParams.get('language') ?? undefined,
-    intake: searchParams.get('intake') ?? undefined,
+    intake: searchParams.getAll('intake'),
     page: Number(searchParams.get('page')) || 1,
   };
 
@@ -53,11 +54,25 @@ export function ProgramListPage() {
 
   const loading = result?.key !== key;
 
+  // Single-value filters (field, language, page): set it, or remove it when empty.
   function setParam(name: string, value: string) {
     const next = new URLSearchParams(searchParams);
     if (value) next.set(name, value);
     else next.delete(name);
     if (name !== 'page') next.delete('page'); // a new filter starts at page 1
+    setSearchParams(next);
+  }
+
+  // Intake allows several values: add or remove just this one.
+  function toggleIntake(value: string) {
+    const next = new URLSearchParams(searchParams);
+    const current = next.getAll('intake');
+    next.delete('intake');
+    const updated = current.includes(value)
+      ? current.filter((v) => v !== value)
+      : [...current, value];
+    for (const v of updated) next.append('intake', v);
+    next.delete('page');
     setSearchParams(next);
   }
 
@@ -67,7 +82,13 @@ export function ProgramListPage() {
       <ProgramFilters
         filters={filters}
         onChange={setParam}
+        onToggleIntake={toggleIntake}
         onClear={() => setSearchParams({})}
+      />
+      <ActiveFilters
+        filters={filters}
+        onRemove={setParam}
+        onToggleIntake={toggleIntake}
       />
 
       <p aria-live="polite" className="count">
