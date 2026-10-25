@@ -107,3 +107,14 @@
 - Tests import `describe`, `it`, `expect` from `vitest` explicitly, so no global types or tsconfig change.
 - e2e tests stay out of CI: they need the seeded Docker database. A CI job with a Postgres service is a later call.
 - Checked the `egyptianDeadlines` tests really guard the rule: swapping `non_eu` for `all` in the code made 2 of them fail.
+
+## GM-16 Egypt process research (batch 1)
+
+- Scope: attestation chain only (university stamps, Foreign Ministry, translation, TLScontact, embassy legalization), plus a draft section on anabin and ZAB. The rest of the board's list (uni-assist, language tests, blocked account, insurance, visa) is batch 2. Reason: stop after the part the owner knows first-hand, then decide from the real hours spent.
+- Two chains, not one: university papers are issued in English (no translation); the high-school certificate is Arabic and goes Foreign Ministry, then German translation, then embassy.
+- Private universities get a separate step (S2b, Supreme Council of Universities stamp) instead of the registrar stamp. Source is the owner only, so it is marked first-hand.
+- Owner's own experience is recorded as "first-hand" with a date and needs an official page before it counts as verified. Reason: the project rule says every fact has a source.
+- Official fee numbers are stored with the date checked, because the embassy fee is collected in EGP and changes with the exchange rate.
+- The anabin and ZAB section is labelled draft: the official guide is written for visas and work, not admission, and we could not confirm whether Egypt is a country where H+/- applies or what H- means. Not to be seeded yet.
+- Verification pass: every quote re-checked against its page. Search-engine summaries are not a source: they gave a wrong ZAB fee (200 instead of 208) and a courier price that is not on the page.
+- Not decided yet: an `anabin_status` field on `University`, and a "asks for ZAB statement" field per program (ERD decision for a later ticket).
