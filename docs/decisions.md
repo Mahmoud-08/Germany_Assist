@@ -99,3 +99,11 @@
 - One `SourceNote` (quote, URL, date checked) under every fact, collapsed by default so the page stays readable.
 - Shared display words live in `web/src/labels.ts`, so the card and the detail page say the same thing.
 - "All programs" link goes to `/` without the old filters. Keeping them needs the previous URL; revisit if it annoys.
+
+## GM-15 first tests and CI
+
+- The programs service tests already existed from GM-12 (they fake PrismaService), so GM-15 added no new API tests. The gap was CI: it only linted and built. Now both CI jobs also run `npm test`.
+- Web uses Vitest, not Jest: it reuses the Vite setup, so none of the config workarounds the API needed. Environment is `node` (no DOM) because the first tests are plain functions. Add jsdom and Testing Library only when a component needs testing.
+- Tests import `describe`, `it`, `expect` from `vitest` explicitly, so no global types or tsconfig change.
+- e2e tests stay out of CI: they need the seeded Docker database. A CI job with a Postgres service is a later call.
+- Checked the `egyptianDeadlines` tests really guard the rule: swapping `non_eu` for `all` in the code made 2 of them fail.

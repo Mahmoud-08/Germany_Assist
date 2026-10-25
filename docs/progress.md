@@ -1,6 +1,10 @@
 # Progress
 
-Last updated: 2026-10-25 (GM-14)
+Last updated: 2026-10-25 (GM-15)
+
+## Done on branch `feat/gm-15-tests-ci` (cut from the GM-14 branch; needs a CI run, PR and merge after 14)
+- GM-15 First tests and CI: web gets Vitest (`npm test` in `web/`, 10 tests: `egyptianDeadlines` and the date helpers in `labels.ts`). CI now runs `npm test` in both the api job (36 unit tests, no database) and the web job. e2e tests stay local. Web lint and build pass. **Not yet seen:** the green CI run on GitHub.
+- Correction: the API has 36 unit tests, not 38 as written under GM-13b.
 
 ## Done on branch `feat/gm-14-program-detail` (cut from `feat/gm-13b-filters-v2`; needs browser check, PR and merge after 13b)
 - GM-14 Program detail page: `/programs/:id` shows overview, **admission test** (test / no test / not known yet, date or "not published"), other requirements, fees, and deadlines for Egyptian applicants (`non_eu` row, else `all`). Every fact has a collapsible source (quote, URL, date checked). Loading, error with Retry, and not-found states. No API change. Web lint and build pass; **not yet looked at in the browser**. The 13b migration was already applied and the seed is current. No web tests until GM-15: `egyptianDeadlines` (`web/src/lib/`) is the first thing to test there.
