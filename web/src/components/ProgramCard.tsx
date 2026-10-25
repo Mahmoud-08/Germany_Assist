@@ -1,0 +1,33 @@
+import { Link } from 'react-router';
+import type { ProgramListItem } from '../api/client';
+
+// DB values are snake/lowercase; this is what the student reads.
+const TERM_LABEL: Record<string, string> = {
+  winter: 'Winter',
+  summer: 'Summer',
+};
+
+export function ProgramCard({ program }: { program: ProgramListItem }) {
+  const { university } = program;
+  return (
+    <li className="card">
+      <h2>
+        <Link to={`/programs/${program.id}`}>{program.name}</Link>
+      </h2>
+      <p>
+        {university.name}, {university.city}
+      </p>
+      <p className="card-meta">
+        {program.teachingLanguages.join(', ')}
+        {' · '}
+        {program.startTerms.map((t) => TERM_LABEL[t] ?? t).join(' / ')}
+        {program.durationSemesters !== null &&
+          ` · ${program.durationSemesters} semesters`}
+      </p>
+      {/* Trust rule: only say "verified" when the API says so. */}
+      <span className={`badge badge-${program.verificationStatus}`}>
+        {program.verificationStatus === 'verified' ? 'Verified' : 'Unverified'}
+      </span>
+    </li>
+  );
+}
