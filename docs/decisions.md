@@ -67,3 +67,13 @@
 
 - Prettier `endOfLine` is `auto` in `api/`: on Windows git writes CRLF to disk (`autocrlf=true`) while it stores LF, and Prettier's default (LF) flagged every line of every file as an error. `auto` accepts whichever the file already uses, so lint and `--fix` stop rewriting files, and CI on Linux is unaffected. A `.gitattributes` forcing LF would also work but touches every file in the repo.
 - `api/tsconfig.json` lists `"types": ["node", "jest"]`: VS Code bundles TypeScript 6, which no longer loads every installed @types package by default, so the editor showed 37 fake errors on test files while the project's own TypeScript 5.9 was fine. Listing them works on both versions.
+
+## GM-13 program list page
+
+- Filters and page live in the URL (`/?language=English&page=2`), not in component state: refresh, back button and shared links keep working, and GM-14 needs routing anyway.
+- `react-router` 8.5.0 (pinned) for routing. Plain `fetch` + `useEffect` + `AbortController`, no TanStack Query yet: learn loading, error and stale-response handling first, revisit if pages grow.
+- Each response is stored with the request key it answers; "loading" means the stored key is not the current one. An aborted request is ignored, so a slow old answer can never replace a newer one.
+- Field, language and intake dropdowns use fixed lists in the web code (same idea as `LANGUAGES` in the API). Only "Computer Science" exists in the data now. A "list all fields" endpoint can come later.
+- Every card shows an Unverified badge unless the API says `verified` (trust rule).
+- `programs.service.ts` comment fixed: the batch `$transaction` runs at Postgres's default read committed level, so total and page are not one snapshot. Fine, because data only changes on seed or import.
+- Removed the unused Vite demo `App.css`. `web/` still has no Prettier.
