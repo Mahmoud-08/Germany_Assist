@@ -6,6 +6,7 @@ export const LANGUAGE_OPTIONS = [
   { value: 'both', label: 'German & English' },
 ];
 
+// "Beginning" in the UI: the semester a program starts in.
 export const INTAKE_OPTIONS = [
   { value: 'winter', label: 'Winter semester' },
   { value: 'summer', label: 'Summer semester' },
@@ -18,13 +19,3 @@ export const TYPE_LABEL: Record<string, string> = {
   research_institute: 'Research institute',
   unknown: 'Type unknown',
 };
-
-export const SORT_OPTIONS = [
-  { value: 'name', label: 'Program name' },
-  { value: 'university', label: 'University' },
-];
-
-// Everything the user can filter by except the page. Used to know which URL parameters
-// are "filters" (so changing one resets the page).
-export const SINGLE_KEYS = ['category', 'language', 'type', 'q', 'sort'] as const;
-export const MULTI_KEYS = ['specialty', 'intake'] as const;

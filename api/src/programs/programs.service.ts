@@ -1,11 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import {
-  LANGUAGE_FILTERS,
-  ListProgramsQuery,
-  SORTS,
-} from './dto/list-programs.query';
+import { LANGUAGE_FILTERS, ListProgramsQuery } from './dto/list-programs.query';
 
 // We pick exactly which columns leave the API (select), instead of returning whole rows.
 // That keeps internal fields such as Source.contentHash private.
@@ -105,15 +101,6 @@ const detailSelect = {
   },
 } satisfies Prisma.ProgramSelect;
 
-// Both orders end with id, so pages never repeat or skip a row.
-const ORDER_BY = {
-  name: [{ name: 'asc' }, { id: 'asc' }],
-  university: [{ university: { name: 'asc' } }, { name: 'asc' }, { id: 'asc' }],
-} satisfies Record<
-  (typeof SORTS)[number],
-  Prisma.ProgramOrderByWithRelationInput[]
->;
-
 // teachingLanguages holds the list DAAD gives, e.g. ['English'] or ['English', 'German'].
 // "English only" must exclude German & English programs, so "has English" is not enough.
 const LANGUAGE_CONDITION = {
@@ -133,17 +120,8 @@ export class ProgramsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(query: ListProgramsQuery) {
-    const {
-      category,
-      specialty,
-      language,
-      intake,
-      type,
-      q,
-      sort,
-      page,
-      limit,
-    } = query;
+    const { category, specialty, language, intake, type, q, page, limit } =
+      query;
 
     // Only the filters the caller sent become conditions. Several filters mean AND.
     const where: Prisma.ProgramWhereInput = {
@@ -171,7 +149,8 @@ export class ProgramsService {
         where,
         select: listSelect,
         // name alone can tie, so id breaks the tie: pages never repeat or skip a row
-        orderBy: ORDER_BY[sort],
+        // name alone can tie, so id breaks the tie: pages never repeat or skip a row
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
         skip: (page - 1) * limit,
         take: limit,
       }),

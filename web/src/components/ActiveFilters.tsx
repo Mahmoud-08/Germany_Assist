@@ -9,7 +9,6 @@ interface Props {
 
 // One removable chip per active filter, so the student sees what is applied and can
 // drop a single one without hunting for it in the controls.
-// (Sort is a way of showing the list, not a filter, so it has no chip.)
 export function ActiveFilters({ filters, onSet, onToggle }: Props) {
   const chips: { key: string; label: string; remove: () => void }[] = [];
 
@@ -43,11 +42,13 @@ export function ActiveFilters({ filters, onSet, onToggle }: Props) {
       remove: () => onSet('language', ''),
     });
   }
-  for (const intake of filters.intake ?? []) {
+  if (filters.intake) {
     chips.push({
-      key: `intake-${intake}`,
-      label: INTAKE_OPTIONS.find((o) => o.value === intake)?.label ?? intake,
-      remove: () => onToggle('intake', intake),
+      key: 'intake',
+      label:
+        INTAKE_OPTIONS.find((o) => o.value === filters.intake)?.label ??
+        filters.intake,
+      remove: () => onSet('intake', ''),
     });
   }
   if (filters.type) {

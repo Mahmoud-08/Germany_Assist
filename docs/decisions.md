@@ -90,3 +90,4 @@
 - The old `field` filter (DAAD area of study) is gone from the API, replaced by `category` and `specialty`.
 - Filter counts (`GET /programs/filters`) are over all programs, not the current selection, so numbers do not jump while filtering.
 - Admission test = a test taken before acceptance, stored as Requirement type `admission_test` (status yes/no/unknown) with `value` `{ kind, mode, date, dateNote }`. The date is optional because pages often do not publish it; never guessed. The card shows a tag only for status yes. Not a filter.
+- UI wording and controls: "Type of institution" (not "Institution"), and "Beginning" as a dropdown (All, Winter, Summer) like the others. Picking both semesters meant "any", the same as All, so a dropdown loses nothing. The API still accepts repeated `intake`. Sort was removed from API and web: not useful, the list is always ordered by program name.

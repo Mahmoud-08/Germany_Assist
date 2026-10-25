@@ -34,7 +34,6 @@ describe('ListProgramsQuery', () => {
       specialty: 'Cybersecurity',
       type: 'university',
       q: 'ai',
-      sort: 'university',
       language: 'english_only',
       intake: 'summer',
       page: '2',
@@ -78,7 +77,6 @@ describe('ListProgramsQuery', () => {
     [{ limit: '0' }, 'limit must not be less than 1'],
     [{ limit: '101' }, 'limit must not be greater than 100'],
     [{ q: '' }, 'q should not be empty'],
-    [{ sort: 'city' }, 'sort must be one of: name, university'],
     [
       { category: 'Biology' },
       'category must be one of: Computer Science, Engineering',

@@ -123,17 +123,14 @@ describe('Programs (e2e)', () => {
       expect((ai.body as ListBody).meta.total).toBe(5);
     });
 
-    it('searches by name and sorts by university', async () => {
+    it('searches by program or university name', async () => {
       const found = (await get('/programs?q=bonn').expect(200))
         .body as ListBody;
-      const sorted = (await get('/programs?sort=university').expect(200))
-        .body as ListBody;
-      const names = sorted.data.map((p) => p.university.name);
 
+      expect(found.data.length).toBeGreaterThan(0);
       expect(
         found.data.every((p) => /bonn/i.test(p.name + p.university.name)),
       ).toBe(true);
-      expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
     });
 
     it('GET /programs/filters lists categories, specialties and types with counts', async () => {

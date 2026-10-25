@@ -27,10 +27,9 @@ export function ProgramListPage() {
     category: searchParams.get('category') ?? undefined,
     specialty: searchParams.getAll('specialty'),
     language: searchParams.get('language') ?? undefined,
-    intake: searchParams.getAll('intake'),
+    intake: searchParams.get('intake') ?? undefined,
     type: searchParams.get('type') ?? undefined,
     q: searchParams.get('q') ?? undefined,
-    sort: searchParams.get('sort') ?? undefined,
     page: Number(searchParams.get('page')) || 1,
   };
 
@@ -71,7 +70,7 @@ export function ProgramListPage() {
     return () => controller.abort();
   }, []);
 
-  // Single-value parameters (category, language, type, q, sort, page): set it, or remove
+  // Single-value parameters (category, language, intake, type, q, page): set it, or remove
   // it when empty.
   function setParam(name: string, value: string) {
     const next = new URLSearchParams(searchParams);
@@ -83,7 +82,7 @@ export function ProgramListPage() {
     setSearchParams(next);
   }
 
-  // Repeatable parameters (intake, specialty): add or remove just this one value.
+  // Repeatable parameters (specialty): add or remove just this one value.
   function toggleParam(name: string, value: string) {
     const next = new URLSearchParams(searchParams);
     const current = next.getAll(name);

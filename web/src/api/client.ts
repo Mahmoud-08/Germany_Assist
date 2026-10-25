@@ -44,10 +44,9 @@ export interface ProgramFilters {
   category?: string;
   specialty?: string[];
   language?: string;
-  intake?: string[];
+  intake?: string;
   type?: string;
   q?: string;
-  sort?: string;
   page?: number;
 }
 

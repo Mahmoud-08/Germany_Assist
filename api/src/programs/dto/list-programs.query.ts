@@ -22,7 +22,6 @@ export const LANGUAGE_FILTERS = [
 ] as const;
 
 export const CATEGORIES = [CATEGORY_CS, CATEGORY_ENGINEERING] as const;
-export const SORTS = ['name', 'university'] as const;
 
 // A repeatable parameter (?intake=winter&intake=summer): one value arrives as text, two as
 // a list, so we always wrap it into a list before validating.
@@ -71,10 +70,6 @@ export class ListProgramsQuery {
   @IsNotEmpty()
   @MaxLength(100)
   q?: string;
-
-  @IsOptional()
-  @IsIn(SORTS, { message: `sort must be one of: ${SORTS.join(', ')}` })
-  sort: (typeof SORTS)[number] = 'name';
 
   // Query strings are always text, so @Type turns "2" into the number 2 before validating.
   @IsOptional()

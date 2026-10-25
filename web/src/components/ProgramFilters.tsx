@@ -6,7 +6,6 @@ import type {
 import {
   INTAKE_OPTIONS,
   LANGUAGE_OPTIONS,
-  SORT_OPTIONS,
   TYPE_LABEL,
 } from './filterOptions';
 
@@ -77,7 +76,7 @@ export function ProgramFilters({
         </select>
       </label>
       <label>
-        Institution
+        Type of institution
         <select
           value={filters.type ?? ''}
           onChange={(e) => onSet('type', e.target.value)}
@@ -91,31 +90,19 @@ export function ProgramFilters({
         </select>
       </label>
       <label>
-        Sort by
+        Beginning
         <select
-          value={filters.sort ?? 'name'}
-          onChange={(e) => onSet('sort', e.target.value)}
+          value={filters.intake ?? ''}
+          onChange={(e) => onSet('intake', e.target.value)}
         >
-          {SORT_OPTIONS.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
+          <option value="">All</option>
+          {INTAKE_OPTIONS.map((i) => (
+            <option key={i.value} value={i.value}>
+              {i.label}
             </option>
           ))}
         </select>
       </label>
-      <fieldset>
-        <legend>Intake</legend>
-        {INTAKE_OPTIONS.map((i) => (
-          <label key={i.value} className="check">
-            <input
-              type="checkbox"
-              checked={filters.intake?.includes(i.value) ?? false}
-              onChange={() => onToggle('intake', i.value)}
-            />
-            {i.label}
-          </label>
-        ))}
-      </fieldset>
       {/* Level 2 of the topic tree: only shown once a category is picked. */}
       {category && (
         <fieldset className="specialties">

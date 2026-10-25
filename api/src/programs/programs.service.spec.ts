@@ -91,20 +91,6 @@ describe('ProgramsService', () => {
       });
     });
 
-    it('sorts by university name when asked, always ending with id', async () => {
-      await service.findAll(query({ sort: 'university' }));
-
-      expect(prisma.program.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          orderBy: [
-            { university: { name: 'asc' } },
-            { name: 'asc' },
-            { id: 'asc' },
-          ],
-        }),
-      );
-    });
-
     it('english_only means has English and does not have German', async () => {
       await service.findAll(query({ language: 'english_only' }));
 
