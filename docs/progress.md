@@ -1,6 +1,11 @@
 # Progress
 
-Last updated: 2026-10-25 (GM-15)
+Last updated: 2026-10-26 (GM-16 batch 1)
+
+## GM-16 Egypt process research, batch 1 (not committed yet, on branch `feat/gm-15-tests-ci`)
+- `docs/egypt-process.md`: the attestation chain (university stamps, registrar or Supreme Council, Foreign Ministry, German translation of the high-school certificate, TLScontact booking, embassy legalization) with sources, official fees (EUR 31 + EUR 5 per document, checked 2026-10-26) and a verification pass. Owner's experience is marked first-hand. The anabin (H+, H+/-, H-) and ZAB section is a **draft, unsure**.
+- Open items are listed in the file under "Missing, to pick up later (batch 2)": fees and times from the owner, the friend's H+/- case, the owner's own university in anabin, the TLScontact English-certificate question, APS for Egypt, and the remaining groups (uni-assist, language tests, blocked account, insurance, visa).
+- The file still needs the owner's review, and it should move to its own branch (e.g. `docs/gm-16-egypt-process`) before committing.
 
 ## Done on branch `feat/gm-15-tests-ci` (cut from the GM-14 branch; needs a CI run, PR and merge after 14)
 - GM-15 First tests and CI: web gets Vitest (`npm test` in `web/`, 10 tests: `egyptianDeadlines` and the date helpers in `labels.ts`). CI now runs `npm test` in both the api job (36 unit tests, no database) and the web job. e2e tests stay local. Web lint and build pass. **Not yet seen:** the green CI run on GitHub.
