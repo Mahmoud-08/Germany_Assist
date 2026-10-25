@@ -77,6 +77,105 @@ export async function getFilterOptions(
   return response.json();
 }
 
+// These types mirror `detailSelect` in api/src/programs/programs.service.ts.
+// JSON has no Decimal or Date type, so `amount` and the dates arrive as strings.
+export interface SourceInfo {
+  url: string;
+  quote: string;
+  fetchedAt: string;
+}
+
+export type YesNoUnknown = 'yes' | 'no' | 'unknown';
+export type ApplicantGroup = 'eu' | 'non_eu' | 'all';
+
+export interface Fee {
+  id: string;
+  kind: 'tuition' | 'semester_contribution' | 'application_fee' | 'other';
+  amount: string | null;
+  currency: string | null;
+  isApproximate: boolean;
+  applicantGroup: ApplicantGroup;
+  per: 'semester' | 'year' | 'once' | null;
+  validFor: string | null;
+  status: YesNoUnknown;
+  lastVerifiedAt: string | null;
+  source: SourceInfo;
+}
+
+export interface Requirement {
+  id: string;
+  type:
+    | 'english_level'
+    | 'german_level'
+    | 'academic_background'
+    | 'gpa'
+    | 'gre'
+    | 'admission_test'
+    | 'other';
+  value: Record<string, unknown> | null;
+  status: YesNoUnknown;
+  isCheckable: boolean;
+  lastVerifiedAt: string | null;
+  source: SourceInfo;
+}
+
+export interface Deadline {
+  id: string;
+  intake: 'winter' | 'summer';
+  applicantGroup: ApplicantGroup;
+  opensMonth: number | null;
+  opensDay: number | null;
+  closesMonth: number | null;
+  closesDay: number | null;
+  applicationRoute: 'uni_assist' | 'direct' | 'unknown';
+  applicationUrl: string | null;
+  source: SourceInfo;
+}
+
+export interface ProgramDetail {
+  id: string;
+  daadRef: string | null;
+  edition: string | null;
+  name: string;
+  degreeType: string;
+  subjectGroup: string | null;
+  areaOfStudy: string | null;
+  category: string | null;
+  specialties: string[];
+  subjects: string[];
+  teachingLanguages: string[];
+  studyModes: string[];
+  startTerms: string[];
+  durationSemesters: number | null;
+  officialUrl: string | null;
+  verificationStatus: VerificationStatus;
+  extra: Record<string, unknown> | null;
+  university: {
+    id: string;
+    name: string;
+    city: string | null;
+    website: string | null;
+    type: string;
+  };
+  source: SourceInfo;
+  fees: Fee[];
+  requirements: Requirement[];
+  deadlines: Deadline[];
+}
+
+// A 404 is a normal answer ("no such program"), not a failure, so the page can say so.
+export class NotFoundError extends Error {}
+
+export async function getProgram(
+  id: string,
+  signal?: AbortSignal,
+): Promise<ProgramDetail> {
+  const response = await fetch(`${API_URL}/programs/${id}`, { signal });
+  if (response.status === 404) throw new NotFoundError('Program not found');
+  if (!response.ok) throw await readError(response);
+  return response.json();
+}
+
 export async function getPrograms(
   filters: ProgramFilters,
   signal?: AbortSignal,
