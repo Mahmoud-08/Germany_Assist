@@ -1,0 +1,239 @@
+# Egypt process steps, moved from docs/egypt-process.md (GM-16). Edit here, then run `npm run import:content`.
+#
+# Rules
+# - Anything not known is left out. Never guess a cost or a number of days.
+# - estimated_days is the upper end of the range we know (the checklist should not promise too little time).
+# - source.url "first-hand" = the owner's own experience, no official page yet. Such steps have no verified_at.
+# - verified_at is set only when an official page confirms the step.
+# - depends_on: all must be done first. depends_on_any: at least one.
+# - Unchecked anabin / ZAB draft is NOT here on purpose (see docs/egypt-process.md).
+
+steps:
+  # --- Phase 10: papers from the university and the exams office ---
+  - key: s1_university_stamp
+    title: University stamp on your certificates
+    phase: Documents from your university
+    phase_order: 10
+    where: Your university
+    estimated_days: 14
+    tips:
+      - "First-hand: about 1 to 2 weeks."
+      - Ask for the papers in English, issued as English originals (not translated inside the university), addressed to Germany.
+    source:
+      url: first-hand
+      quote: Owner's own experience (2026-10-26). No official page found.
+      checked_at: "2026-10-26"
+
+  - key: s2_registrar_stamp
+    title: University registrar stamp
+    phase: Documents from your university
+    phase_order: 10
+    where: The registrar's office (أمين الجامعة)
+    applies_to: Public universities only
+    depends_on: [s1_university_stamp]
+    source:
+      url: first-hand
+      quote: Owner's own experience (2026-10-26). No official page found.
+      checked_at: "2026-10-26"
+
+  - key: s2b_supreme_council_stamp
+    title: Supreme Council of Universities stamp
+    phase: Documents from your university
+    phase_order: 10
+    where: Supreme Council of Universities (المجلس الأعلى للجامعات)
+    applies_to: Private universities only (replaces the registrar stamp)
+    depends_on: [s1_university_stamp]
+    tips:
+      - uni-assist's Egypt page says private-university graduates may also need an equivalence certificate from the Ministry of Higher Education (if the program is not on the Supreme Council accreditation list, or studies ended more than 5 years ago). That is a separate document.
+    source:
+      url: first-hand
+      quote: Owner's knowledge (2026-10-26), not confirmed by an official page. The uni-assist Egypt page (https://www.uni-assist.de/en/tools/info-country-by-country/details-country/country/eg) only covers the equivalence certificate.
+      checked_at: "2026-10-26"
+
+  - key: s3_highschool_certificate
+    title: Get your high-school certificate
+    phase: Documents from your university
+    phase_order: 10
+    where: "الإدارة العامة للامتحانات (General Exams Administration), 26MM+MWQ, Amin Samy, Al Inshaa WA Al Munirah, El Sayeda Zeinab, Cairo Governorate 4262020"
+    estimated_days: 1
+    tips:
+      - First-hand - same day.
+    source:
+      url: first-hand
+      quote: Owner's own experience (2026-10-26). No official page found.
+      checked_at: "2026-10-26"
+
+  # --- Phase 20: applying ---
+  - key: u1_uni_assist_standard
+    title: Apply through uni-assist (standard path)
+    phase: Applying
+    phase_order: 20
+    where: Online, My assist
+    cost: { min: 75, max: 75, currency: EUR }
+    estimated_days: 42
+    applies_to: Programs that use uni-assist (check per program)
+    tips:
+      - "EUR 75 for the first course in a semester, EUR 30 for each further one."
+      - "Result usually in 4 to 6 weeks, longer in individual cases. uni-assist forwards an OK application; the university decides on admission."
+      - uni-assist asks for official certificates (signature and stamp from the issuing institution), as PDF scans. Foreign Ministry or embassy legalization is not asked for.
+    warnings:
+      - Some universities want certified copies by post. Not confirmed on a uni-assist page, so check each program.
+    verified_at: "2026-10-26"
+    source:
+      url: https://www.uni-assist.de/en/how-to-apply/pay-all-fees/handling-fees/
+      quote: "Cost for the first chosen course of study: EUR 75.00. For each additional chosen course of study: EUR 30.00. You pay per chosen study course."
+      checked_at: "2026-10-26"
+
+  - key: u2_uni_assist_vpd
+    title: Get a VPD from uni-assist, then apply to the university
+    phase: Applying
+    phase_order: 20
+    where: Online, My assist, then the university's own application site
+    cost: { min: 75, max: 75, currency: EUR }
+    estimated_days: 42
+    applies_to: Programs where the university asks for a VPD (check per program)
+    tips:
+      - "Same fees as the standard path: EUR 75 first course, EUR 30 each further one."
+      - "VPD usually takes 4 to 6 weeks; uni-assist advises asking at least 8 weeks before the deadline."
+      - uni-assist does not forward the application. You download the VPD from My Inbox and upload it to the university before the deadline.
+      - The VPD is valid one year from its date of issue.
+    verified_at: "2026-10-26"
+    source:
+      url: https://www.uni-assist.de/en/how-to-apply/plan-your-application/vpd/
+      quote: "A certificate issued by uni-assist which you submit directly to the university when you apply there. It is valid for one year from its date of issue, no matter which semester you select in My assist."
+      checked_at: "2026-10-26"
+
+  # --- Phase 30: legalization (a visa requirement) ---
+  - key: s4_foreign_ministry
+    title: Egyptian Foreign Ministry pre-authentication
+    phase: Legalization for the visa
+    phase_order: 30
+    where: "Foreign Ministry legalization offices (several in Cairo, some outside). Owner used: مكتب توثيق الخارجية بالميريلاند (Maryland office), 102 Shehab Al Din Khafaga, El-Bostan, Heliopolis, Cairo Governorate 4460132"
+    estimated_days: 1
+    depends_on_any: [s2_registrar_stamp, s2b_supreme_council_stamp, s3_highschool_certificate]
+    tips:
+      - "First-hand: same day. The fee is not published (unknown)."
+    warnings:
+      - The ministry note must not be older than one year. If the embassy step is delayed, it can expire.
+      - "The note must be legible and contain: registry number, date, issuing authority, signature and seal of the ministry official, name and title of the original issuer. Otherwise it is rejected and you need a new appointment."
+      - The embassy can only legalize if it holds a specimen of that official's signature and seal.
+    verified_at: "2026-10-26"
+    source:
+      url: https://kairo.diplo.de/eg-de/service/1495790-1495790
+      quote: Embassy page (date shown 30.06.2026) - the ministry note "soll nicht älter als ein Jahr sein" and must carry registry number, date, issuing authority, signature and seal.
+      checked_at: "2026-10-26"
+
+  - key: s5_german_translation
+    title: German translation of the high-school certificate
+    phase: Legalization for the visa
+    phase_order: 30
+    where: A translator recognised by the German Embassy in Cairo (list on the embassy site)
+    applies_to: High-school certificate only (university papers in English need no translation)
+    depends_on: [s4_foreign_ministry]
+    tips:
+      - "First-hand: a few days, less than a week. Price not published; each translator sets their own."
+      - "List of recognised translators: https://kairo.diplo.de/eg-de/service/1496312-1496312"
+    warnings:
+      - An Arabic certificate translated into English cannot be legalized. It must be German.
+    verified_at: "2026-10-26"
+    source:
+      url: https://legalization-de.tlscontact.com/en-us/country/eg/vac/egCAI2de/application-process
+      quote: "However Arabic certificates that were translated into English cannot be legalized, in this case they need to be translated into German from the certified translators."
+      checked_at: "2026-10-26"
+
+  - key: s6_tls_legalization_booking
+    title: Book the TLScontact legalization appointment
+    phase: Legalization for the visa
+    phase_order: 30
+    where: Online, then the TLScontact El-Sheikh Zayed legalization centre (Sunday to Thursday, 08:00 to 14:00)
+    depends_on: [s4_foreign_ministry]
+    tips:
+      - "Create an account, enter the data of the person whose documents are submitted, book, print the confirmation, submit at the centre, collect later by courier."
+      - High-school certificate - finish the German translation before you go.
+      - "A representative can submit with a signed authorization letter plus original and copy of their ID."
+    warnings:
+      - "Allocated appointments must be paid within 24 hours, calendar bookings within 3 hours."
+      - Arriving more than 15 minutes late means a new booking.
+    verified_at: "2026-10-26"
+    source:
+      url: https://legalization-de.tlscontact.com/en-us/country/eg/vac/egCAI2de/application-process
+      quote: TLScontact application process page, read 2026-10-26 (booking, payment and lateness rules).
+      checked_at: "2026-10-26"
+
+  - key: s7_embassy_legalization
+    title: German Embassy legalization
+    phase: Legalization for the visa
+    phase_order: 30
+    where: German Embassy in Cairo, submitted at the TLScontact centre
+    cost: { min: 36, max: 36, currency: EUR }
+    depends_on: [s6_tls_legalization_booking]
+    tips:
+      - "Cost is per document: EUR 31 legalization (EGP 1,820) plus EUR 5 TLScontact service fee (EGP 300). The EGP amount moves with the exchange rate."
+      - "Egypt is not part of the Hague Apostille Convention, so an apostille is not enough."
+    warnings:
+      - "Not known yet: the processing time, and whether a copy service (EUR 21 per original) is added to a university certificate."
+    verified_at: "2026-10-26"
+    source:
+      url: https://legalization-de.tlscontact.com/en-us/country/eg/vac/egCAI2de/application-fees
+      quote: TLScontact fees page, read 2026-10-26 - EUR 31 legalisation (EGP 1,820), EUR 5 service fee (EGP 300) per document. Embassy page (date shown 30.06.2026) agrees.
+      checked_at: "2026-10-26"
+
+  # --- Phase 40: money, insurance and the visa ---
+  - key: b1_blocked_account
+    title: Open a blocked account (Sperrkonto)
+    phase: Visa
+    phase_order: 40
+    where: A provider of your choice (any provider is allowed)
+    cost: { min: 11904, max: 11904, currency: EUR }
+    tips:
+      - "At least EUR 992 per month for one year (EUR 11,904), for applicants who have the admission letter."
+      - "A scholarship letter from an official German institution (e.g. DAAD) or a Verpflichtungserklärung by a person in Germany are also accepted proofs."
+      - "Provider fees are paid on top of the blocked amount. Fintiba's own help article (dated 2017, re-check before relying on it) lists EUR 159 setup and EUR 9.90 per month."
+      - "When you open it, name the German embassy where you apply as the beneficiary."
+    warnings:
+      - Open the account in good time before the visa appointment. Only the official confirmation of the opening, with the amount paid in and the amount available per month, is accepted.
+      - The required amount changes with German rules (it was 934 in 2022). Re-check the embassy sheet.
+    verified_at: "2026-10-26"
+    source:
+      url: https://kairo.diplo.de/resource/blob/2573898/8ad1d8de5b6d7cbe9309f3fbd6d3af18/240714-studium-englisch-data.pdf
+      quote: German Embassy Cairo study visa sheet (STAND 02/2025) - "at least 992 Euro per month", "at least 11.904 Euro". Provider choice is free per the Federal Foreign Office (https://www.auswaertiges-amt.de/de/sperrkonto/375488).
+      checked_at: "2026-10-26"
+
+  - key: h1_health_insurance
+    title: Health insurance for the visa
+    phase: Visa
+    phase_order: 40
+    where: An insurer whose policy meets the embassy rules
+    tips:
+      - "Valid in all Schengen countries, minimum cover EUR 30,000, no exclusion of treatment, valid from the day you enter Germany."
+      - "Statutory insurance can only start after you live in Germany and have enrolled, so you need private cover in between. Travel or incoming insurance can exclude long stays, so read the policy terms."
+      - "After arrival: students under 30 pay a reduced rate (DAAD: about 120 to 130 euros per month)."
+    warnings:
+      - Cost of the visa-period insurance is unknown.
+    verified_at: "2026-10-26"
+    source:
+      url: https://kairo.diplo.de/resource/blob/2573898/8ad1d8de5b6d7cbe9309f3fbd6d3af18/240714-studium-englisch-data.pdf
+      quote: "this insurance can only begin when you take up residence in Germany and after enrolment at the university."
+      checked_at: "2026-10-26"
+
+  - key: v1_visa_appointment
+    title: Book and attend the visa appointment
+    phase: Visa
+    phase_order: 40
+    where: TLScontact visa application centre (not the embassy)
+    cost: { min: 5880, max: 5880, currency: EGP }
+    estimated_days: 35
+    depends_on: [s7_embassy_legalization, b1_blocked_account, h1_health_insurance]
+    tips:
+      - "Fees: visa EUR 75 (EGP 4,410, collected for the embassy) plus a TLScontact service fee of EGP 1,470. Total EGP 5,880. The EGP amounts move with the exchange rate. Both fees are non-refundable."
+      - "Bring: passport, VIDEX form, 2 biometric photos (not older than 6 months), health insurance, CV, motivation letter, last diploma with performance record (legalized), admission letter, B1 German proof (or proof of English-language instruction for English-taught studies), proof of funds. Originals plus one single-sided copy of each."
+      - "Processing is about 4 to 5 weeks. The embassy's Arabic page says national visas can take from several weeks to months, because local authorities in Germany take part."
+      - Do not contact the embassy about status during normal processing.
+    warnings:
+      - Your travel date may not be more than two weeks before the start of lectures.
+      - "Not known yet: whether the embassy still asks for the high-school certificate (the sheet says only the last degree)."
+    verified_at: "2026-10-26"
+    source:
+      url: https://kairo.diplo.de/resource/blob/2573898/8ad1d8de5b6d7cbe9309f3fbd6d3af18/240714-studium-englisch-data.pdf
+      quote: "You must submit your visa application for a study visa in the visa application center of our external service provider TLScontact. You need to book an appointment on the TLS internet page."
+      checked_at: "2026-10-26"
