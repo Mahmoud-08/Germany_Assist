@@ -1,6 +1,12 @@
 # Progress
 
-Last updated: 2026-10-27 (GM-18)
+Last updated: 2026-10-27 (GM-18b)
+
+## GM-18b Arabic content (branch `feat/gm-18b-arabic-content`, cut from the GM-18 branch; needs commit, PR and merge after GM-18)
+- All 15 steps and 18 documents now have an `ar:` block in the YAML (title or name, notes, tips, warnings, phase, applies_to, and `where_ar` for places). New migration `20261026231401_arabic_content` (`Step.where_ar`, `Document.details`), ERD v0.7. The importer rejects Arabic tips or warnings whose count differs from the English ones.
+- 49 API tests pass (4 new), lint and build pass, import ran twice with no duplicates, spot-checked in the database.
+- **Arabic is a Claude draft.** Open: owner reads every `ar:` block as a native reader and fixes wording. Then commit, push, PR.
+- Not done here: API endpoints and the language switch in the web app (GM-19 and later).
 
 ## GM-18 Seed Egypt content (branch `feat/gm-18-egypt-content`, cut from the GM-17 branch; needs commit, PR and merge after GM-17)
 - Content now: 15 steps and 18 documents. Added 7 visa documents, 2 steps (language test links, certified copies by post, the second first-hand) and warnings or tips on s1, s5, u2 and h1. `npm run import:content` synced twice with no duplicates; 45 API tests pass.
@@ -43,7 +49,7 @@ Last updated: 2026-10-27 (GM-18)
 - GM-08 Prisma 7.10.1 (pinned) with the whole ERD modelled: 3 migrations in `api/prisma/migrations/` (PR #7 and a follow-up making `Program.daad_ref` unique)
 
 ## Next
-0. GM-17 is coded: start Docker, run the migration and the import (see above), push, PR, merge after GM-16. Then GM-18 (enter the full Egypt content) in a new chat.
+0. GM-18 is coded (see above): review the YAML, commit, push, PR, merge after GM-17 (which merges after GM-16). **GM-18b Arabic content is coded (see above); next ticket: GM-19** (decided 2026-10-27: the checklist engine and UI read this content, so adding Arabic later means reworking them). Rule is in the bilingual memory note: our own text translated (owner reviews as native reader, Claude drafts only); Egyptian offices always in Arabic; German and official terms, URLs, program names and source quotes never translated; Arabic in `details.ar` plus a real `where_ar` field; missing Arabic falls back to English. Then GM-19.
 1. Check GM-13b and GM-14 in the browser, push, open the PRs, merge 13b first, then 14.
 2. GM-15 first tests and a CI test job (first test: `egyptianDeadlines`).
 3. "Sources checked" field per program (schema ticket, number to be assigned): which sources were searched and when, so `unknown` means "searched everywhere, not published", not "nobody looked".

@@ -1,6 +1,6 @@
-# Germany_Assist: data model (ERD v0.6)
+# Germany_Assist: data model (ERD v0.7)
 
-Status: October 2026. Changes from v0.5 (GM-17): `Step.key` and `Document.key`, stable unique names (e.g. `s4_foreign_ministry`) so the content importer can match a file entry to its row. Changes from v0.4 (found by entering 4 real DAAD pages): `Fee.applicant_group` (OTH charges non-EU applicants only), `Fee.is_approximate` ("about 350 EUR"), `Deadline.closes_month/closes_day` optional (some pages only link to a deadline page, the row then carries the apply link), `Program.area_of_study` (DAAD level between subject group and subject), `University.type` gets `research_institute`. Changes from v0.3: `University.type` (university or applied_sciences), `Step` cost range (`cost_min`, `cost_max`, `cost_currency`), and `UserProfile` gets `university`, `graduation_status`, `graduation_date`. Also: `Program.daad_ref` is unique and `edition` is the yearly DAAD release the row came from. Changes from v0.2: DAAD subject taxonomy (`subject_group` + `subjects`), and application route and link moved onto `Deadline` because many programs use a different route for EU and non-EU applicants.
+Status: October 2026. Changes from v0.6 (GM-18b): `Step.where_ar` (Egyptian place in Arabic) and `Document.details` (JSONB). Arabic text lives in `details.ar` on both. Changes from v0.5 (GM-17): `Step.key` and `Document.key`, stable unique names (e.g. `s4_foreign_ministry`) so the content importer can match a file entry to its row. Changes from v0.4 (found by entering 4 real DAAD pages): `Fee.applicant_group` (OTH charges non-EU applicants only), `Fee.is_approximate` ("about 350 EUR"), `Deadline.closes_month/closes_day` optional (some pages only link to a deadline page, the row then carries the apply link), `Program.area_of_study` (DAAD level between subject group and subject), `University.type` gets `research_institute`. Changes from v0.3: `University.type` (university or applied_sciences), `Step` cost range (`cost_min`, `cost_max`, `cost_currency`), and `UserProfile` gets `university`, `graduation_status`, `graduation_date`. Also: `Program.daad_ref` is unique and `edition` is the yearly DAAD release the row came from. Changes from v0.2: DAAD subject taxonomy (`subject_group` + `subjects`), and application route and link moved onto `Deadline` because many programs use a different route for EU and non-EU applicants.
 
 ```mermaid
 erDiagram
@@ -176,7 +176,7 @@ erDiagram
 - Egyptian applicants use the `non_eu` deadline row, or the `all` row if there is no `non_eu` row.
 - A requirement with `is_checkable = false` (free text) is shown to the student as "check manually" and is never auto-evaluated.
 - Steps and documents are written in `api/content/*.yaml` and synced into the database by `npm run import:content`, matched by `key`. The key never changes once chosen; renaming it deletes the old row and creates a new one.
-- JSONB is used in: `Program.extra`, `Requirement.value`, `Step.details`, `UserProfile.certificates`, `UserProfile.preferences`.
+- JSONB is used in: `Program.extra`, `Requirement.value`, `Step.details`, `Document.details`, `UserProfile.certificates`, `UserProfile.preferences`.
 
 ## Not in this version
 
