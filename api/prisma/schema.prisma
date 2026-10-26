@@ -219,6 +219,7 @@ model Document {
   needsTranslation YesNoUnknown @default(unknown) @map("needs_translation")
   needsAttestation YesNoUnknown @default(unknown) @map("needs_attestation")
   notes            String?      @db.Text
+  details          Json? // display-only extras; today only { ar: { name, notes } }
   sourceId         String       @map("source_id") @db.Uuid
   source           Source       @relation(fields: [sourceId], references: [id])
 
@@ -234,6 +235,7 @@ model Step {
   key            String    @unique
   title          String
   details        Json?
+  whereAr        String?   @map("where_ar") @db.Text
   estimatedDays  Int?      @map("estimated_days")
   costMin        Decimal?  @map("cost_min") @db.Decimal(10, 2)
   costMax        Decimal?  @map("cost_max") @db.Decimal(10, 2)

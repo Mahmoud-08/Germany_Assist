@@ -93,6 +93,48 @@ describe('parseContent', () => {
   });
 });
 
+describe('Arabic content', () => {
+  it('is optional', () => {
+    const content = parseContent(steps(step('a')), noDocuments);
+    expect(content.steps[0].ar).toBeUndefined();
+  });
+
+  it('is kept when given, on steps and documents', () => {
+    const content = parseContent(
+      steps(
+        step(
+          'a',
+          '\n    tips: [One]\n    ar:\n      title: عنوان\n      where_ar: مكتب\n      tips: [نصيحة]',
+        ),
+      ),
+      `documents:\n  - key: doc\n    name: Doc\n    ar:\n      name: مستند${source}`,
+    );
+    expect(content.steps[0].ar?.title).toBe('عنوان');
+    expect(content.steps[0].ar?.where_ar).toBe('مكتب');
+    expect(content.documents[0].ar?.name).toBe('مستند');
+  });
+
+  it('rejects Arabic tips that do not match the English count', () => {
+    expect(() =>
+      parseContent(
+        steps(
+          step('a', '\n    tips: [One, Two]\n    ar:\n      tips: [نصيحة]'),
+        ),
+        noDocuments,
+      ),
+    ).toThrow(/step "a": ar\.tips has 1 items, English has 2/);
+  });
+
+  it('rejects Arabic warnings when English has none', () => {
+    expect(() =>
+      parseContent(
+        steps(step('a', '\n    ar:\n      warnings: [تحذير]')),
+        noDocuments,
+      ),
+    ).toThrow(/ar\.warnings has 1 items, English has 0/);
+  });
+});
+
 describe('the real content files', () => {
   it('are valid', () => {
     const content = loadContent(join(__dirname, '..', '..', 'content'));

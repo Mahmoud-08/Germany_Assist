@@ -21,6 +21,15 @@ steps:
       - Ask for the papers in English, issued as English originals (not translated inside the university), addressed to Germany.
     warnings:
       - "TLScontact accepts university certificates and transcripts in English only if they were issued originally in English and not translated inside the university. A paper translated at the university can be refused at the legalization step."
+    ar:
+      title: "ختم الجامعة على شهاداتك"
+      where_ar: "جامعتك"
+      phase: "مستندات من جامعتك"
+      tips:
+        - "من واقع التجربة: من أسبوع إلى أسبوعين تقريبًا."
+        - "اطلب الأوراق باللغة الإنجليزية، صادرة كأصل بالإنجليزية (غير مترجمة داخل الجامعة)، وموجّهة إلى ألمانيا."
+      warnings:
+        - "تقبل TLScontact شهادات الجامعة وكشوف الدرجات بالإنجليزية فقط إذا صدرت في الأصل بالإنجليزية ولم تُترجم داخل الجامعة. الورقة المترجمة داخل الجامعة قد تُرفض عند خطوة التصديق."
     source:
       url: first-hand
       quote: Owner's own experience (2026-10-26). No official page found.
@@ -33,6 +42,11 @@ steps:
     where: The registrar's office (أمين الجامعة)
     applies_to: Public universities only
     depends_on: [s1_university_stamp]
+    ar:
+      title: "ختم أمين الجامعة"
+      where_ar: "مكتب أمين الجامعة"
+      phase: "مستندات من جامعتك"
+      applies_to: "الجامعات الحكومية فقط"
     source:
       url: first-hand
       quote: Owner's own experience (2026-10-26). No official page found.
@@ -47,6 +61,13 @@ steps:
     depends_on: [s1_university_stamp]
     tips:
       - uni-assist's Egypt page says private-university graduates may also need an equivalence certificate from the Ministry of Higher Education (if the program is not on the Supreme Council accreditation list, or studies ended more than 5 years ago). That is a separate document.
+    ar:
+      title: "ختم المجلس الأعلى للجامعات"
+      where_ar: "المجلس الأعلى للجامعات"
+      phase: "مستندات من جامعتك"
+      applies_to: "الجامعات الخاصة فقط (بدل ختم أمين الجامعة)"
+      tips:
+        - "تذكر صفحة مصر على موقع uni-assist أن خريجي الجامعات الخاصة قد يحتاجون أيضًا إلى شهادة معادلة من وزارة التعليم العالي (إذا لم يكن البرنامج في قائمة اعتماد المجلس الأعلى للجامعات، أو إذا مرّ أكثر من 5 سنوات على انتهاء الدراسة). هذه وثيقة منفصلة."
     source:
       url: first-hand
       quote: Owner's knowledge (2026-10-26), not confirmed by an official page. The uni-assist Egypt page (https://www.uni-assist.de/en/tools/info-country-by-country/details-country/country/eg) only covers the equivalence certificate.
@@ -60,6 +81,12 @@ steps:
     estimated_days: 1
     tips:
       - First-hand - same day.
+    ar:
+      title: "استخراج شهادة الثانوية العامة"
+      where_ar: "الإدارة العامة للامتحانات، أمين سامي، الإنشاء والمنيرة، السيدة زينب، محافظة القاهرة (الكود 26MM+MWQ، الرمز البريدي 4262020)"
+      phase: "مستندات من جامعتك"
+      tips:
+        - "من واقع التجربة: في نفس اليوم."
     source:
       url: first-hand
       quote: Owner's own experience (2026-10-26). No official page found.
@@ -81,6 +108,17 @@ steps:
     warnings:
       - Some universities want certified copies by post. Not confirmed on a uni-assist page, so check each program.
     verified_at: "2026-10-26"
+    ar:
+      title: "التقديم عبر uni-assist (المسار العادي)"
+      where_ar: "أونلاين، عبر My assist"
+      phase: "التقديم"
+      applies_to: "البرامج التي تستخدم uni-assist (تحقق لكل برنامج)"
+      tips:
+        - "75 يورو للبرنامج الأول في الفصل، و30 يورو لكل برنامج إضافي."
+        - "النتيجة عادة خلال 4 إلى 6 أسابيع، وقد تطول في حالات فردية. uni-assist يحوّل الطلب المقبول، والجامعة هي التي تقرر القبول."
+        - "uni-assist يطلب شهادات رسمية (توقيع وختم الجهة المصدرة) كملفات PDF ممسوحة. تصديق وزارة الخارجية أو السفارة غير مطلوب."
+      warnings:
+        - "بعض الجامعات تطلب نسخًا مصدّقة بالبريد. هذا غير مؤكد في صفحة uni-assist، فتحقق لكل برنامج."
     source:
       url: https://www.uni-assist.de/en/how-to-apply/pay-all-fees/handling-fees/
       quote: "Cost for the first chosen course of study: EUR 75.00. For each additional chosen course of study: EUR 30.00. You pay per chosen study course."
@@ -102,6 +140,18 @@ steps:
     warnings:
       - uni-assist does not send the VPD to the university for you. If you do not upload it to the university before its deadline, the application is not complete.
     verified_at: "2026-10-26"
+    ar:
+      title: "الحصول على VPD من uni-assist ثم التقديم للجامعة"
+      where_ar: "أونلاين عبر My assist، ثم موقع التقديم الخاص بالجامعة"
+      phase: "التقديم"
+      applies_to: "البرامج التي تطلب فيها الجامعة VPD (تحقق لكل برنامج)"
+      tips:
+        - "نفس رسوم المسار العادي: 75 يورو للبرنامج الأول و30 يورو لكل برنامج إضافي."
+        - "الـ VPD يستغرق عادة 4 إلى 6 أسابيع؛ ينصح uni-assist بالطلب قبل الموعد النهائي بـ 8 أسابيع على الأقل."
+        - "uni-assist لا يرسل الطلب إلى الجامعة. حمّل الـ VPD من My Inbox وارفعه إلى الجامعة قبل الموعد النهائي."
+        - "الـ VPD صالح لمدة سنة من تاريخ إصداره."
+      warnings:
+        - "uni-assist لا يرسل الـ VPD إلى الجامعة نيابة عنك. إذا لم ترفعه إلى الجامعة قبل موعدها النهائي فالطلب غير مكتمل."
     source:
       url: https://www.uni-assist.de/en/how-to-apply/plan-your-application/vpd/
       quote: "A certificate issued by uni-assist which you submit directly to the university when you apply there. It is valid for one year from its date of issue, no matter which semester you select in My assist."
@@ -122,6 +172,20 @@ steps:
     warnings:
       - Only the IDP link was opened. The other three were not checked, so click each once. Fees and dates change, so they are not listed here.
       - Other tests (TestDaF, telc, DSH) and other levels (B2, C1) are not researched.
+    ar:
+      title: "احجز اختبار لغة"
+      where_ar: "صفحة الحجز الخاصة بجهة الاختبار (الروابط في النصائح)"
+      phase: "التقديم"
+      applies_to: "البرامج التي تطلب اختبارًا (نوع الاختبار والمستوى يختلف حسب البرنامج)"
+      tips:
+        - "IELTS (IDP مصر): https://ielts.idp.com/egypt/test-dates"
+        - "IELTS (المجلس الثقافي البريطاني مصر): https://www.britishcouncil.org.eg/en/exam/ielts/why-take"
+        - "TOEFL iBT: https://www.ets.org/toefl/test-takers/ibt/register.html"
+        - "Goethe-Zertifikat B1 (القاهرة، الغردقة): https://www.goethe.de/ins/eg/de/sta/kai/prf/gzb1.cfm"
+        - "بعض البرامج تقبل خطاب لغة التدريس بدل الاختبار، وبعضها يطلب اختبارًا بالإنجليزية ومستوى بالألمانية."
+      warnings:
+        - "فُتح رابط IDP فقط. الروابط الثلاثة الأخرى لم تُراجَع، فافتح كلًا منها مرة. الرسوم والمواعيد تتغير ولذلك لم تُذكر هنا."
+        - "اختبارات أخرى (TestDaF وtelc وDSH) ومستويات أخرى (B2 وC1) لم تُبحث."
     source:
       url: https://ielts.idp.com/egypt/test-dates
       quote: IDP Egypt test dates and booking page, opened 2026-10-26. The other links come from search results and were not opened. Test patterns per program are first-hand (owner, 2026-10-26).
@@ -138,6 +202,16 @@ steps:
     warnings:
       - Not confirmed on any uni-assist page I opened. It comes from the owner's experience, so check the university and the uni-assist universities list per program.
       - "Details are unknown: who certifies, the cost, and how long the post takes."
+    ar:
+      title: "إرسال نسخ مصدّقة بالبريد"
+      where_ar: "البريد، إلى الجامعة أو إلى uni-assist"
+      phase: "التقديم"
+      applies_to: "الجامعات التي تطلب ذلك فقط (تحقق لكل برنامج)"
+      tips:
+        - "اسأل الجامعة أين يجب أن تُصدَّق النسخ وكم صفحة تحتاج ختمًا."
+      warnings:
+        - "غير مؤكد في أي صفحة من uni-assist فتحتها. مصدره تجربة صاحب المشروع، فتحقق من الجامعة ومن قائمة جامعات uni-assist لكل برنامج."
+        - "التفاصيل غير معروفة: من يصدّق، والتكلفة، ومدة وصول البريد."
     source:
       url: first-hand
       quote: Owner's own experience (2026-10-26) - some universities want papers sent by post. No official page found.
@@ -158,6 +232,16 @@ steps:
       - "The note must be legible and contain: registry number, date, issuing authority, signature and seal of the ministry official, name and title of the original issuer. Otherwise it is rejected and you need a new appointment."
       - The embassy can only legalize if it holds a specimen of that official's signature and seal.
     verified_at: "2026-10-26"
+    ar:
+      title: "تصديق وزارة الخارجية المصرية (التوثيق المسبق)"
+      where_ar: "مكاتب توثيق وزارة الخارجية (عدة مكاتب في القاهرة وبعضها خارجها). المكتب الذي جرّبناه: مكتب توثيق الخارجية بالميريلاند، 102 شهاب الدين خفاجة، البستان، مصر الجديدة، محافظة القاهرة 4460132"
+      phase: "التصديق للتأشيرة"
+      tips:
+        - "من واقع التجربة: في نفس اليوم. الرسوم غير منشورة (غير معروفة)."
+      warnings:
+        - "يجب ألا يزيد عمر ختم الوزارة على سنة. إذا تأخرت خطوة السفارة فقد تنتهي صلاحيته."
+        - "يجب أن يكون الختم واضحًا ويتضمن: رقم السجل، التاريخ، الجهة المصدرة، توقيع وختم موظف الوزارة، واسم وصفة مُصدر الوثيقة الأصلية. وإلا يُرفض وستحتاج إلى موعد جديد."
+        - "لا تستطيع السفارة التصديق إلا إذا كان لديها نموذج لتوقيع وختم هذا الموظف."
     source:
       url: https://kairo.diplo.de/eg-de/service/1495790-1495790
       quote: Embassy page (date shown 30.06.2026) - the ministry note "soll nicht älter als ein Jahr sein" and must carry registry number, date, issuing authority, signature and seal.
@@ -177,6 +261,17 @@ steps:
     warnings:
       - An Arabic certificate translated into English cannot be legalized. It must be German.
     verified_at: "2026-10-26"
+    ar:
+      title: "الترجمة الألمانية لشهادة الثانوية العامة"
+      where_ar: "مترجم معتمد لدى السفارة الألمانية بالقاهرة (القائمة على موقع السفارة)"
+      phase: "التصديق للتأشيرة"
+      applies_to: "شهادة الثانوية فقط (شهادات الجامعة بالإنجليزية لا تحتاج ترجمة)"
+      tips:
+        - "من واقع التجربة: بضعة أيام، أقل من أسبوع. السعر غير منشور، وكل مترجم يحدد سعره."
+        - "قائمة المترجمين المعتمدين: https://kairo.diplo.de/eg-de/service/1496312-1496312"
+        - "لم تعد السفارة تضيف تأكيدًا للمترجم. المعتبر هو ختم المترجم المعتمد نفسه."
+      warnings:
+        - "الشهادة العربية المترجمة إلى الإنجليزية لا يمكن تصديقها. يجب أن تكون الترجمة إلى الألمانية."
     source:
       url: https://legalization-de.tlscontact.com/en-us/country/eg/vac/egCAI2de/application-process
       quote: "However Arabic certificates that were translated into English cannot be legalized, in this case they need to be translated into German from the certified translators."
@@ -196,6 +291,17 @@ steps:
       - "Allocated appointments must be paid within 24 hours, calendar bookings within 3 hours."
       - Arriving more than 15 minutes late means a new booking.
     verified_at: "2026-10-26"
+    ar:
+      title: "احجز موعد التصديق في TLScontact"
+      where_ar: "أونلاين، ثم مركز TLScontact للتصديق في الشيخ زايد (من الأحد إلى الخميس، 08:00 إلى 14:00)"
+      phase: "التصديق للتأشيرة"
+      tips:
+        - "أنشئ حسابًا، وأدخل بيانات صاحب المستندات المقدَّمة، واحجز، واطبع التأكيد، وسلّم المستندات في المركز، ثم تُسلَّم لك لاحقًا بخدمة التوصيل."
+        - "شهادة الثانوية العامة: أنهِ الترجمة الألمانية قبل الذهاب."
+        - "يمكن لمن ينوب عنك التقديم بتفويض موقّع مع أصل وصورة من بطاقته الشخصية."
+      warnings:
+        - "المواعيد المخصصة يجب دفعها خلال 24 ساعة، وحجوزات التقويم خلال 3 ساعات."
+        - "التأخر أكثر من 15 دقيقة يعني حجزًا جديدًا."
     source:
       url: https://legalization-de.tlscontact.com/en-us/country/eg/vac/egCAI2de/application-process
       quote: TLScontact application process page, read 2026-10-26 (booking, payment and lateness rules).
@@ -214,6 +320,15 @@ steps:
     warnings:
       - "Not known yet: the processing time, and whether a copy service (EUR 21 per original) is added to a university certificate."
     verified_at: "2026-10-26"
+    ar:
+      title: "تصديق السفارة الألمانية"
+      where_ar: "السفارة الألمانية بالقاهرة، ويُقدَّم الطلب في مركز TLScontact"
+      phase: "التصديق للتأشيرة"
+      tips:
+        - "التكلفة لكل مستند: 31 يورو رسوم التصديق (1,820 جنيهًا) بالإضافة إلى 5 يورو رسوم خدمة TLScontact (300 جنيه). المبلغ بالجنيه يتغير مع سعر الصرف."
+        - "مصر ليست طرفًا في اتفاقية لاهاي للأبوستيل، فلا يكفي الأبوستيل."
+      warnings:
+        - "غير معروف حتى الآن: مدة المعالجة، وهل تُضاف خدمة النسخ (21 يورو لكل أصل) إلى شهادة الجامعة."
     source:
       url: https://legalization-de.tlscontact.com/en-us/country/eg/vac/egCAI2de/application-fees
       quote: TLScontact fees page, read 2026-10-26 - EUR 31 legalisation (EGP 1,820), EUR 5 service fee (EGP 300) per document. Embassy page (date shown 30.06.2026) agrees.
@@ -235,6 +350,18 @@ steps:
       - Open the account in good time before the visa appointment. Only the official confirmation of the opening, with the amount paid in and the amount available per month, is accepted.
       - The required amount changes with German rules (it was 934 in 2022). Re-check the embassy sheet.
     verified_at: "2026-10-26"
+    ar:
+      title: "فتح حساب مغلق (Sperrkonto)"
+      where_ar: "مزوّد من اختيارك (أي مزوّد مسموح)"
+      phase: "التأشيرة"
+      tips:
+        - "992 يورو شهريًا على الأقل لمدة سنة (11,904 يورو)، لمن لديهم خطاب القبول."
+        - "خطاب منحة من جهة ألمانية رسمية (مثل DAAD) أو Verpflichtungserklärung من شخص في ألمانيا يُقبلان أيضًا كإثبات."
+        - "رسوم المزوّد تُدفع فوق المبلغ المحجوز. مقال المساعدة الخاص بـ Fintiba (مؤرخ 2017، أعد التحقق قبل الاعتماد عليه) يذكر 159 يورو للإعداد و9.90 يورو شهريًا."
+        - "عند فتحه، اكتب السفارة الألمانية التي ستقدّم فيها كمستفيد."
+      warnings:
+        - "افتح الحساب قبل موعد التأشيرة بوقت كافٍ. لا يُقبل إلا التأكيد الرسمي لفتح الحساب مع المبلغ المودَع والمبلغ المتاح شهريًا."
+        - "المبلغ المطلوب يتغير مع القواعد الألمانية (كان 934 في 2022). أعد مراجعة ورقة السفارة."
     source:
       url: https://kairo.diplo.de/resource/blob/2573898/8ad1d8de5b6d7cbe9309f3fbd6d3af18/240714-studium-englisch-data.pdf
       quote: German Embassy Cairo study visa sheet (STAND 02/2025) - "at least 992 Euro per month", "at least 11.904 Euro". Provider choice is free per the Federal Foreign Office (https://www.auswaertiges-amt.de/de/sperrkonto/375488).
@@ -253,6 +380,17 @@ steps:
       - Travel or incoming insurance can exclude long stays. Read the policy terms before you buy one for the visa.
       - Cost of the visa-period insurance is unknown.
     verified_at: "2026-10-26"
+    ar:
+      title: "التأمين الصحي للتأشيرة"
+      where_ar: "شركة تأمين تستوفي وثيقتها شروط السفارة"
+      phase: "التأشيرة"
+      tips:
+        - "صالح في جميع دول شنغن، بتغطية لا تقل عن 30,000 يورو، دون استثناء أي علاج، وساري من يوم دخولك ألمانيا."
+        - "التأمين الصحي الحكومي لا يبدأ إلا بعد إقامتك في ألمانيا وتسجيلك في الجامعة، لذلك تحتاج تأمينًا خاصًا في الفترة بينهما. تأمين السفر أو الزيارة قد يستثني الإقامات الطويلة، فاقرأ شروط الوثيقة."
+        - "بعد الوصول: الطلاب تحت 30 سنة يدفعون سعرًا مخفضًا (DAAD: حوالي 120 إلى 130 يورو شهريًا)."
+      warnings:
+        - "تأمين السفر أو الزيارة قد يستثني الإقامات الطويلة. اقرأ شروط الوثيقة قبل شرائها للتأشيرة."
+        - "تكلفة تأمين فترة التأشيرة غير معروفة."
     source:
       url: https://kairo.diplo.de/resource/blob/2573898/8ad1d8de5b6d7cbe9309f3fbd6d3af18/240714-studium-englisch-data.pdf
       quote: "this insurance can only begin when you take up residence in Germany and after enrolment at the university."
@@ -275,6 +413,18 @@ steps:
       - Your travel date may not be more than two weeks before the start of lectures.
       - "Not known yet: whether the embassy still asks for the high-school certificate (the sheet says only the last degree)."
     verified_at: "2026-10-26"
+    ar:
+      title: "احجز موعد التأشيرة واحضره"
+      where_ar: "مركز TLScontact لتقديم طلبات التأشيرة (وليس السفارة)"
+      phase: "التأشيرة"
+      tips:
+        - "الرسوم: التأشيرة 75 يورو (4,410 جنيهات، تُحصَّل لصالح السفارة) بالإضافة إلى رسوم خدمة TLScontact قدرها 1,470 جنيهًا. الإجمالي 5,880 جنيهًا. المبالغ بالجنيه تتغير مع سعر الصرف. كلتا الرسمين غير قابلة للاسترداد."
+        - "أحضر: جواز السفر، نموذج VIDEX، صورتين بيومتريتين (لا تزيد عن 6 أشهر)، التأمين الصحي، السيرة الذاتية، خطاب الدافع، آخر شهادة مع كشف الدرجات (مصدّقة)، خطاب القبول، إثبات لغة ألمانية B1 (أو إثبات التدريس بالإنجليزية للدراسة بالإنجليزية)، إثبات القدرة المالية. الأصول مع صورة واحدة من وجه واحد لكل مستند."
+        - "المعالجة حوالي 4 إلى 5 أسابيع. الصفحة العربية للسفارة تقول إن تأشيرات الدراسة قد تستغرق من عدة أسابيع إلى شهور لأن جهات محلية في ألمانيا تشارك."
+        - "لا تتصل بالسفارة لمعرفة الحالة أثناء المعالجة العادية."
+      warnings:
+        - "يجب ألا يسبق تاريخ سفرك بداية المحاضرات بأكثر من أسبوعين."
+        - "غير معروف حتى الآن: هل ما زالت السفارة تطلب شهادة الثانوية (الورقة تذكر آخر شهادة فقط)."
     source:
       url: https://kairo.diplo.de/resource/blob/2573898/8ad1d8de5b6d7cbe9309f3fbd6d3af18/240714-studium-englisch-data.pdf
       quote: "You must submit your visa application for a study visa in the visa application center of our external service provider TLScontact. You need to book an appointment on the TLS internet page."

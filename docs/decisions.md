@@ -147,3 +147,13 @@
 - "Common mistakes" are `warnings` and only repeat facts from the research (English papers must be originally English, VPD must be uploaded by the student, travel insurance can exclude long stays). No new claims.
 - The board's "every item has a last-verified date" is not met on purpose: first-hand items have a source and `checked_at` but no `verified_at`, because that needs an official page. No step was upgraded in this ticket; none had an official page that confirms its core claim.
 - Still out: anabin and ZAB, direct-application mechanics (no source), post-admission (GM-46).
+- Arabic content becomes its own ticket GM-18b, done before GM-19. The users are Egyptian students, so Arabic is core, and the checklist engine and UI read this content, so it is cheaper to add it now than to rework them later. The board's GM-55 (Sprint 8) is replaced by it.
+
+## GM-18b Arabic content
+- Arabic sits inline in the same YAML item, in an `ar:` block next to the English. One file per type, so EN and AR are read side by side and the validator can check them together.
+- Every Arabic part is optional (missing = English shows). Not translated, on purpose: source quotes, URLs, German and official terms (Sperrkonto, VPD, uni-assist, TLScontact, Zulassungsbescheid). Egyptian places are Arabic in both languages.
+- Arabic goes in `details.ar` (display only, like the other details). `Step.where_ar` is a real column because the place is the one thing a student must find on a map or say to a taxi driver, so it should not hide inside JSON.
+- `Document` got a `details` JSONB column so documents work like steps, instead of a `name_ar` and `notes_ar` column pair per language.
+- The importer rejects Arabic `tips` or `warnings` whose count differs from the English list. A shifted list would show the wrong advice under the wrong tip, and nobody would notice.
+- The migration `20261026231401_arabic_content` has an earlier timestamp than GM-17's hand-written `20261027120000_step_document_key`. It still works on a fresh database because the two touch different columns; just don't be surprised by the order.
+- Claude drafted all the Arabic. It counts as a draft until the owner has read it as a native reader.

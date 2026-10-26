@@ -11,6 +11,17 @@ export interface SyncResult {
   removedDocuments: number;
 }
 
+// The Arabic parts of an item, for details.ar. `where_ar` is left out here: it has its own column.
+// Returns undefined when there is nothing, so the key is not stored at all.
+function arDetails(ar: object | undefined): Prisma.InputJsonObject | undefined {
+  if (!ar) return undefined;
+  const rest: Record<string, unknown> = { ...ar };
+  delete rest.where_ar;
+  return Object.keys(rest).length > 0
+    ? (rest as Prisma.InputJsonObject)
+    : undefined;
+}
+
 // Display-only details go in one JSON column. Empty parts are left out, not stored as [].
 function stepDetails(s: StepItem): Prisma.InputJsonObject {
   const details: Prisma.InputJsonObject = { phase: s.phase };
@@ -20,6 +31,7 @@ function stepDetails(s: StepItem): Prisma.InputJsonObject {
     dependsOnAny: s.depends_on_any.length > 0 ? s.depends_on_any : undefined,
     tips: s.tips.length > 0 ? s.tips : undefined,
     warnings: s.warnings.length > 0 ? s.warnings : undefined,
+    ar: arDetails(s.ar),
   };
   for (const [name, value] of Object.entries(optional)) {
     if (value !== undefined) {
@@ -53,6 +65,7 @@ async function syncSteps(tx: Prisma.TransactionClient, steps: StepItem[]) {
       costMin: s.cost?.min ?? null,
       costMax: s.cost?.max ?? null,
       costCurrency: s.cost?.currency ?? null,
+      whereAr: s.ar?.where_ar ?? null,
       phaseOrder: s.phase_order,
       lastVerifiedAt: s.verified_at ? new Date(s.verified_at) : null,
     };
@@ -106,11 +119,14 @@ async function syncDocuments(
   const existingKeys = new Set(existing.map((d) => d.key));
 
   for (const d of documents) {
+    const ar = arDetails(d.ar);
     const fields = {
       name: d.name,
       needsTranslation: d.needs_translation,
       needsAttestation: d.needs_attestation,
       notes: d.notes ?? null,
+      // Prisma needs the explicit "no value" for a JSON column, not null.
+      details: ar ? { ar } : Prisma.DbNull,
     };
     const source = sourceData(d);
     if (existingKeys.has(d.key)) {
