@@ -1,6 +1,11 @@
 # Progress
 
-Last updated: 2026-10-26 (GM-16 batch 2)
+Last updated: 2026-10-27 (GM-17)
+
+## GM-17 Content as code (branch `feat/gm-17-content-as-code`, cut from the GM-16 branch; needs PR and merge after GM-16)
+- Egypt steps (13) and documents (11) from GM-16 are now in `api/content/steps.yaml` and `documents.yaml`, each with a source. `npm run import:content` validates the files (zod plus cross-checks), then syncs the database by `key` in one transaction. `seed.ts` calls it too. New migration `20261027120000_step_document_key` (hand-written, adds `key` to Step and Document). ERD v0.6.
+- 45 API unit tests pass (9 new), lint and build pass. Checked by hand: migration applied with no drift, import, edit / re-import / delete / run-twice, `npm run seed`, and the 20 e2e tests pass. Still open: the Arabic version of the content (own ticket, see memory note), PR and merge.
+- Heads-up: this branch changes `schema.prisma` and `seed.ts`, as do the 13b to 15 branches. Expect small merge conflicts.
 
 ## GM-16 Egypt process research (branch `docs/gm-16-egypt-process`, needs push, PR and merge)
 - Batch 1 (committed): the attestation chain with sources, official fees (EUR 31 + EUR 5 per document) and a draft anabin/ZAB section.
@@ -33,7 +38,7 @@ Last updated: 2026-10-26 (GM-16 batch 2)
 - GM-08 Prisma 7.10.1 (pinned) with the whole ERD modelled: 3 migrations in `api/prisma/migrations/` (PR #7 and a follow-up making `Program.daad_ref` unique)
 
 ## Next
-0. GM-16 is research-complete for now: push the branch, open the PR, merge. Then GM-17 (turn the Egypt process into data) in a new chat.
+0. GM-17 is coded: start Docker, run the migration and the import (see above), push, PR, merge after GM-16. Then GM-18 (enter the full Egypt content) in a new chat.
 1. Check GM-13b and GM-14 in the browser, push, open the PRs, merge 13b first, then 14.
 2. GM-15 first tests and a CI test job (first test: `egyptianDeadlines`).
 3. "Sources checked" field per program (schema ticket, number to be assigned): which sources were searched and when, so `unknown` means "searched everywhere, not published", not "nobody looked".

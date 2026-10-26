@@ -214,6 +214,7 @@ model Deadline {
 
 model Document {
   id               String       @id @default(uuid()) @db.Uuid
+  key              String       @unique
   name             String
   needsTranslation YesNoUnknown @default(unknown) @map("needs_translation")
   needsAttestation YesNoUnknown @default(unknown) @map("needs_attestation")
@@ -230,6 +231,7 @@ model Document {
 
 model Step {
   id             String    @id @default(uuid()) @db.Uuid
+  key            String    @unique
   title          String
   details        Json?
   estimatedDays  Int?      @map("estimated_days")

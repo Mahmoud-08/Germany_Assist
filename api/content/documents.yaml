@@ -1,0 +1,102 @@
+# Documents for the Egypt process, moved from docs/egypt-process.md (GM-16). Edit here, then run `npm run import:content`.
+# needs_translation / needs_attestation: yes, no or unknown. "Attestation" = the legalization chain (steps s1 to s7).
+# steps: the steps that process this document.
+
+documents:
+  - key: graduation_certificate
+    name: Graduation certificate
+    needs_attestation: "yes"
+    needs_translation: "no"
+    notes: Must be issued in English by the university, not translated inside it.
+    steps: [s1_university_stamp, s2_registrar_stamp, s2b_supreme_council_stamp, s4_foreign_ministry, s6_tls_legalization_booking, s7_embassy_legalization]
+    source: &tls_university
+      url: https://legalization-de.tlscontact.com/en-us/country/eg/vac/egCAI2de/application-process
+      quote: "Original certificates which are issued in English can be legalized without translation (e.g. university certificates)."
+      checked_at: "2026-10-26"
+
+  - key: transcript
+    name: Transcript
+    needs_attestation: "yes"
+    needs_translation: "no"
+    notes: Must be issued in English by the university, not translated inside it.
+    steps: [s1_university_stamp, s2_registrar_stamp, s2b_supreme_council_stamp, s4_foreign_ministry, s6_tls_legalization_booking, s7_embassy_legalization]
+    source: *tls_university
+
+  - key: medium_of_instruction
+    name: Medium of instruction (MOI) letter
+    needs_attestation: "yes"
+    needs_translation: "no"
+    notes: Same as the graduation certificate. It can also serve as the language proof for English-taught programs and for the visa.
+    steps: [s1_university_stamp, s2_registrar_stamp, s2b_supreme_council_stamp, s4_foreign_ministry, s6_tls_legalization_booking, s7_embassy_legalization]
+    source: *tls_university
+
+  - key: course_descriptions
+    name: Course descriptions
+    needs_attestation: "yes"
+    needs_translation: "no"
+    notes: Same as the graduation certificate. It is not known whether the embassy counts this as a public document.
+    steps: [s1_university_stamp, s2_registrar_stamp, s2b_supreme_council_stamp, s4_foreign_ministry, s6_tls_legalization_booking, s7_embassy_legalization]
+    source:
+      url: first-hand
+      quote: Owner's own experience (2026-10-26). No official page lists it.
+      checked_at: "2026-10-26"
+
+  - key: grading_system
+    name: Grading system
+    needs_attestation: "yes"
+    needs_translation: "no"
+    notes: Same as the graduation certificate. It is not known whether the embassy counts this as a public document.
+    steps: [s1_university_stamp, s2_registrar_stamp, s2b_supreme_council_stamp, s4_foreign_ministry, s6_tls_legalization_booking, s7_embassy_legalization]
+    source:
+      url: first-hand
+      quote: Owner's own experience (2026-10-26). No official page lists it.
+      checked_at: "2026-10-26"
+
+  - key: highschool_certificate
+    name: High-school certificate
+    needs_attestation: "yes"
+    needs_translation: "yes"
+    notes: Arabic original. Translate into German (not English). Needed for all programs the owner has seen; whether the visa needs it is not known.
+    steps: [s3_highschool_certificate, s4_foreign_ministry, s5_german_translation, s6_tls_legalization_booking, s7_embassy_legalization]
+    source:
+      url: https://legalization-de.tlscontact.com/en-us/country/eg/vac/egCAI2de/application-process
+      quote: "However Arabic certificates that were translated into English cannot be legalized, in this case they need to be translated into German from the certified translators."
+      checked_at: "2026-10-26"
+
+  - key: cv
+    name: CV
+    needs_attestation: "no"
+    needs_translation: "no"
+    notes: No stamps. Whether a program requires it depends on the program.
+    source: &no_stamps
+      url: first-hand
+      quote: Owner's own experience (2026-10-26) - these documents need no stamps.
+      checked_at: "2026-10-26"
+
+  - key: language_certificate
+    name: Language certificate
+    needs_attestation: "no"
+    needs_translation: "no"
+    notes: No stamps. Which test and level is per program.
+    source: *no_stamps
+
+  - key: motivation_letter
+    name: Motivation letter
+    needs_attestation: "no"
+    needs_translation: "no"
+    notes: No stamps. Whether a program requires it depends on the program.
+    source: *no_stamps
+
+  - key: recommendation_letters
+    name: Recommendation letters
+    needs_attestation: "no"
+    needs_translation: "no"
+    notes: No stamps. Whether a program requires them depends on the program.
+    source: *no_stamps
+
+  - key: experience_certificates
+    name: Experience certificates
+    needs_attestation: "no"
+    needs_translation: "no"
+    notes: No stamps. Whether a program requires them depends on the program.
+    source: *no_stamps
