@@ -118,3 +118,14 @@
 - The anabin and ZAB section is labelled draft: the official guide is written for visas and work, not admission, and we could not confirm whether Egypt is a country where H+/- applies or what H- means. Not to be seeded yet.
 - Verification pass: every quote re-checked against its page. Search-engine summaries are not a source: they gave a wrong ZAB fee (200 instead of 208) and a courier price that is not on the page.
 - Not decided yet: an `anabin_status` field on `University`, and a "asks for ZAB statement" field per program (ERD decision for a later ticket).
+
+## GM-16 Egypt process research (batch 2)
+
+- Scope ends at the visa appointment and the flight. Post-admission steps (registration, residence permit, enrolment, housing) are out for now; GM-46 can add them later. Reason: the owner has no experience there, and the guide should only cover what students need before leaving.
+- Lean rule: the guide holds only what students need. Small details (cash vs card at the centre, which ministry office, exact fee start dates) stay `unknown` or are dropped, not chased.
+- The visa is where legalization is required (embassy sheet). Programs need the papers to apply, but not legalized. So the chain from batch 1 is a visa step, and "legalized" is not a per-program field.
+- uni-assist has two paths, standard and VPD, and both cost the same (EUR 75 first course, EUR 30 each further). Which one a program uses is per university, so it belongs on the program or university record, not in the Egypt data.
+- Language requirement varies per program in three patterns (an English test, a medium-of-instruction letter instead, or an English test plus a German level), so the requirement field must allow "one of these" and "both".
+- Language tests are links only, no fees or descriptions copied. Reason: fees change, and the official pages are the source.
+- Blocked account: official figure is the embassy's 992 EUR per month, 11,904 per year. Fintiba is a provider, not an authority, so its "accepted by all embassies" is not stored as fact. Fintiba fees are stored with a note that the source article is dated 2017.
+- Third-party files (embassy PDFs) go in `_inbox/`, not in git. The owner's anabin screenshot is an example only and is not committed.
