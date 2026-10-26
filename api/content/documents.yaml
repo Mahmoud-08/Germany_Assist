@@ -100,3 +100,49 @@ documents:
     needs_translation: "no"
     notes: No stamps. Whether a program requires them depends on the program.
     source: *no_stamps
+
+  # --- Visa documents (GM-18). Source: Cairo embassy study-visa sheet. The sheet names legalization only for diplomas, so the other items stay "unknown" for attestation and translation, not "no". ---
+  - key: passport
+    name: Passport
+    notes: Original plus one single-sided photocopy. Not a diploma, so the embassy's legalization rule does not name it.
+    steps: [v1_visa_appointment]
+    source: &visa_sheet
+      url: https://kairo.diplo.de/resource/blob/2573898/8ad1d8de5b6d7cbe9309f3fbd6d3af18/240714-studium-englisch-data.pdf
+      quote: German Embassy Cairo study visa sheet (STAND 02/2025) - required documents - passport, VIDEX application form, 2 biometric photos, health insurance, CV, motivation letter, last diploma with performance record, admission letter, B1 German proof, proof of funds. Originals plus one single-sided photocopy of each.
+      checked_at: "2026-10-26"
+
+  - key: videx_form
+    name: VIDEX visa application form
+    notes: Filled in online for the visa appointment. The sheet does not say more about it.
+    steps: [v1_visa_appointment]
+    source: *visa_sheet
+
+  - key: biometric_photos
+    name: Biometric photos (2)
+    notes: Not older than 6 months.
+    steps: [v1_visa_appointment]
+    source: *visa_sheet
+
+  - key: admission_letter
+    name: Admission letter (Zulassungsbescheid)
+    notes: Shows the lecture start date and the language of instruction. Your travel date may not be more than two weeks before the start.
+    steps: [v1_visa_appointment]
+    source: *visa_sheet
+
+  - key: proof_of_funds
+    name: Proof of funds
+    notes: At least EUR 992 per month (EUR 11,904 for a year). A blocked account confirmation, a scholarship letter from an official German institution (e.g. DAAD), or a Verpflichtungserklärung by a person in Germany. Only the official confirmation of the opening, with the amount paid in and the amount available per month, is accepted.
+    steps: [b1_blocked_account, v1_visa_appointment]
+    source: *visa_sheet
+
+  - key: health_insurance_proof
+    name: Health insurance proof
+    notes: Valid in all Schengen countries, minimum cover EUR 30,000, no exclusion of treatment, valid from the day you enter Germany.
+    steps: [h1_health_insurance, v1_visa_appointment]
+    source: *visa_sheet
+
+  - key: visa_language_proof
+    name: Language proof for the visa
+    notes: A B1 German certificate from a recognised test centre. For English-taught studies, proof that the language of instruction at school or university was English is also enough (this is why the medium of instruction letter matters).
+    steps: [l1_language_test, v1_visa_appointment]
+    source: *visa_sheet
