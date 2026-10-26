@@ -1,11 +1,13 @@
 # Progress
 
-Last updated: 2026-10-26 (GM-16 batch 1)
+Last updated: 2026-10-26 (GM-16 batch 2)
 
-## GM-16 Egypt process research, batch 1 (not committed yet, on branch `feat/gm-15-tests-ci`)
-- `docs/egypt-process.md`: the attestation chain (university stamps, registrar or Supreme Council, Foreign Ministry, German translation of the high-school certificate, TLScontact booking, embassy legalization) with sources, official fees (EUR 31 + EUR 5 per document, checked 2026-10-26) and a verification pass. Owner's experience is marked first-hand. The anabin (H+, H+/-, H-) and ZAB section is a **draft, unsure**.
-- Open items are listed in the file under "Missing, to pick up later (batch 2)": fees and times from the owner, the friend's H+/- case, the owner's own university in anabin, the TLScontact English-certificate question, APS for Egypt, and the remaining groups (uni-assist, language tests, blocked account, insurance, visa).
-- The file still needs the owner's review, and it should move to its own branch (e.g. `docs/gm-16-egypt-process`) before committing.
+## GM-16 Egypt process research (branch `docs/gm-16-egypt-process`, needs push, PR and merge)
+- Batch 1 (committed): the attestation chain with sources, official fees (EUR 31 + EUR 5 per document) and a draft anabin/ZAB section.
+- Batch 2: added uni-assist and VPD (two paths, EUR 75 + EUR 30 per course, 4 to 6 weeks), the visa (Cairo embassy sheet 02/2025: legalization needed, EUR 75 = EGP 4,410 plus EGP 1,470 TLScontact fee, 4 to 5 weeks or longer), the blocked account (992 EUR per month, 11,904 per year; Fintiba fees 159 + 9.90 from a 2017 article), health insurance (visa rules, statutory only after enrolment, DAAD under-30 rate), language test links (IDP verified, three not opened), and the owner's first-hand answers.
+- Scope: the guide ends at the visa and the flight. Post-admission (GM-46) is out for now.
+- Still unknown, on purpose (list in `docs/egypt-process.md`, "Still unknown"): stamp, ministry and translator fees, days for legalization, Egypt and H+/-, visa insurance prices, per-program items (certified copies by post, VPD, language pattern).
+- Embassy PDFs and saved pages are in `_inbox/` (not committed).
 
 ## Done on branch `feat/gm-15-tests-ci` (cut from the GM-14 branch; needs a CI run, PR and merge after 14)
 - GM-15 First tests and CI: web gets Vitest (`npm test` in `web/`, 10 tests: `egyptianDeadlines` and the date helpers in `labels.ts`). CI now runs `npm test` in both the api job (36 unit tests, no database) and the web job. e2e tests stay local. Web lint and build pass. **Not yet seen:** the green CI run on GitHub.
@@ -31,6 +33,7 @@ Last updated: 2026-10-26 (GM-16 batch 1)
 - GM-08 Prisma 7.10.1 (pinned) with the whole ERD modelled: 3 migrations in `api/prisma/migrations/` (PR #7 and a follow-up making `Program.daad_ref` unique)
 
 ## Next
+0. GM-16 is research-complete for now: push the branch, open the PR, merge. Then GM-17 (turn the Egypt process into data) in a new chat.
 1. Check GM-13b and GM-14 in the browser, push, open the PRs, merge 13b first, then 14.
 2. GM-15 first tests and a CI test job (first test: `egyptianDeadlines`).
 3. "Sources checked" field per program (schema ticket, number to be assigned): which sources were searched and when, so `unknown` means "searched everywhere, not published", not "nobody looked".
