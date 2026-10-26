@@ -2,6 +2,8 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { deriveTopics } from '../src/programs/taxonomy';
+import { loadContent } from '../src/content/content.loader';
+import { syncContent } from '../src/content/content.sync';
 import { programs } from './seed/programs';
 
 const prisma = new PrismaClient({
@@ -95,6 +97,12 @@ async function main() {
   }
 
   console.log(`Seeded ${programs.length} program(s).`);
+
+  // Egypt steps and documents live in api/content/*.yaml; `npm run import:content` does the same alone.
+  const content = await syncContent(prisma, loadContent());
+  console.log(
+    `Imported ${content.steps} step(s) and ${content.documents} document(s).`,
+  );
 }
 
 main()

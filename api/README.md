@@ -121,3 +121,7 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+## Content (Egypt steps and documents)
+
+The steps and documents of the Egypt process live in `api/content/steps.yaml` and `api/content/documents.yaml`, each with a source. After editing, run `npm run import:content` (database must be running and migrated). The import checks the files first and changes nothing if they are wrong. It matches entries by `key`, updates changed ones, and deletes entries that are no longer in the files. `npm run seed` and `npm run db:reset` run it too.
