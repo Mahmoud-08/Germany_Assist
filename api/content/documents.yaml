@@ -9,6 +9,9 @@ documents:
     needs_translation: "no"
     notes: Must be issued in English by the university, not translated inside it.
     steps: [s1_university_stamp, s2_registrar_stamp, s2b_supreme_council_stamp, s4_foreign_ministry, s6_tls_legalization_booking, s7_embassy_legalization]
+    ar:
+      name: "شهادة التخرج"
+      notes: "يجب أن تصدرها الجامعة بالإنجليزية، لا أن تُترجم داخلها."
     source: &tls_university
       url: https://legalization-de.tlscontact.com/en-us/country/eg/vac/egCAI2de/application-process
       quote: "Original certificates which are issued in English can be legalized without translation (e.g. university certificates)."
@@ -20,6 +23,9 @@ documents:
     needs_translation: "no"
     notes: Must be issued in English by the university, not translated inside it.
     steps: [s1_university_stamp, s2_registrar_stamp, s2b_supreme_council_stamp, s4_foreign_ministry, s6_tls_legalization_booking, s7_embassy_legalization]
+    ar:
+      name: "كشف الدرجات (Transcript)"
+      notes: "يجب أن تصدره الجامعة بالإنجليزية، لا أن يُترجم داخلها."
     source: *tls_university
 
   - key: medium_of_instruction
@@ -28,6 +34,9 @@ documents:
     needs_translation: "no"
     notes: Same as the graduation certificate. It can also serve as the language proof for English-taught programs and for the visa.
     steps: [s1_university_stamp, s2_registrar_stamp, s2b_supreme_council_stamp, s4_foreign_ministry, s6_tls_legalization_booking, s7_embassy_legalization]
+    ar:
+      name: "خطاب لغة التدريس (MOI)"
+      notes: "مثل شهادة التخرج. ويمكن أن يكون أيضًا إثبات اللغة للبرامج الإنجليزية وللتأشيرة."
     source: *tls_university
 
   - key: course_descriptions
@@ -36,6 +45,9 @@ documents:
     needs_translation: "no"
     notes: Same as the graduation certificate. It is not known whether the embassy counts this as a public document.
     steps: [s1_university_stamp, s2_registrar_stamp, s2b_supreme_council_stamp, s4_foreign_ministry, s6_tls_legalization_booking, s7_embassy_legalization]
+    ar:
+      name: "توصيف المقررات"
+      notes: "مثل شهادة التخرج. غير معروف هل تعدّها السفارة وثيقة رسمية."
     source:
       url: first-hand
       quote: Owner's own experience (2026-10-26). No official page lists it.
@@ -47,6 +59,9 @@ documents:
     needs_translation: "no"
     notes: Same as the graduation certificate. It is not known whether the embassy counts this as a public document.
     steps: [s1_university_stamp, s2_registrar_stamp, s2b_supreme_council_stamp, s4_foreign_ministry, s6_tls_legalization_booking, s7_embassy_legalization]
+    ar:
+      name: "نظام الدرجات"
+      notes: "مثل شهادة التخرج. غير معروف هل تعدّه السفارة وثيقة رسمية."
     source:
       url: first-hand
       quote: Owner's own experience (2026-10-26). No official page lists it.
@@ -58,6 +73,9 @@ documents:
     needs_translation: "yes"
     notes: Arabic original. Translate into German (not English). Needed for all programs the owner has seen; whether the visa needs it is not known.
     steps: [s3_highschool_certificate, s4_foreign_ministry, s5_german_translation, s6_tls_legalization_booking, s7_embassy_legalization]
+    ar:
+      name: "شهادة الثانوية العامة"
+      notes: "الأصل بالعربية. تُترجم إلى الألمانية (وليس الإنجليزية). مطلوبة في كل البرامج التي رآها صاحب المشروع؛ وهل تحتاجها التأشيرة غير معروف."
     source:
       url: https://legalization-de.tlscontact.com/en-us/country/eg/vac/egCAI2de/application-process
       quote: "However Arabic certificates that were translated into English cannot be legalized, in this case they need to be translated into German from the certified translators."
@@ -68,6 +86,9 @@ documents:
     needs_attestation: "no"
     needs_translation: "no"
     notes: No stamps. Whether a program requires it depends on the program.
+    ar:
+      name: "السيرة الذاتية (CV)"
+      notes: "بدون أختام. كون البرنامج يطلبها يتوقف على البرنامج."
     source: &no_stamps
       url: first-hand
       quote: Owner's own experience (2026-10-26) - these documents need no stamps.
@@ -78,6 +99,9 @@ documents:
     needs_attestation: "no"
     needs_translation: "no"
     notes: No stamps. Which test and level is per program.
+    ar:
+      name: "شهادة اللغة"
+      notes: "بدون أختام. نوع الاختبار والمستوى يختلف حسب البرنامج."
     source: *no_stamps
 
   - key: motivation_letter
@@ -85,6 +109,9 @@ documents:
     needs_attestation: "no"
     needs_translation: "no"
     notes: No stamps. Whether a program requires it depends on the program.
+    ar:
+      name: "خطاب الدافع"
+      notes: "بدون أختام. كون البرنامج يطلبه يتوقف على البرنامج."
     source: *no_stamps
 
   - key: recommendation_letters
@@ -92,6 +119,9 @@ documents:
     needs_attestation: "no"
     needs_translation: "no"
     notes: No stamps. Whether a program requires them depends on the program.
+    ar:
+      name: "خطابات التوصية"
+      notes: "بدون أختام. كون البرنامج يطلبها يتوقف على البرنامج."
     source: *no_stamps
 
   - key: experience_certificates
@@ -99,6 +129,9 @@ documents:
     needs_attestation: "no"
     needs_translation: "no"
     notes: No stamps. Whether a program requires them depends on the program.
+    ar:
+      name: "شهادات الخبرة"
+      notes: "بدون أختام. كون البرنامج يطلبها يتوقف على البرنامج."
     source: *no_stamps
 
   # --- Visa documents (GM-18). Source: Cairo embassy study-visa sheet. The sheet names legalization only for diplomas, so the other items stay "unknown" for attestation and translation, not "no". ---
@@ -106,6 +139,9 @@ documents:
     name: Passport
     notes: Original plus one single-sided photocopy. Not a diploma, so the embassy's legalization rule does not name it.
     steps: [v1_visa_appointment]
+    ar:
+      name: "جواز السفر"
+      notes: "الأصل مع صورة واحدة من وجه واحد. ليس شهادة دراسية، فقاعدة التصديق عند السفارة لا تذكره."
     source: &visa_sheet
       url: https://kairo.diplo.de/resource/blob/2573898/8ad1d8de5b6d7cbe9309f3fbd6d3af18/240714-studium-englisch-data.pdf
       quote: German Embassy Cairo study visa sheet (STAND 02/2025) - required documents - passport, VIDEX application form, 2 biometric photos, health insurance, CV, motivation letter, last diploma with performance record, admission letter, B1 German proof, proof of funds. Originals plus one single-sided photocopy of each.
@@ -115,34 +151,52 @@ documents:
     name: VIDEX visa application form
     notes: Filled in online for the visa appointment. The sheet does not say more about it.
     steps: [v1_visa_appointment]
+    ar:
+      name: "نموذج طلب التأشيرة VIDEX"
+      notes: "يُملأ أونلاين لموعد التأشيرة. الورقة لا تذكر المزيد عنه."
     source: *visa_sheet
 
   - key: biometric_photos
     name: Biometric photos (2)
     notes: Not older than 6 months.
     steps: [v1_visa_appointment]
+    ar:
+      name: "صور بيومترية (2)"
+      notes: "لا يزيد عمرها عن 6 أشهر."
     source: *visa_sheet
 
   - key: admission_letter
     name: Admission letter (Zulassungsbescheid)
     notes: Shows the lecture start date and the language of instruction. Your travel date may not be more than two weeks before the start.
     steps: [v1_visa_appointment]
+    ar:
+      name: "خطاب القبول (Zulassungsbescheid)"
+      notes: "يوضح تاريخ بدء المحاضرات ولغة التدريس. يجب ألا يسبق تاريخ سفرك بداية المحاضرات بأكثر من أسبوعين."
     source: *visa_sheet
 
   - key: proof_of_funds
     name: Proof of funds
     notes: At least EUR 992 per month (EUR 11,904 for a year). A blocked account confirmation, a scholarship letter from an official German institution (e.g. DAAD), or a Verpflichtungserklärung by a person in Germany. Only the official confirmation of the opening, with the amount paid in and the amount available per month, is accepted.
     steps: [b1_blocked_account, v1_visa_appointment]
+    ar:
+      name: "إثبات القدرة المالية"
+      notes: "992 يورو شهريًا على الأقل (11,904 يورو لسنة). تأكيد حساب مغلق، أو خطاب منحة من جهة ألمانية رسمية (مثل DAAD)، أو Verpflichtungserklärung من شخص في ألمانيا. لا يُقبل إلا التأكيد الرسمي لفتح الحساب مع المبلغ المودَع والمبلغ المتاح شهريًا."
     source: *visa_sheet
 
   - key: health_insurance_proof
     name: Health insurance proof
     notes: Valid in all Schengen countries, minimum cover EUR 30,000, no exclusion of treatment, valid from the day you enter Germany.
     steps: [h1_health_insurance, v1_visa_appointment]
+    ar:
+      name: "إثبات التأمين الصحي"
+      notes: "صالح في جميع دول شنغن، بتغطية لا تقل عن 30,000 يورو، دون استثناء أي علاج، وساري من يوم دخولك ألمانيا."
     source: *visa_sheet
 
   - key: visa_language_proof
     name: Language proof for the visa
     notes: A B1 German certificate from a recognised test centre. For English-taught studies, proof that the language of instruction at school or university was English is also enough (this is why the medium of instruction letter matters).
     steps: [l1_language_test, v1_visa_appointment]
+    ar:
+      name: "إثبات اللغة للتأشيرة"
+      notes: "شهادة B1 ألمانية من مركز اختبار معتمد. للدراسة بالإنجليزية يكفي أيضًا إثبات أن لغة التدريس في المدرسة أو الجامعة كانت الإنجليزية (ولذلك يهم خطاب لغة التدريس)."
     source: *visa_sheet

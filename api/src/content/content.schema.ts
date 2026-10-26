@@ -25,6 +25,23 @@ const cost = z
   })
   .refine((c) => c.min <= c.max, 'cost.min must not be above cost.max');
 
+// Arabic version of our own text (GM-18b). Every part is optional: a missing part falls back to
+// English. Not translated, on purpose: source quotes, URLs, German and official terms.
+// tips / warnings must line up one to one with the English lists (checked in checkContent).
+const stepAr = z.object({
+  title: z.string().min(1).optional(),
+  where_ar: z.string().min(1).optional(), // Egyptian places show in Arabic in both languages
+  phase: z.string().min(1).optional(),
+  applies_to: z.string().min(1).optional(),
+  tips: z.array(z.string().min(1)).optional(),
+  warnings: z.array(z.string().min(1)).optional(),
+});
+
+const documentAr = z.object({
+  name: z.string().min(1).optional(),
+  notes: z.string().min(1).optional(),
+});
+
 const step = z.object({
   key,
   title: z.string().min(1),
@@ -39,6 +56,7 @@ const step = z.object({
   tips: z.array(z.string().min(1)).default([]),
   warnings: z.array(z.string().min(1)).default([]),
   verified_at: isoDate.optional(), // set only when an official page confirms it; omitted = not verified (first-hand)
+  ar: stepAr.optional(),
   source,
 });
 
@@ -49,6 +67,7 @@ const document = z.object({
   needs_attestation: yesNoUnknown.default('unknown'),
   notes: z.string().min(1).optional(),
   steps: z.array(key).default([]), // steps that produce or process this document
+  ar: documentAr.optional(),
   source,
 });
 
@@ -84,6 +103,17 @@ export function checkContent({ steps, documents }: Content): string[] {
         problems.push(`step "${s.key}": unknown step "${dep}" in depends_on`);
       }
       if (dep === s.key) problems.push(`step "${s.key}": depends on itself`);
+    }
+  }
+  // A shifted or missing Arabic tip would show the wrong advice, so the lists must match in length.
+  for (const s of steps) {
+    for (const list of ['tips', 'warnings'] as const) {
+      const ar = s.ar?.[list];
+      if (ar && ar.length !== s[list].length) {
+        problems.push(
+          `step "${s.key}": ar.${list} has ${ar.length} items, English has ${s[list].length}`,
+        );
+      }
     }
   }
   for (const d of documents) {
