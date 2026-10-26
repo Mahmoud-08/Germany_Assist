@@ -19,6 +19,8 @@ steps:
     tips:
       - "First-hand: about 1 to 2 weeks."
       - Ask for the papers in English, issued as English originals (not translated inside the university), addressed to Germany.
+    warnings:
+      - "TLScontact accepts university certificates and transcripts in English only if they were issued originally in English and not translated inside the university. A paper translated at the university can be refused at the legalization step."
     source:
       url: first-hand
       quote: Owner's own experience (2026-10-26). No official page found.
@@ -97,10 +99,48 @@ steps:
       - "VPD usually takes 4 to 6 weeks; uni-assist advises asking at least 8 weeks before the deadline."
       - uni-assist does not forward the application. You download the VPD from My Inbox and upload it to the university before the deadline.
       - The VPD is valid one year from its date of issue.
+    warnings:
+      - uni-assist does not send the VPD to the university for you. If you do not upload it to the university before its deadline, the application is not complete.
     verified_at: "2026-10-26"
     source:
       url: https://www.uni-assist.de/en/how-to-apply/plan-your-application/vpd/
       quote: "A certificate issued by uni-assist which you submit directly to the university when you apply there. It is valid for one year from its date of issue, no matter which semester you select in My assist."
+      checked_at: "2026-10-26"
+
+  - key: l1_language_test
+    title: Book a language test
+    phase: Applying
+    phase_order: 20
+    where: The test provider's booking page (links in the tips)
+    applies_to: Programs that ask for a test (which test and level is per program)
+    tips:
+      - "IELTS (IDP Egypt): https://ielts.idp.com/egypt/test-dates"
+      - "IELTS (British Council Egypt): https://www.britishcouncil.org.eg/en/exam/ielts/why-take"
+      - "TOEFL iBT: https://www.ets.org/toefl/test-takers/ibt/register.html"
+      - "Goethe-Zertifikat B1 (Cairo, Hurghada): https://www.goethe.de/ins/eg/de/sta/kai/prf/gzb1.cfm"
+      - Some programs take a medium of instruction letter instead of a test. Some want an English test and a German level.
+    warnings:
+      - Only the IDP link was opened. The other three were not checked, so click each once. Fees and dates change, so they are not listed here.
+      - Other tests (TestDaF, telc, DSH) and other levels (B2, C1) are not researched.
+    source:
+      url: https://ielts.idp.com/egypt/test-dates
+      quote: IDP Egypt test dates and booking page, opened 2026-10-26. The other links come from search results and were not opened. Test patterns per program are first-hand (owner, 2026-10-26).
+      checked_at: "2026-10-26"
+
+  - key: u3_certified_copies_post
+    title: Send certified copies by post
+    phase: Applying
+    phase_order: 20
+    where: Post, to the university or to uni-assist
+    applies_to: Only universities that ask for it (check per program)
+    tips:
+      - Ask the university where the copies must be certified and how many pages need a stamp.
+    warnings:
+      - Not confirmed on any uni-assist page I opened. It comes from the owner's experience, so check the university and the uni-assist universities list per program.
+      - "Details are unknown: who certifies, the cost, and how long the post takes."
+    source:
+      url: first-hand
+      quote: Owner's own experience (2026-10-26) - some universities want papers sent by post. No official page found.
       checked_at: "2026-10-26"
 
   # --- Phase 30: legalization (a visa requirement) ---
@@ -133,6 +173,7 @@ steps:
     tips:
       - "First-hand: a few days, less than a week. Price not published; each translator sets their own."
       - "List of recognised translators: https://kairo.diplo.de/eg-de/service/1496312-1496312"
+      - The embassy no longer adds a translator confirmation. The translator's own recognised stamp is what counts.
     warnings:
       - An Arabic certificate translated into English cannot be legalized. It must be German.
     verified_at: "2026-10-26"
@@ -209,6 +250,7 @@ steps:
       - "Statutory insurance can only start after you live in Germany and have enrolled, so you need private cover in between. Travel or incoming insurance can exclude long stays, so read the policy terms."
       - "After arrival: students under 30 pay a reduced rate (DAAD: about 120 to 130 euros per month)."
     warnings:
+      - Travel or incoming insurance can exclude long stays. Read the policy terms before you buy one for the visa.
       - Cost of the visa-period insurance is unknown.
     verified_at: "2026-10-26"
     source:

@@ -140,3 +140,10 @@
 - `depends_on` means all, `depends_on_any` means at least one (the Foreign Ministry step needs the registrar stamp OR the Supreme Council stamp OR the high-school certificate). The any-list is stored in the display JSON because the join table can only say "all"; the checklist engine (GM-19) reads it.
 - `estimated_days` is the upper end of the known range (14 for "1 to 2 weeks"), so the timeline does not promise too little time. Unknown stays out of the file, never a guess. A cost holds one currency, so the visa is EGP 5,880 (4,410 + 1,470).
 - Moved from GM-16: 13 steps and 11 documents. Left out on purpose: anabin and ZAB (draft), language-test links, per-program facts.
+
+## GM-18 Egypt content
+- GM-18 closes gaps instead of reaching the board's "30 to 50": 15 steps and 18 documents now. Padding would break "never guess" and "lean content only". The count ends where the researched content ends.
+- Visa documents are real documents now (passport, VIDEX form, photos, admission letter, proof of funds, insurance proof, language proof), all from the Cairo embassy sheet. The sheet names legalization only for diplomas, so their attestation and translation stay `unknown`, not `no`.
+- "Common mistakes" are `warnings` and only repeat facts from the research (English papers must be originally English, VPD must be uploaded by the student, travel insurance can exclude long stays). No new claims.
+- The board's "every item has a last-verified date" is not met on purpose: first-hand items have a source and `checked_at` but no `verified_at`, because that needs an official page. No step was upgraded in this ticket; none had an official page that confirms its core claim.
+- Still out: anabin and ZAB, direct-application mechanics (no source), post-admission (GM-46).

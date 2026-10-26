@@ -1,6 +1,11 @@
 # Progress
 
-Last updated: 2026-10-27 (GM-17)
+Last updated: 2026-10-27 (GM-18)
+
+## GM-18 Seed Egypt content (branch `feat/gm-18-egypt-content`, cut from the GM-17 branch; needs commit, PR and merge after GM-17)
+- Content now: 15 steps and 18 documents. Added 7 visa documents, 2 steps (language test links, certified copies by post, the second first-hand) and warnings or tips on s1, s5, u2 and h1. `npm run import:content` synced twice with no duplicates; 45 API tests pass.
+- Board target of 30 to 50 not reached on purpose (see `docs/decisions.md`). First-hand items still have no `verified_at`.
+- Open: owner reads the new YAML, clicks the three unopened language-test links, then commit, push, PR.
 
 ## GM-17 Content as code (branch `feat/gm-17-content-as-code`, cut from the GM-16 branch; needs PR and merge after GM-16)
 - Egypt steps (13) and documents (11) from GM-16 are now in `api/content/steps.yaml` and `documents.yaml`, each with a source. `npm run import:content` validates the files (zod plus cross-checks), then syncs the database by `key` in one transaction. `seed.ts` calls it too. New migration `20261027120000_step_document_key` (hand-written, adds `key` to Step and Document). ERD v0.6.
