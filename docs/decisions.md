@@ -129,3 +129,14 @@
 - Language tests are links only, no fees or descriptions copied. Reason: fees change, and the official pages are the source.
 - Blocked account: official figure is the embassy's 992 EUR per month, 11,904 per year. Fintiba is a provider, not an authority, so its "accepted by all embassies" is not stored as fact. Fintiba fees are stored with a note that the source article is dated 2017.
 - Third-party files (embassy PDFs) go in `_inbox/`, not in git. The owner's anabin screenshot is an example only and is not committed.
+
+## GM-17 content as code
+
+- Steps and documents live in `api/content/steps.yaml` and `documents.yaml`, imported with `npm run import:content`. YAML, not JSON: long quotes and Arabic read well, and comments let us mark what is first-hand.
+- `Step.key` and `Document.key` (unique): the random uuid cannot tell the importer whether a file entry is new or edited. A key lets an edit update the same row, so future user progress that points at a step survives re-imports.
+- The importer is a sync, not a wipe: match by key, update in place, delete rows whose key left the files, all in one transaction. Programs are never touched. `seed.ts` still wipes everything and then calls the same importer.
+- Validation (zod, plus cross-checks) runs before the database is touched: duplicate keys, unknown step keys, dependency cycles, missing source, bad cost. A wrong file stops with the item's name.
+- Source per item with `checked_at` (the day it was read). First-hand items use `url: first-hand` and a quote saying whose experience and when; no schema change for a nullable url. `verified_at` (Step.lastVerifiedAt) is set only when an official page confirms the step, so first-hand steps stay unverified.
+- `depends_on` means all, `depends_on_any` means at least one (the Foreign Ministry step needs the registrar stamp OR the Supreme Council stamp OR the high-school certificate). The any-list is stored in the display JSON because the join table can only say "all"; the checklist engine (GM-19) reads it.
+- `estimated_days` is the upper end of the known range (14 for "1 to 2 weeks"), so the timeline does not promise too little time. Unknown stays out of the file, never a guess. A cost holds one currency, so the visa is EGP 5,880 (4,410 + 1,470).
+- Moved from GM-16: 13 steps and 11 documents. Left out on purpose: anabin and ZAB (draft), language-test links, per-program facts.
