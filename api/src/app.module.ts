@@ -6,12 +6,14 @@ import { ConfigModule } from '@nestjs/config';
 import { validate } from './config/env.validation';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProgramsModule } from './programs/programs.module';
+import { ChecklistModule } from './checklist/checklist.module';
 
 @Module({
   imports: [
     HealthModule,
     PrismaModule,
     ProgramsModule,
+    ChecklistModule,
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validate,

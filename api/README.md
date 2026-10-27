@@ -36,6 +36,8 @@ Needs the local database running (`docker compose up -d` from the repo root) and
 | `GET /programs/filters` | Options for the filter controls with counts over all programs: `{ categories: [{ value, count, specialties: [{ value, count }] }], types: [{ value, count }] }`. |
 | `GET /programs/:id` | One program with university, fees, requirements and deadlines. Every fact carries its source (`url`, `quote`, `fetchedAt`). |
 
+| `POST /checklist` | Body `{ "profile": { "universityKind": "public" \| "private" }, "programIds": ["<uuid>", ...] }`. `profile` and `universityKind` are optional (left out = unknown, the stamp steps come back `conditional`); `programIds` is required (can be empty, max 20, no duplicates). Answer `200`: `{ programs, steps, documents, notes }`. `programs` shows what we derived per program (`route`, `requiresLanguageTest`). A program id that does not exist gives `404`. Steps and documents come from `api/content/*.yaml`, read once at startup (restart after editing). |
+
 Errors: a bad filter, a bad paging value or an unknown query parameter gives `400` with a message that says what is wrong. A malformed `:id` gives `400`, an unknown one gives `404`.
 
 The API returns every row exactly as stored. Picking the Egyptian applicant's row (`non_eu`, else `all`) is not its job.
