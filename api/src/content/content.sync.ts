@@ -28,6 +28,7 @@ function stepDetails(s: StepItem): Prisma.InputJsonObject {
   const optional: Record<string, unknown> = {
     where: s.where,
     appliesTo: s.applies_to,
+    when: s.when,
     dependsOnAny: s.depends_on_any.length > 0 ? s.depends_on_any : undefined,
     tips: s.tips.length > 0 ? s.tips : undefined,
     warnings: s.warnings.length > 0 ? s.warnings : undefined,

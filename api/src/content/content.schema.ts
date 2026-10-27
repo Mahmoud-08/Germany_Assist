@@ -42,6 +42,18 @@ const documentAr = z.object({
   notes: z.string().min(1).optional(),
 });
 
+// When a step applies (GM-19). All keys given must match. No "when" = always required.
+// Unknown keys are rejected, so a typo cannot silently switch a rule off.
+export const routes = ['uni_assist', 'direct', 'unknown'] as const;
+const when = z
+  .object({
+    university_kind: z.enum(['public', 'private']).optional(), // from the student's profile
+    route: z.array(z.enum(routes)).min(1).optional(), // a shortlisted program has one of these routes
+    language_test: z.literal(true).optional(), // a shortlisted program asks for a language level
+  })
+  .strict();
+export type StepWhen = z.infer<typeof when>;
+
 const step = z.object({
   key,
   title: z.string().min(1),
@@ -52,7 +64,8 @@ const step = z.object({
   estimated_days: z.number().int().positive().optional(), // omitted = unknown
   depends_on: z.array(key).default([]), // all of these must be done first
   depends_on_any: z.array(key).default([]), // at least one of these must be done first
-  applies_to: z.string().min(1).optional(), // e.g. "private universities only"
+  applies_to: z.string().min(1).optional(), // e.g. "private universities only" (display text)
+  when: when.optional(), // the same rule as a machine-readable condition
   tips: z.array(z.string().min(1)).default([]),
   warnings: z.array(z.string().min(1)).default([]),
   verified_at: isoDate.optional(), // set only when an official page confirms it; omitted = not verified (first-hand)

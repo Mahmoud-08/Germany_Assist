@@ -1,6 +1,11 @@
 # Progress
 
-Last updated: 2026-10-27 (GM-18b)
+Last updated: 2026-10-27 (GM-19)
+
+## GM-19 Checklist engine (branch `feat/gm-19-checklist-engine`, cut from the GM-18b branch; needs commit, PR and merge after 18b)
+- `buildChecklist` in `api/src/checklist/`: a pure function (profile + shortlisted programs + content in, ordered steps and de-duplicated documents out). Steps get a structured `when` in `steps.yaml` (university_kind, route, language_test), stored in `details.when`, no migration. Unknown university kind shows both stamp steps as `conditional`.
+- 75 API tests pass (26 new: ordering, depends_on_any, multiple programs, shared documents, real content), lint and build pass. **Not run:** `npm run import:content` twice (Docker was off); check that `details.when` lands on the six steps.
+- Not done: the API (GM-20). The caller must turn a program into route (Egyptian deadline row) and requiresLanguageTest (English or German level not "no"). VPD and certified copies show as "check this program" because no program data exists. Direct-route programs get a note, no steps.
 
 ## GM-18b Arabic content (branch `feat/gm-18b-arabic-content`, cut from the GM-18 branch; needs commit, PR and merge after GM-18)
 - All 15 steps and 18 documents now have an `ar:` block in the YAML (title or name, notes, tips, warnings, phase, applies_to, and `where_ar` for places). New migration `20261026231401_arabic_content` (`Step.where_ar`, `Document.details`), ERD v0.7. The importer rejects Arabic tips or warnings whose count differs from the English ones.
@@ -49,7 +54,7 @@ Last updated: 2026-10-27 (GM-18b)
 - GM-08 Prisma 7.10.1 (pinned) with the whole ERD modelled: 3 migrations in `api/prisma/migrations/` (PR #7 and a follow-up making `Program.daad_ref` unique)
 
 ## Next
-0. GM-18 is coded (see above): review the YAML, commit, push, PR, merge after GM-17 (which merges after GM-16). **GM-18b Arabic content is coded (see above); next ticket: GM-19** (decided 2026-10-27: the checklist engine and UI read this content, so adding Arabic later means reworking them). Rule is in the bilingual memory note: our own text translated (owner reviews as native reader, Claude drafts only); Egyptian offices always in Arabic; German and official terms, URLs, program names and source quotes never translated; Arabic in `details.ar` plus a real `where_ar` field; missing Arabic falls back to English. Then GM-19.
+0. GM-18 is coded (see above): review the YAML, commit, push, PR, merge after GM-17 (which merges after GM-16). **GM-18b Arabic content is coded (see above); GM-19 is coded** (decided 2026-10-27: the checklist engine and UI read this content, so adding Arabic later means reworking them). Rule is in the bilingual memory note: our own text translated (owner reviews as native reader, Claude drafts only); Egyptian offices always in Arabic; German and official terms, URLs, program names and source quotes never translated; Arabic in `details.ar` plus a real `where_ar` field; missing Arabic falls back to English. Next: GM-20 (checklist API).
 1. Check GM-13b and GM-14 in the browser, push, open the PRs, merge 13b first, then 14.
 2. GM-15 first tests and a CI test job (first test: `egyptianDeadlines`).
 3. "Sources checked" field per program (schema ticket, number to be assigned): which sources were searched and when, so `unknown` means "searched everywhere, not published", not "nobody looked".

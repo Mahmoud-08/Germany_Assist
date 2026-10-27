@@ -135,6 +135,31 @@ describe('Arabic content', () => {
   });
 });
 
+describe('when', () => {
+  it('accepts a valid condition', () => {
+    const when = '\n    when: { university_kind: public, route: [uni_assist] }';
+    const content = parseContent(steps(step('a', when)), noDocuments);
+    expect(content.steps[0].when).toEqual({
+      university_kind: 'public',
+      route: ['uni_assist'],
+    });
+  });
+
+  it('rejects a bad value', () => {
+    const when = '\n    when: { route: [nowhere] }';
+    expect(() => parseContent(steps(step('a', when)), noDocuments)).toThrow(
+      /steps\.0\.when\.route/,
+    );
+  });
+
+  it('rejects an unknown key, so a typo cannot switch a rule off', () => {
+    const when = '\n    when: { univrsity_kind: public }';
+    expect(() => parseContent(steps(step('a', when)), noDocuments)).toThrow(
+      /steps\.0\.when/,
+    );
+  });
+});
+
 describe('the real content files', () => {
   it('are valid', () => {
     const content = loadContent(join(__dirname, '..', '..', 'content'));
