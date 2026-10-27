@@ -157,3 +157,11 @@
 - The importer rejects Arabic `tips` or `warnings` whose count differs from the English list. A shifted list would show the wrong advice under the wrong tip, and nobody would notice.
 - The migration `20261026231401_arabic_content` has an earlier timestamp than GM-17's hand-written `20261027120000_step_document_key`. It still works on a fresh database because the two touch different columns; just don't be surprised by the order.
 - Claude drafted all the Arabic. It counts as a draft until the owner has read it as a native reader.
+
+## GM-19 Checklist engine
+- A step's rule is a machine-readable `when` in the YAML (all keys must match); the free-text `applies_to` stays only for display. Reason: content owns the rules, so a new conditional step needs no engine change. Unknown keys in `when` are rejected so a typo cannot switch a rule off.
+- A missing profile fact is never guessed: the step is kept and marked `conditional` (`unknownFacts` says why). Only profile facts make a step conditional; a program that does not match is simply not counted.
+- Program facts come from data we have: route from the Egyptian deadline row, language test from the level requirements. VPD and certified copies show for uni-assist and unknown routes as "check this program", since no data says more. The direct route has no sourced steps, so the engine returns a note instead of inventing any.
+- The engine takes the content file types as input, not database rows, and does no I/O. GM-20 maps the database to this input.
+- Order: topological sort; ties go to lower phase_order, then file order. Edges to dropped steps are ignored; depends_on_any waits for every kept member.
+- Documents show when a kept step processes them, when they have no steps (CV and the like), or when a program names them; each once, with `neededBy` (empty = everyone).
