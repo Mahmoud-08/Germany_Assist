@@ -41,6 +41,7 @@ steps:
     phase_order: 10
     where: The registrar's office (أمين الجامعة)
     applies_to: Public universities only
+    when: { university_kind: public }
     depends_on: [s1_university_stamp]
     ar:
       title: "ختم أمين الجامعة"
@@ -58,6 +59,7 @@ steps:
     phase_order: 10
     where: Supreme Council of Universities (المجلس الأعلى للجامعات)
     applies_to: Private universities only (replaces the registrar stamp)
+    when: { university_kind: private }
     depends_on: [s1_university_stamp]
     tips:
       - uni-assist's Egypt page says private-university graduates may also need an equivalence certificate from the Ministry of Higher Education (if the program is not on the Supreme Council accreditation list, or studies ended more than 5 years ago). That is a separate document.
@@ -101,6 +103,7 @@ steps:
     cost: { min: 75, max: 75, currency: EUR }
     estimated_days: 42
     applies_to: Programs that use uni-assist (check per program)
+    when: { route: [uni_assist] }
     tips:
       - "EUR 75 for the first course in a semester, EUR 30 for each further one."
       - "Result usually in 4 to 6 weeks, longer in individual cases. uni-assist forwards an OK application; the university decides on admission."
@@ -132,6 +135,7 @@ steps:
     cost: { min: 75, max: 75, currency: EUR }
     estimated_days: 42
     applies_to: Programs where the university asks for a VPD (check per program)
+    when: { route: [uni_assist, unknown] }
     tips:
       - "Same fees as the standard path: EUR 75 first course, EUR 30 each further one."
       - "VPD usually takes 4 to 6 weeks; uni-assist advises asking at least 8 weeks before the deadline."
@@ -163,6 +167,7 @@ steps:
     phase_order: 20
     where: The test provider's booking page (links in the tips)
     applies_to: Programs that ask for a test (which test and level is per program)
+    when: { language_test: true }
     tips:
       - "IELTS (IDP Egypt): https://ielts.idp.com/egypt/test-dates"
       - "IELTS (British Council Egypt): https://www.britishcouncil.org.eg/en/exam/ielts/why-take"
@@ -197,6 +202,7 @@ steps:
     phase_order: 20
     where: Post, to the university or to uni-assist
     applies_to: Only universities that ask for it (check per program)
+    when: { route: [uni_assist, unknown] }
     tips:
       - Ask the university where the copies must be certified and how many pages need a stamp.
     warnings:
