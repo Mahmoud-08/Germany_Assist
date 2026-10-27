@@ -165,3 +165,9 @@
 - The engine takes the content file types as input, not database rows, and does no I/O. GM-20 maps the database to this input.
 - Order: topological sort; ties go to lower phase_order, then file order. Edges to dropped steps are ignored; depends_on_any waits for every kept member.
 - Documents show when a kept step processes them, when they have no steps (CV and the like), or when a program names them; each once, with `neededBy` (empty = everyone).
+
+## GM-20 Checklist API
+- `POST /checklist` reads steps and documents from the YAML files (loaded once at startup), not from the database. The files are already exactly the type the engine takes, and a broken file stops the boot instead of failing a request. Cost: editing YAML needs an API restart.
+- The shortlist is sent as program ids in the body until profiles exist (GM-22). Unknown id gives 404 with the ids, never a quietly shorter list. An empty shortlist is fine and returns the general steps.
+- Route from the Egyptian deadline rows: `uni_assist` if any intake uses it, `direct` only if every row says direct, otherwise `unknown`. No language requirement rows counts as "test needed", because not having looked is not the same as "no".
+- Answer is `200`, not `201`: nothing is created. The response adds the derived `programs` so the UI can show why a step appears.
