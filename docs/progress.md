@@ -1,6 +1,11 @@
 # Progress
 
-Last updated: 2026-10-27 (GM-20)
+Last updated: 2026-10-27 (GM-21)
+
+## GM-21 Checklist UI (branch `feat/gm-21-checklist-ui`, cut from the GM-20 branch; needs browser check, commit, PR and merge after GM-20)
+- `/checklist` page: steps grouped by phase, each expandable (where, cost, time, warnings, tips, source), then documents. "Add to checklist" button on program cards and the detail page, a "Checklist (n)" link. The shortlist is kept in localStorage. No university selector (changed 2026-10-28): both stamp steps show, marked, until GM-22 derives the type from the student's university.
+- 19 web tests pass (9 new), lint and build pass. Checked against the running API: the answer matches the types, a stale id gives 404, the CORS preflight for POST passes. **Not yet looked at in the browser.**
+- Not done: Arabic switch and RTL, saving to the database (GM-42), progress ticks (GM-43), timeline (GM-44). Open: private graduates may need a Ministry of Higher Education equivalence certificate (unverified, not a step yet).
 
 ## GM-20 Checklist API (branch `feat/gm-20-checklist-api`, cut from the GM-19 branch; needs commit, PR and merge after GM-19)
 - `POST /checklist` in `api/src/checklist/`: body `{ profile?, programIds }`, answer `{ programs, steps, documents, notes }`. `program-facts.ts` turns a program row into route and requiresLanguageTest; the service calls `buildChecklist` with the YAML content (loaded once at startup). Bad body gives 400, unknown program id 404.
@@ -59,7 +64,7 @@ Last updated: 2026-10-27 (GM-20)
 - GM-08 Prisma 7.10.1 (pinned) with the whole ERD modelled: 3 migrations in `api/prisma/migrations/` (PR #7 and a follow-up making `Program.daad_ref` unique)
 
 ## Next
-0. GM-18 is coded (see above): review the YAML, commit, push, PR, merge after GM-17 (which merges after GM-16). **GM-18b Arabic content is coded (see above); GM-19 is coded** (decided 2026-10-27: the checklist engine and UI read this content, so adding Arabic later means reworking them). Rule is in the bilingual memory note: our own text translated (owner reviews as native reader, Claude drafts only); Egyptian offices always in Arabic; German and official terms, URLs, program names and source quotes never translated; Arabic in `details.ar` plus a real `where_ar` field; missing Arabic falls back to English. GM-20 (checklist API) is coded. Next: GM-21 (checklist UI).
+0. GM-18 is coded (see above): review the YAML, commit, push, PR, merge after GM-17 (which merges after GM-16). **GM-18b Arabic content is coded (see above); GM-19 is coded** (decided 2026-10-27: the checklist engine and UI read this content, so adding Arabic later means reworking them). Rule is in the bilingual memory note: our own text translated (owner reviews as native reader, Claude drafts only); Egyptian offices always in Arabic; German and official terms, URLs, program names and source quotes never translated; Arabic in `details.ar` plus a real `where_ar` field; missing Arabic falls back to English. GM-20 (checklist API) is coded. GM-21 (checklist UI) is coded. Next: GM-22 (profile model); include the Egyptian university list (`egypt-universities.yaml`, public/private/unknown with sources; owner has a third-party list that needs checking against an official source first).
 1. Check GM-13b and GM-14 in the browser, push, open the PRs, merge 13b first, then 14.
 2. GM-15 first tests and a CI test job (first test: `egyptianDeadlines`).
 3. "Sources checked" field per program (schema ticket, number to be assigned): which sources were searched and when, so `unknown` means "searched everywhere, not published", not "nobody looked".
@@ -69,6 +74,7 @@ Last updated: 2026-10-27 (GM-20)
 Workflow from GM-12 on: every ticket starts in plan mode, Claude implements and explains, the user reviews, then a new chat for the next ticket.
 
 ## Open decisions and notes
+- Guide page alternative (parked 2026-10-28): one `/guide` page with all steps and documents for everyone, "If ..." lines on conditional steps, documents grouped by phase, shortlist removed, and a "How to apply" line on the program page. Revisit if the shortlist checklist feels too complicated. Known data issue: the high-school certificate step sits in the phase "Documents from your university" (rename proposal: "Your Egyptian papers", Arabic needs the owner's review).
 - Data completeness (decided 2026-10-25): "unknown" is only allowed after searching every place a fact can live (DAAD page, program page, admissions page, regulations PDF, uni-assist). Facts that belong to the university or to Egypt (portal, semester fee, attestation steps) are entered once, not per program. Prefer fewer complete programs over many half-filled ones. Verify Egypt-side requirements against official sources.
 - Scope: all CS and engineering programs (not 30), shown as unverified until reviewed. Target 2 to 3 months, realistic 3 to 4. Track real hours per ticket.
 - GM-28 (can we pull DAAD data, what do the terms allow) stays in Sprint 4 but decides whether "all programs" is feasible. Flag it again before Sprint 4.

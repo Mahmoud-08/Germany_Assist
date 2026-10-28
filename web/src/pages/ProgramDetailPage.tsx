@@ -5,6 +5,8 @@ import { AdmissionTest } from '../components/AdmissionTest';
 import { DeadlineList } from '../components/DeadlineList';
 import { FeeList } from '../components/FeeList';
 import { RequirementList } from '../components/RequirementList';
+import { ChecklistLink } from '../components/ChecklistLink';
+import { ShortlistButton } from '../components/ShortlistButton';
 import { SourceNote } from '../components/SourceNote';
 import { MODE_LABEL, TERM_LABEL } from '../labels';
 
@@ -47,7 +49,7 @@ export function ProgramDetailPage() {
   return (
     <main className="detail">
       <p>
-        <Link to="/">← All programs</Link>
+        <Link to="/">← All programs</Link> · <ChecklistLink />
       </p>
 
       {loading && <p aria-live="polite">Loading…</p>}
@@ -89,6 +91,9 @@ function ProgramDetailView({ program }: { program: ProgramDetail }) {
           {program.verificationStatus === 'verified' ? 'Verified' : 'Unverified'}
         </span>
       </div>
+      <p>
+        <ShortlistButton programId={program.id} />
+      </p>
 
       <section className="section">
         <h2>Overview</h2>

@@ -326,3 +326,46 @@ input[type='search'] {
   padding-left: 12px;
   border-left: 3px solid var(--border);
 }
+
+/* Checklist page */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.step {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 16px;
+}
+.step summary {
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.step-title {
+  color: var(--text-h);
+  font-weight: 500;
+}
+.step .badges {
+  margin-top: 0;
+  flex-wrap: wrap;
+}
+.badge-conditional {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.warnings,
+.tips {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+.note {
+  border-left: 3px solid var(--accent-border);
+  padding-left: 12px;
+}

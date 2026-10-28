@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import type { ProgramListItem } from '../api/client';
 
 import { TERM_LABEL } from '../labels';
+import { ShortlistButton } from './ShortlistButton';
 
 export function ProgramCard({ program }: { program: ProgramListItem }) {
   const { university } = program;
@@ -33,6 +34,9 @@ export function ProgramCard({ program }: { program: ProgramListItem }) {
           <span className="badge badge-test">Admission test</span>
         )}
       </div>
+      <p>
+        <ShortlistButton programId={program.id} />
+      </p>
     </li>
   );
 }

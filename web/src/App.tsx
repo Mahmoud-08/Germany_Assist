@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router';
+import { ChecklistPage } from './pages/ChecklistPage';
 import { ProgramDetailPage } from './pages/ProgramDetailPage';
 import { ProgramListPage } from './pages/ProgramListPage';
 
@@ -7,6 +8,7 @@ function App() {
     <Routes>
       <Route path="/" element={<ProgramListPage />} />
       <Route path="/programs/:id" element={<ProgramDetailPage />} />
+      <Route path="/checklist" element={<ChecklistPage />} />
       <Route path="*" element={<p>Page not found.</p>} />
     </Routes>
   );
