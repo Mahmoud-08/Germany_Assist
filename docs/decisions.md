@@ -171,3 +171,13 @@
 - The shortlist is sent as program ids in the body until profiles exist (GM-22). Unknown id gives 404 with the ids, never a quietly shorter list. An empty shortlist is fine and returns the general steps.
 - Route from the Egyptian deadline rows: `uni_assist` if any intake uses it, `direct` only if every row says direct, otherwise `unknown`. No language requirement rows counts as "test needed", because not having looked is not the same as "no".
 - Answer is `200`, not `201`: nothing is created. The response adds the derived `programs` so the UI can show why a step appears.
+
+## GM-21 Checklist UI
+- One checklist path, not separate public and private pages. Only one step differs (registrar stamp for public, Supreme Council stamp for private); the other 14 are identical. The student does not pick the type: for now everyone sees both stamp steps marked "Depends on your university". From GM-22 the type comes from the university in the student's profile, looked up in a list (`api/content/egypt-universities.yaml`, each entry with a source and `kind: public | private | unknown`). A university not in the list, or not confirmed, stays unknown and still shows both steps. The third-party list the owner found (universitiesegypt.com, 2021) is not official; doubtful entries (foreign branches, Al Azhar, Military Technical College, academies) are checked against an official source or left unknown.
+- The shortlist is kept in localStorage (`ga.shortlist`) until GM-42 moves it to the database. localStorage is treated as untrusted text: bad JSON, non-strings and duplicates are dropped, and the list is capped at 20 (the API limit).
+- One small store (`lib/shortlist.ts`) shared by all buttons, so the card, the detail page and the "Checklist (n)" link stay in sync without a state library.
+- The web types mirror the content files' snake_case keys on purpose (no renaming layer): less code to keep in step with the API.
+- A step shows "confirmed by an official page" only when it has `verified_at`; first-hand steps say so. "First-hand" is printed as text, never as a link.
+- Cost is shown per step, never summed, because many costs are unknown and a total would look more certain than it is. Days read "up to N days" because the stored number is the upper end.
+- A stale id in the saved shortlist gives 404 from the API; the page then offers "Clear my list" instead of a dead-end error.
+- English only for now. Arabic place names (`where_ar`) already show next to the English place; the full language switch and RTL layout are a separate ticket.
