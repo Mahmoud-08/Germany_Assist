@@ -1,10 +1,11 @@
 # Progress
 
-Last updated: 2026-10-27 (GM-21)
+Last updated: 2026-10-28 (GM-21)
 
-## GM-21 Checklist UI (branch `feat/gm-21-checklist-ui`, cut from the GM-20 branch; needs browser check, commit, PR and merge after GM-20)
-- `/checklist` page: steps grouped by phase, each expandable (where, cost, time, warnings, tips, source), then documents. "Add to checklist" button on program cards and the detail page, a "Checklist (n)" link. The shortlist is kept in localStorage. No university selector (changed 2026-10-28): both stamp steps show, marked, until GM-22 derives the type from the student's university.
-- 19 web tests pass (9 new), lint and build pass. Checked against the running API: the answer matches the types, a stale id gives 404, the CORS preflight for POST passes. **Not yet looked at in the browser.**
+## GM-21 Checklist UI (branch `feat/gm-21-checklist-ui`, cut from the GM-20 branch, pushed; PR and merge after GM-20)
+- `/checklist` page: steps grouped by phase, each expandable (where, cost, time, warnings, tips, source), then documents. "Add to checklist" button on program cards and the detail page, a "Checklist (n)" link. The shortlist is kept in localStorage. No university selector (changed 2026-10-28): both stamp steps show, marked "Depends on your university". Final decision (2026-10-28): we do not classify Egyptian universities, so the student checks which stamp their own university offers.
+- 19 web tests pass (9 new), lint and build pass. Checked against the running API: the answer matches the types, a stale id gives 404, the CORS preflight for POST passes. Checked in the browser by the owner (2026-10-28).
+- **Deferred to a later UI ticket, when there is a real flow:** plain-words summary per step and phase, "If your university is public / private" wording on the two stamp steps, the phase name "Documents from your university" (wrong for the high-school certificate; proposal "Your Egyptian papers"), and documents grouped by phase. A finished version of all of these (a public `/guide` page, `GET /guide`, summaries with an Arabic draft) is saved in `git stash` ("GM-21 guide page (undo)"); reuse it rather than rewriting it.
 - Not done: Arabic switch and RTL, saving to the database (GM-42), progress ticks (GM-43), timeline (GM-44). Open: private graduates may need a Ministry of Higher Education equivalence certificate (unverified, not a step yet).
 
 ## GM-20 Checklist API (branch `feat/gm-20-checklist-api`, cut from the GM-19 branch; needs commit, PR and merge after GM-19)
@@ -64,7 +65,7 @@ Last updated: 2026-10-27 (GM-21)
 - GM-08 Prisma 7.10.1 (pinned) with the whole ERD modelled: 3 migrations in `api/prisma/migrations/` (PR #7 and a follow-up making `Program.daad_ref` unique)
 
 ## Next
-0. GM-18 is coded (see above): review the YAML, commit, push, PR, merge after GM-17 (which merges after GM-16). **GM-18b Arabic content is coded (see above); GM-19 is coded** (decided 2026-10-27: the checklist engine and UI read this content, so adding Arabic later means reworking them). Rule is in the bilingual memory note: our own text translated (owner reviews as native reader, Claude drafts only); Egyptian offices always in Arabic; German and official terms, URLs, program names and source quotes never translated; Arabic in `details.ar` plus a real `where_ar` field; missing Arabic falls back to English. GM-20 (checklist API) is coded. GM-21 (checklist UI) is coded. Next: GM-22 (profile model); include the Egyptian university list (`egypt-universities.yaml`, public/private/unknown with sources; owner has a third-party list that needs checking against an official source first).
+0. GM-18 is coded (see above): review the YAML, commit, push, PR, merge after GM-17 (which merges after GM-16). **GM-18b Arabic content is coded (see above); GM-19 is coded** (decided 2026-10-27: the checklist engine and UI read this content, so adding Arabic later means reworking them). Rule is in the bilingual memory note: our own text translated (owner reviews as native reader, Claude drafts only); Egyptian offices always in Arabic; German and official terms, URLs, program names and source quotes never translated; Arabic in `details.ar` plus a real `where_ar` field; missing Arabic falls back to English. GM-20 (checklist API) is coded. GM-21 (checklist UI) is coded. Next: GM-22 (profile model); no Egyptian university list (decided not to classify universities).
 1. Check GM-13b and GM-14 in the browser, push, open the PRs, merge 13b first, then 14.
 2. GM-15 first tests and a CI test job (first test: `egyptianDeadlines`).
 3. "Sources checked" field per program (schema ticket, number to be assigned): which sources were searched and when, so `unknown` means "searched everywhere, not published", not "nobody looked".
