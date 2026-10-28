@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDayMonth } from './labels';
+import { formatCost, formatDate, formatDays, formatDayMonth } from './labels';
 
 describe('formatDayMonth', () => {
   it('writes day and month name', () => {
@@ -20,5 +20,21 @@ describe('formatDate', () => {
   it('writes a short British date', () => {
     // Midday UTC, so the day is the same in every timezone.
     expect(formatDate('2026-04-15T12:00:00Z')).toBe('15 Apr 2026');
+  });
+});
+
+describe('formatCost', () => {
+  it('writes a range, a single amount, or says unknown', () => {
+    expect(formatCost({ min: 31, max: 36, currency: 'EUR' })).toBe('EUR 31 to 36');
+    expect(formatCost({ min: 75, max: 75, currency: 'EUR' })).toBe('EUR 75');
+    expect(formatCost(undefined)).toBe('Cost not known');
+  });
+});
+
+describe('formatDays', () => {
+  it('says "up to" because the number is the upper end', () => {
+    expect(formatDays(14)).toBe('up to 14 days');
+    expect(formatDays(1)).toBe('up to 1 day');
+    expect(formatDays(undefined)).toBe('Time not known');
   });
 });

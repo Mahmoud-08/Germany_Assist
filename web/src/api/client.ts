@@ -193,3 +193,87 @@ export async function getPrograms(
   if (!response.ok) throw await readError(response);
   return response.json();
 }
+// These types mirror the answer of POST /checklist (api/src/checklist/checklist.types.ts).
+// Steps and documents are the content files' own shape (api/src/content/content.schema.ts),
+// so their keys are snake_case, exactly as in the YAML. Only the fields the page reads are listed.
+export type ChecklistRoute = 'uni_assist' | 'direct' | 'unknown';
+
+export interface ChecklistProfile {
+  universityKind?: 'public' | 'private';
+}
+
+export interface ContentSource {
+  url: string;
+  quote: string;
+  checked_at: string; // YYYY-MM-DD
+}
+
+export interface ContentStep {
+  key: string;
+  title: string;
+  phase: string;
+  phase_order: number;
+  where?: string;
+  cost?: { min: number; max: number; currency: 'EUR' | 'EGP' };
+  estimated_days?: number; // the upper end of what we know
+  applies_to?: string;
+  tips: string[];
+  warnings: string[];
+  verified_at?: string; // set only when an official page confirms the step
+  ar?: { where_ar?: string };
+  source: ContentSource;
+}
+
+export interface ContentDocument {
+  key: string;
+  name: string;
+  needs_translation: YesNoUnknown;
+  needs_attestation: YesNoUnknown;
+  notes?: string;
+  source: ContentSource;
+}
+
+export interface ChecklistStep {
+  step: ContentStep;
+  status: 'required' | 'conditional';
+  unknownFacts: 'university_kind'[];
+  neededBy: string[]; // program ids; empty = every student
+}
+
+export interface ChecklistDocument {
+  document: ContentDocument;
+  stepKeys: string[];
+  neededBy: string[];
+}
+
+export interface ChecklistNote {
+  code: 'direct_route_no_steps';
+  programIds: string[];
+}
+
+export interface ChecklistResponse {
+  programs: Array<{ id: string; name: string; route: ChecklistRoute }>;
+  steps: ChecklistStep[];
+  documents: ChecklistDocument[];
+  notes: ChecklistNote[];
+}
+
+// A 404 here means a program id we sent does not exist (for example an old shortlist), so the
+// page can offer to clear the shortlist instead of just showing an error.
+export async function postChecklist(
+  profile: ChecklistProfile,
+  programIds: string[],
+  signal?: AbortSignal,
+): Promise<ChecklistResponse> {
+  const response = await fetch(`${API_URL}/checklist`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ profile, programIds }),
+    signal,
+  });
+  if (response.status === 404) {
+    throw new NotFoundError((await readError(response)).message);
+  }
+  if (!response.ok) throw await readError(response);
+  return response.json();
+}

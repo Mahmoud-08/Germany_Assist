@@ -8,6 +8,7 @@ import {
   type ProgramsPage,
 } from '../api/client';
 import { ActiveFilters } from '../components/ActiveFilters';
+import { ChecklistLink } from '../components/ChecklistLink';
 import { Pagination } from '../components/Pagination';
 import { ProgramCard } from '../components/ProgramCard';
 import { ProgramFilters } from '../components/ProgramFilters';
@@ -98,6 +99,9 @@ export function ProgramListPage() {
   return (
     <main>
       <h1>Master&apos;s programs in Germany</h1>
+      <p>
+        <ChecklistLink />
+      </p>
       {/* key: when the search text changes in the URL (a chip was removed), start the box fresh */}
       <ProgramFilters
         key={filters.q ?? ''}

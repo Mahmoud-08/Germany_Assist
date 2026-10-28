@@ -78,3 +78,20 @@ export function formatDate(iso: string): string {
     year: 'numeric',
   });
 }
+
+// "EUR 31 to 36", "EUR 75", or a plain "Cost not known". Amounts are plain numbers from the
+// content files; we never add costs up, because many are unknown.
+export function formatCost(
+  cost: { min: number; max: number; currency: string } | undefined,
+): string {
+  if (!cost) return 'Cost not known';
+  return cost.min === cost.max
+    ? `${cost.currency} ${cost.min}`
+    : `${cost.currency} ${cost.min} to ${cost.max}`;
+}
+
+// estimated_days is the upper end of the range we know, so say "up to".
+export function formatDays(days: number | undefined): string {
+  if (days === undefined) return 'Time not known';
+  return `up to ${days} ${days === 1 ? 'day' : 'days'}`;
+}
