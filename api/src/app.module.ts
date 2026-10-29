@@ -7,6 +7,7 @@ import { validate } from './config/env.validation';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProgramsModule } from './programs/programs.module';
 import { ChecklistModule } from './checklist/checklist.module';
+import { ProfileModule } from './profile/profile.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { ChecklistModule } from './checklist/checklist.module';
     PrismaModule,
     ProgramsModule,
     ChecklistModule,
+    ProfileModule,
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validate,

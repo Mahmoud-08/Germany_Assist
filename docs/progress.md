@@ -1,6 +1,12 @@
 # Progress
 
-Last updated: 2026-10-28 (GM-21)
+Last updated: 2026-10-29 (GM-22)
+
+## GM-22 Profile model and intake DTO (branch `feat/gm-22-profile-model`, cut from main; not committed yet)
+- `POST /profile/validate` in `api/src/profile/`: `ProfileBody` DTO (all fields optional, given fields must be valid), rules in `profile.rules.ts`. Nothing is stored. No migration; ERD v0.8 documents the `certificates` and `grading_system` shape.
+- 107 API unit tests pass (18 new), 4 new e2e tests pass (ran only the profile spec), lint and build pass.
+- **Open, owner to verify:** test score scales (IELTS, TOEFL iBT, TestDaF, DSH) against official sites; whether Egyptian faculties use other grading systems than percentage and 4.0.
+- Not done: the form (GM-23), grade conversion (GM-24), using the profile in the checklist.
 
 ## GM-21 Checklist UI (branch `feat/gm-21-checklist-ui`, cut from the GM-20 branch, pushed; PR and merge after GM-20)
 - `/checklist` page: steps grouped by phase, each expandable (where, cost, time, warnings, tips, source), then documents. "Add to checklist" button on program cards and the detail page, a "Checklist (n)" link. The shortlist is kept in localStorage. No university selector (changed 2026-10-28): both stamp steps show, marked "Depends on your university". Final decision (2026-10-28): we do not classify Egyptian universities, so the student checks which stamp their own university offers.
@@ -66,7 +72,7 @@ Last updated: 2026-10-28 (GM-21)
 
 ## Next
 **Target shape (decided 2026-10-29, see decisions):** a public Guide for quick answers plus a personal checklist built from profile and shortlist, both reading the same content. Order: GM-22 profile model, GM-23 intake form, checklist from profile and shortlist (saved shortlist arrives with GM-42), the Guide page (restore from the stash), progress ticks (GM-43), timeline (GM-44), Arabic switch.
-0. GM-18 is coded (see above): review the YAML, commit, push, PR, merge after GM-17 (which merges after GM-16). **GM-18b Arabic content is coded (see above); GM-19 is coded** (decided 2026-10-27: the checklist engine and UI read this content, so adding Arabic later means reworking them). Rule is in the bilingual memory note: our own text translated (owner reviews as native reader, Claude drafts only); Egyptian offices always in Arabic; German and official terms, URLs, program names and source quotes never translated; Arabic in `details.ar` plus a real `where_ar` field; missing Arabic falls back to English. GM-20 (checklist API) is coded. GM-21 (checklist UI) is coded. Next: GM-22 (profile model); no Egyptian university list (decided not to classify universities).
+0. GM-18 is coded (see above): review the YAML, commit, push, PR, merge after GM-17 (which merges after GM-16). **GM-18b Arabic content is coded (see above); GM-19 is coded** (decided 2026-10-27: the checklist engine and UI read this content, so adding Arabic later means reworking them). Rule is in the bilingual memory note: our own text translated (owner reviews as native reader, Claude drafts only); Egyptian offices always in Arabic; German and official terms, URLs, program names and source quotes never translated; Arabic in `details.ar` plus a real `where_ar` field; missing Arabic falls back to English. GM-20 (checklist API) is coded. GM-21 (checklist UI) is coded. GM-22 (profile model) is coded. Next: GM-23 (intake form); no Egyptian university list (decided not to classify universities).
 1. Check GM-13b and GM-14 in the browser, push, open the PRs, merge 13b first, then 14.
 2. GM-15 first tests and a CI test job (first test: `egyptianDeadlines`).
 2b. VPD indicator per program (small schema ticket, number to be assigned; do it with or just before item 3): today a program has no VPD field. Only `Deadline.applicationRoute` (uni_assist / direct / unknown) exists, and "uses uni-assist" is not the same as "needs a VPD" (uni-assist forwards the application, or the university asks you to upload a VPD yourself). Add `vpd_required` as yes / no / unknown with a source quote and verified date, like GRE; `program-facts.ts` then picks the standard path or the VPD path instead of showing both as "check per program". Until it exists the checklist shows both steps for uni-assist programs. Source: the university's admissions page or uni-assist's own university list; DAAD pages usually do not say.

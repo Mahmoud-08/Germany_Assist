@@ -186,3 +186,12 @@
 - Two views on one body of content. The **Guide** is a public reference page, the same for everyone, for quick answers: plain headlines, every step and document, an "If ..." line on steps that only apply to some students, searchable or with a jump-to list. The **checklist** is the plan: built from the student's profile and shortlist, only what applies to them, with progress ticks and later "start by" dates. Each checklist step links to its Guide entry.
 - One source of content (the YAML files) and one shared step card for both, so a fix shows in both views. The engine and `POST /checklist` power the checklist; the finished Guide (with summaries and phase intros) is saved in `git stash` ("GM-21 guide page (undo)") and comes back as its own ticket.
 - Build order: profile and intake (GM-22/23), checklist from profile and shortlist, the Guide page, progress ticks (GM-43), timeline (GM-44), Arabic switch.
+
+## GM-22 Profile model and intake DTO
+- A profile is validated, not stored: `POST /profile/validate` returns it cleaned (200) or a 400 with messages. Reason: no accounts until Sprint 6, and the form (GM-23) keeps the profile in the browser. The `user_profile` table stays for later.
+- Every field is optional; a given field must be valid. A missing fact is unknown, never a guess, same as the checklist.
+- Rules that need data (grading ranges, test score scales, date vs status) live in `profile.rules.ts` as plain functions; the DTO only calls them. GM-25 matching can reuse the same numbers.
+- Grading systems: `percentage`, `gpa_4` and `german` (1.0 best to 5.0, 4.0 is the worst pass; some Egyptian universities already grade this way, added 2026-10-29 at the owner's request). Programs state their limits as German grades, so percentage and 4.0 inputs are converted in GM-24 and a `german` input is used as is. Others (for example a 5-point scale) wait until the owner confirms they exist in Egypt. GPA is stored as entered; the German grade comes in GM-24.
+- Certificates are `{ test, score?, cefr? }` per language. Score is checked on the test's own scale (IELTS 0 to 9 in halves, TOEFL iBT 0 to 120, TestDaF 3 to 5, DSH 1 to 3); Goethe and telc take a CEFR level only. Scales are unverified against official sites.
+- `graduated` needs a date that is not in the future, `final_year` one that is not in the past: catches a mixed-up form early.
+- `ChecklistProfileBody` (universityKind) is untouched; connecting the profile to the checklist is a later ticket.
