@@ -369,3 +369,56 @@ input[type='search'] {
   border-left: 3px solid var(--accent-border);
   padding-left: 12px;
 }
+
+/* Profile form */
+.profile-form input {
+  font: inherit;
+  font-size: 15px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+}
+.profile-form input:disabled {
+  opacity: 0.5;
+  background: var(--code-bg);
+}
+.step-indicator {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 16px 0;
+}
+.step-indicator [aria-current='step'] button {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.profile-form dl {
+  margin: 0 0 16px;
+}
+.profile-form dl > div {
+  display: flex;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.profile-form dt {
+  min-width: 200px;
+}
+.profile-form dd {
+  margin: 0;
+  color: var(--text-h);
+}
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+.profile-form .hint {
+  font-size: 12px;
+  opacity: 0.7;
+}

@@ -1,0 +1,80 @@
+import type { ProfileForm } from '../../lib/profile';
+import { INTAKE_OPTIONS, LANGUAGE_OPTIONS } from '../filterOptions';
+
+// The answers the intake form offers, and the words shown for each field. Test names and
+// levels mirror api/src/profile/profile.rules.ts; score RANGES are not copied here, because
+// the API is the only judge of whether a score is valid.
+export interface Option {
+  value: string;
+  label: string;
+}
+
+export const GRADUATION_OPTIONS: Option[] = [
+  { value: 'graduated', label: 'Already graduated' },
+  { value: 'final_year', label: 'In my final year' },
+];
+
+export const GRADING_OPTIONS: Option[] = [
+  { value: 'percentage', label: 'Percentage (0 to 100)' },
+  { value: 'gpa_4', label: 'GPA out of 4.0' },
+  { value: 'german', label: 'German grade (1.0 best, 4.0 worst pass)' },
+];
+
+export const ENGLISH_TESTS: Option[] = [
+  { value: 'ielts', label: 'IELTS' },
+  { value: 'toefl_ibt', label: 'TOEFL iBT' },
+  { value: 'other', label: 'Other' },
+];
+
+export const GERMAN_TESTS: Option[] = [
+  { value: 'goethe', label: 'Goethe' },
+  { value: 'telc', label: 'telc' },
+  { value: 'testdaf', label: 'TestDaF' },
+  { value: 'dsh', label: 'DSH' },
+  { value: 'other', label: 'Other' },
+];
+
+export const CEFR_OPTIONS: Option[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(
+  (v) => ({ value: v, label: v }),
+);
+
+export const GRE_OPTIONS: Option[] = [
+  { value: 'yes', label: 'Yes, I have a GRE score' },
+  { value: 'no', label: 'No' },
+  { value: 'unknown', label: 'Not sure yet' },
+];
+
+export const LABELS: Record<keyof ProfileForm, string> = {
+  degree: 'Degree',
+  field: 'Field of study',
+  university: 'University',
+  graduationStatus: 'Graduation',
+  graduationDate: 'Graduation date',
+  gradingSystem: 'Grading system',
+  gpa: 'Grade',
+  englishTest: 'English test',
+  englishScore: 'English score',
+  englishCefr: 'English level',
+  germanTest: 'German test',
+  germanScore: 'German score',
+  germanCefr: 'German level',
+  greStatus: 'GRE',
+  targetIntake: 'Target intake',
+  languageOfInstruction: 'Language of instruction',
+};
+
+// Turns a stored value into the words the student saw ("final_year" -> "In my final year").
+export function optionLabel(key: keyof ProfileForm, value: string): string {
+  const lists: Partial<Record<keyof ProfileForm, Option[]>> = {
+    graduationStatus: GRADUATION_OPTIONS,
+    gradingSystem: GRADING_OPTIONS,
+    englishTest: ENGLISH_TESTS,
+    germanTest: GERMAN_TESTS,
+    englishCefr: CEFR_OPTIONS,
+    germanCefr: CEFR_OPTIONS,
+    greStatus: GRE_OPTIONS,
+    targetIntake: INTAKE_OPTIONS,
+    languageOfInstruction: LANGUAGE_OPTIONS,
+  };
+  return lists[key]?.find((o) => o.value === value)?.label ?? value;
+}
