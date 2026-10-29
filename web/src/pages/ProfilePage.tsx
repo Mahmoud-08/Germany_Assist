@@ -1,0 +1,213 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import {
+  getProfileOptions,
+  validateProfile,
+  ValidationError,
+  type ProfileOptions,
+} from '../api/client';
+import {
+  EducationStep,
+  GradesStep,
+  TestsStep,
+  PreferencesStep,
+} from '../components/profile/ProfileSteps';
+import { LABELS, optionLabel } from '../components/profile/profileOptions';
+import {
+  clearProfile,
+  EMPTY_FORM,
+  formToProfile,
+  profileToForm,
+  setProfile,
+  useProfile,
+  type ProfileForm,
+} from '../lib/profile';
+
+// The profile fields each question screen owns. An API message belongs to a screen when its field
+// ('gpa', 'english.score') is one of these, so a missing answer on a LATER screen never blocks Next.
+const STEP_FIELDS = [
+  ['degree', 'field', 'university', 'graduationStatus', 'graduationDate'],
+  ['gradingSystem', 'gpa'],
+  ['english', 'german', 'greStatus'],
+  ['targetIntake', 'preferences'],
+];
+const belongsTo = (step: number, field: string) =>
+  STEP_FIELDS[step].some((f) => field === f || field.startsWith(`${f}.`));
+
+const STEPS = ['Education', 'Grades', 'Tests', 'Preferences', 'Review'];
+const REVIEW = STEPS.length - 1;
+
+export function ProfilePage() {
+  const saved = useProfile();
+  // The inputs start from the saved profile, so a refresh brings the answers back.
+  const [form, setForm] = useState<ProfileForm>(() => profileToForm(saved));
+  const [step, setStep] = useState(0);
+  const [saving, setSaving] = useState(false); // also true while a screen is being checked
+  const [error, setError] = useState<string | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
+  // The degree and field lists come from the API. null while loading, or if loading failed.
+  const [options, setOptions] = useState<ProfileOptions | null>(null);
+  const [optionsError, setOptionsError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getProfileOptions(controller.signal)
+      .then((o) => {
+        setOptions(o);
+        setOptionsError(null);
+      })
+      .catch((e: unknown) => {
+        if (!controller.signal.aborted)
+          setOptionsError(e instanceof Error ? e.message : String(e));
+      });
+    return () => controller.abort();
+  }, [attempt]);
+
+  function set(key: keyof ProfileForm, value: string) {
+    setForm((f) => ({ ...f, [key]: value }));
+    setJustSaved(false);
+  }
+
+  // Validate first, store second: a profile the API refuses never replaces the saved one.
+  async function save() {
+    setSaving(true);
+    setError(null);
+    try {
+      setProfile(await validateProfile(formToProfile(form)));
+      setJustSaved(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // Next: ask the API, and only look at what is wrong on THIS screen.
+  async function next() {
+    setSaving(true);
+    setError(null);
+    try {
+      await validateProfile(formToProfile(form));
+      setStep(step + 1);
+    } catch (e) {
+      if (e instanceof ValidationError) {
+        const here = Object.entries(e.fields)
+          .filter(([field]) => belongsTo(step, field))
+          .flatMap(([, messages]) => messages);
+        if (here.length === 0) setStep(step + 1);
+        else setError(here.join(', '));
+      } else {
+        setError(e instanceof Error ? e.message : String(e));
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function clearAll() {
+    clearProfile();
+    setForm(EMPTY_FORM);
+    setStep(0);
+    setError(null);
+    setJustSaved(false);
+  }
+
+  const answered = (Object.keys(form) as Array<keyof ProfileForm>).filter(
+    (key) => form[key].trim() !== '',
+  );
+
+  return (
+    <main className="detail profile-form">
+      <p>
+        <Link to="/">← All programs</Link>
+      </p>
+      <h1>Your profile</h1>
+      <p className="card-meta">
+        Each question says whether it is required or optional. Tests and
+        preferences are optional: leave out what you don&apos;t have yet, we
+        never guess. Your
+        answers stay in this browser.
+      </p>
+
+      <ol className="step-indicator">
+        {STEPS.map((name, i) => (
+          <li key={name} aria-current={i === step ? 'step' : undefined}>
+            <button type="button" onClick={() => setStep(i)}>
+              {i + 1}. {name}
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (step === REVIEW) void save();
+          else void next();
+        }}
+      >
+        <h2>{STEPS[step]}</h2>
+        {step === 0 && options && (
+          <EducationStep form={form} set={set} options={options} />
+        )}
+        {step === 0 && !options && !optionsError && (
+          <p aria-live="polite">Loading…</p>
+        )}
+        {step === 0 && optionsError && (
+          <div role="alert" className="error">
+            <p>Could not load the lists: {optionsError}</p>
+            <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+              Retry
+            </button>
+          </div>
+        )}
+        {step === 1 && <GradesStep form={form} set={set} />}
+        {step === 2 && <TestsStep form={form} set={set} />}
+        {step === 3 && <PreferencesStep form={form} set={set} />}
+        {step === REVIEW && (
+          <>
+            {answered.length === 0 ? (
+              <p>Nothing answered yet.</p>
+            ) : (
+              <dl className="rows">
+                {answered.map((key) => (
+                  <div key={key}>
+                    <dt>{LABELS[key]}</dt>
+                    <dd>{optionLabel(key, form[key])}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </>
+        )}
+
+        {error && (
+          <div role="alert" className="error">
+            <p>
+              {step === REVIEW ? 'Not saved: ' : 'Fix this to continue: '}
+              {error}
+            </p>
+          </div>
+        )}
+        {justSaved && <p role="status">Saved in this browser.</p>}
+
+        <div className="form-actions">
+          <button
+            type="button"
+            disabled={step === 0}
+            onClick={() => setStep(step - 1)}
+          >
+            Back
+          </button>
+          <button type="submit" disabled={saving}>
+            {step === REVIEW ? (saving ? 'Saving…' : 'Save profile') : saving ? 'Checking…' : 'Next'}
+          </button>
+          <button type="button" onClick={clearAll}>
+            Clear my profile
+          </button>
+        </div>
+      </form>
+    </main>
+  );
+}

@@ -60,13 +60,23 @@ export interface FilterOptions {
   types: FilterOption[];
 }
 
+// A 400 from the API names the fields that are wrong: { "gpa": ["..."], "english.score": ["..."] }.
+export class ValidationError extends Error {
+  fields: Record<string, string[]>;
+  constructor(message: string, fields: Record<string, string[]>) {
+    super(message);
+    this.fields = fields;
+  }
+}
+
 async function readError(response: Response): Promise<Error> {
   // Nest sends { message: string | string[] } on a 400. Show it as readable text.
   const body = await response.json().catch(() => null);
   const message = Array.isArray(body?.message)
     ? body.message.join(', ')
     : body?.message;
-  return new Error(message ?? `Request failed: ${response.status}`);
+  const text = message ?? `Request failed: ${response.status}`;
+  return body?.fields ? new ValidationError(text, body.fields) : new Error(text);
 }
 
 export async function getFilterOptions(
@@ -256,6 +266,59 @@ export interface ChecklistResponse {
   steps: ChecklistStep[];
   documents: ChecklistDocument[];
   notes: ChecklistNote[];
+}
+
+// Mirrors `ProfileBody` (api/src/profile/dto/profile.body.ts). Every field is optional:
+// a missing fact is unknown, never a guess. The API checks the values (score ranges, dates).
+export interface LanguageCertificate {
+  test: string;
+  score?: number;
+  cefr?: string;
+}
+
+export interface Profile {
+  degree?: string;
+  field?: string;
+  university?: string;
+  graduationStatus?: string;
+  graduationDate?: string; // YYYY-MM-DD
+  gradingSystem?: string;
+  gpa?: number;
+  english?: LanguageCertificate;
+  german?: LanguageCertificate;
+  greStatus?: string;
+  targetIntake?: string;
+  preferences?: { languageOfInstruction?: string };
+}
+
+// The two fixed lists the form offers (api/src/profile/profile.rules.ts). Fetched, not copied,
+// so the form can never offer a value the API refuses.
+export interface ProfileOptions {
+  degrees: string[];
+  fields: string[];
+}
+
+export async function getProfileOptions(
+  signal?: AbortSignal,
+): Promise<ProfileOptions> {
+  const response = await fetch(`${API_URL}/profile/options`, { signal });
+  if (!response.ok) throw await readError(response);
+  return response.json();
+}
+
+// Returns the profile as the API cleaned it. A 400 throws with the messages as readable text.
+export async function validateProfile(
+  profile: Profile,
+  signal?: AbortSignal,
+): Promise<Profile> {
+  const response = await fetch(`${API_URL}/profile/validate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(profile),
+    signal,
+  });
+  if (!response.ok) throw await readError(response);
+  return response.json();
 }
 
 // A 404 here means a program id we sent does not exist (for example an old shortlist), so the

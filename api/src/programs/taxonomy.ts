@@ -38,6 +38,15 @@ const NAME_RULES: Array<{ pattern: RegExp; specialty: string }> = [
   { pattern: /security|cyber/i, specialty: 'Cybersecurity' },
 ];
 
+// Every CS specialty a program can get (from the subject map and the name rules). The profile
+// form offers the same names as the student's field of study, so both sides speak one language.
+export const CS_SPECIALTIES = [
+  ...new Set([
+    ...Object.values(CS_SUBJECT_TO_SPECIALTY),
+    ...NAME_RULES.map((r) => r.specialty),
+  ]),
+];
+
 // The 24 DAAD areas under subject group "Engineering Sciences" (saved page, 2026-10-25).
 // For engineering the specialty is the area itself.
 export const ENGINEERING_AREAS = [

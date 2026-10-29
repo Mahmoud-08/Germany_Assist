@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  IsDefined,
   IsIn,
   IsNotEmpty,
   IsNumber,
@@ -18,6 +19,8 @@ import {
 import { LANGUAGE_FILTERS } from '../../programs/dto/list-programs.query';
 import {
   CEFR_LEVELS,
+  DEGREES,
+  FIELDS,
   GRADING_SYSTEMS,
   Language,
   TESTS,
@@ -42,6 +45,11 @@ function Rule(check: (value: any, object: any) => string | null) {
       },
     });
 }
+
+// The student must answer these: matching cannot work without them. Everything else stays
+// optional, because a missing test or GRE is a normal "not yet", not a mistake.
+const required = (name: string) =>
+  IsDefined({ message: `${name} is required` });
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -107,22 +115,23 @@ const apply =
     decorators.forEach((d) => d(target, key));
 
 // The rules for POST /profile/validate: what the intake form (GM-23) collects and what
-// matching (GM-25) reads. Every field is optional, because a missing fact is "unknown" and
-// never a guess. A fact that IS given must be valid. Nothing is stored (no accounts yet).
+// matching (GM-25) reads. Degree, field, university, graduation status, grading system and
+// grade are required; the rest is optional, because a missing fact is "unknown" and never
+// a guess. A fact that IS given must be valid. Nothing is stored (no accounts yet).
 export class ProfileBody {
-  @IsOptional()
-  @apply(...text('degree'))
-  degree?: string;
+  @required('degree')
+  @IsIn(DEGREES, { message: `degree must be one of: ${DEGREES.join(', ')}` })
+  degree?: (typeof DEGREES)[number];
 
-  @IsOptional()
-  @apply(...text('field'))
-  field?: string;
+  @required('field')
+  @IsIn(FIELDS, { message: `field must be one of: ${FIELDS.join(', ')}` })
+  field?: (typeof FIELDS)[number];
 
-  @IsOptional()
+  @required('university')
   @apply(...text('university'))
   university?: string;
 
-  @IsOptional()
+  @required('graduationStatus')
   @IsIn(Object.values(GraduationStatus), {
     message: `graduationStatus must be one of: ${Object.values(GraduationStatus).join(', ')}`,
   })
@@ -137,19 +146,22 @@ export class ProfileBody {
   })
   graduationDate?: string;
 
-  @IsOptional()
+  @required('gradingSystem')
   @IsIn(GRADING_SYSTEMS, {
     message: `gradingSystem must be one of: ${GRADING_SYSTEMS.join(', ')}`,
   })
   gradingSystem?: (typeof GRADING_SYSTEMS)[number];
 
   // Stored as entered; the range depends on gradingSystem. Conversion is GM-24.
-  @IsOptional()
+  @required('gpa')
   @IsNumber({}, { message: 'gpa must be a number' })
-  @Rule((gpa: number, p: ProfileBody) =>
-    p.gradingSystem
-      ? checkGpa(p.gradingSystem, gpa)
-      : 'gradingSystem is required when gpa is given',
+  @Rule(
+    (gpa: number, p: ProfileBody) =>
+      !p.gradingSystem
+        ? 'gradingSystem is required when gpa is given'
+        : GRADING_SYSTEMS.includes(p.gradingSystem)
+          ? checkGpa(p.gradingSystem, gpa)
+          : null, // an unknown system is already reported on gradingSystem
   )
   gpa?: number;
 

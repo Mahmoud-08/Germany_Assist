@@ -200,3 +200,17 @@ documents:
       name: "إثبات اللغة للتأشيرة"
       notes: "شهادة B1 ألمانية من مركز اختبار معتمد. للدراسة بالإنجليزية يكفي أيضًا إثبات أن لغة التدريس في المدرسة أو الجامعة كانت الإنجليزية (ولذلك يهم خطاب لغة التدريس)."
     source: *visa_sheet
+
+  - key: anabin_printouts
+    name: anabin print-outs (university and degree)
+    needs_attestation: unknown
+    needs_translation: unknown
+    notes: Print or save your university's page and your degree's page from anabin. The official guide says both positive results together can be used as proof of equivalence when applying for the visa.
+    steps: [a1_anabin_university, a2_anabin_degree]
+    ar:
+      name: "مطبوعات anabin (الجامعة والدرجة العلمية)"
+      notes: "اطبع أو احفظ صفحة جامعتك وصفحة درجتك العلمية من anabin. يقول الدليل الرسمي إن النتيجتين الإيجابيتين معًا يمكن استخدامهما كإثبات معادلة عند التقديم للتأشيرة."
+    source:
+      url: https://www.make-it-in-germany.com/fileadmin/1_Rebrush_2022/a_Fachkraefte/PDF-Dateien/1_Arbeiten_in_DE/2023_Jan_MiiG_Anleitung_anabin-Datenbank_DE.pdf
+      quote: "können dann zusammen als Äquivalenznachweis bei der Beantragung des Visums verwendet werden."
+      checked_at: "2026-10-26"

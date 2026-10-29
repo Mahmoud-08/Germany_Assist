@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import {
   getFilterOptions,
   getPrograms,
@@ -100,7 +100,7 @@ export function ProgramListPage() {
     <main>
       <h1>Master&apos;s programs in Germany</h1>
       <p>
-        <ChecklistLink />
+        <ChecklistLink /> · <Link to="/profile">Your profile</Link>
       </p>
       {/* key: when the search text changes in the URL (a chip was removed), start the box fresh */}
       <ProgramFilters

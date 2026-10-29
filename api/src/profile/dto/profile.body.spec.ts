@@ -14,27 +14,58 @@ function flatten(errors: ValidationError[], path = ''): string[] {
   });
 }
 
+// The six answers every profile must have. Tests change one thing at a time on top of it.
+const BASE = {
+  degree: 'Bachelor of Science (BSc)',
+  field: 'Computer Science (core)',
+  university: 'Cairo University',
+  graduationStatus: 'graduated',
+  gradingSystem: 'percentage',
+  gpa: 80,
+};
+
 // Same two steps the global ValidationPipe runs.
 async function check(plain: Record<string, unknown>) {
-  const errors = await validate(plainToInstance(ProfileBody, plain), {
-    whitelist: true,
-    forbidNonWhitelisted: true,
-  });
+  const errors = await validate(
+    plainToInstance(ProfileBody, { ...BASE, ...plain }),
+    {
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    },
+  );
   return flatten(errors);
 }
 
 const year = new Date().getFullYear();
 
 describe('ProfileBody', () => {
-  it('accepts an empty profile: every fact is optional', async () => {
+  it('accepts the six required answers alone: the rest is optional', async () => {
     expect(await check({})).toEqual([]);
+  });
+
+  it('says which required answers are missing', async () => {
+    const errors = await validate(plainToInstance(ProfileBody, {}), {
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    });
+    const messages = flatten(errors).join();
+    for (const name of [
+      'degree',
+      'field',
+      'university',
+      'graduationStatus',
+      'gradingSystem',
+      'gpa',
+    ]) {
+      expect(messages).toContain(`${name} is required`);
+    }
   });
 
   it('accepts a full valid profile', async () => {
     expect(
       await check({
-        degree: 'Bachelor',
-        field: 'Computer Science',
+        degree: 'Bachelor of Science (BSc)',
+        field: 'Computer Science (core)',
         university: 'Cairo University',
         graduationStatus: 'graduated',
         graduationDate: '2024-06-30',
@@ -47,6 +78,13 @@ describe('ProfileBody', () => {
         preferences: { languageOfInstruction: 'english_only' },
       }),
     ).toEqual([]);
+  });
+
+  it('only takes a degree and a field from the fixed lists', async () => {
+    const messages = await check({ degree: 'BSc', field: 'Computer Science' });
+    expect(messages).toHaveLength(2);
+    expect(messages.join()).toContain('degree must be one of');
+    expect(messages.join()).toContain('field must be one of');
   });
 
   it('rejects fields we do not know', async () => {
@@ -68,9 +106,9 @@ describe('ProfileBody', () => {
 
   describe('gpa', () => {
     it('needs a grading system', async () => {
-      expect(await check({ gpa: 3 })).toEqual([
+      expect(await check({ gradingSystem: undefined, gpa: 3 })).toContain(
         'gpa: gradingSystem is required when gpa is given',
-      ]);
+      );
     });
 
     it('must fit the grading system', async () => {

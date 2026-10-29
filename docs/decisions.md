@@ -195,3 +195,17 @@
 - Certificates are `{ test, score?, cefr? }` per language. Score is checked on the test's own scale (IELTS 0 to 9 in halves, TOEFL iBT 0 to 120, TestDaF 3 to 5, DSH 1 to 3); Goethe and telc take a CEFR level only. Scales are unverified against official sites.
 - `graduated` needs a date that is not in the future, `final_year` one that is not in the past: catches a mixed-up form early.
 - `ChecklistProfileBody` (universityKind) is untouched; connecting the profile to the checklist is a later ticket.
+
+## GM-23 Intake form
+- The form saves only on the last step, and only after the API accepts the profile. No half-finished draft is kept: a refresh mid-form loses the unsaved answers, but the saved profile is never invalid. Reason: one store instead of two, and the board only asks that the profile survives a refresh.
+- Web copies the test names and levels from the API rules but not the score ranges. The API is the only judge of a score, and its message is shown to the student.
+- Form fields are strings (`ProfileForm`) and are converted to the API shape (`Profile`) in one place, `formToProfile`. localStorage is read through the same conversion, so a hand-edited value of the wrong type becomes unanswered.
+- Changed GM-22 (2026-10-29, owner): degree, field, university, graduation status, grading system and grade are now required by `POST /profile/validate` and marked * in the form. Language tests, GRE, graduation date, target intake and preferences stay optional. Reason: matching cannot say anything without the six, while a missing test or GRE is a normal "not yet" and becomes unknown.
+- Degree and field of study are fixed lists (2026-10-29, owner approved). Degree: BSc, BEng, other bachelor. Field: the CS specialties and the 24 engineering areas from `taxonomy.ts`, plus "Other", so matching (GM-25) compares like with like. The lists live in `profile.rules.ts`; `GET /profile/options` serves them and the form fetches them instead of copying. University stays free text until we have a checked list of Egyptian universities. Both lists need the owner's review.
+
+## anabin steps
+- Egypt check is taught, not computed (2026-10-29): we do not hold anabin's per-degree lists, so three steps tell the student how to read anabin and what the result means (listed and "Corresponds" = no ZAB statement; not listed = ZAB statement; H- = ask the university). Reason: a wrong "you are fine" is worse than "please check", and the degree lists are short, change, and are someone else's database.
+- The ZAB step has no machine condition yet (`when` only knows university kind), so it shows to everyone with "only if" wording. A real condition needs the anabin status as a fact (universities ticket).
+- Even H+ universities get the degree check (the official guide says so); the sources are written for visas and work, so none of the three steps has `verified_at`.
+- Updated 2026-10-29 (owner): H- wording now comes from anabin's own comment (not recognised by the Egyptian Supreme Council, cannot be evaluated). The owner states German universities do require the ZAB statement, first-hand, so step a3 says so; it still has no `verified_at` until an official page is found.
+- Profile form checks each screen (2026-10-29): Next asks `POST /profile/validate` and only shows messages about fields on that screen. The API now returns `fields` (messages by field) next to `message`, so the web never copies score or grade ranges. Reason: GPA 7 on the 4.0 scale used to pass until the last screen.
