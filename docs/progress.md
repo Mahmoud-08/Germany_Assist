@@ -65,6 +65,7 @@ Last updated: 2026-10-28 (GM-21)
 - GM-08 Prisma 7.10.1 (pinned) with the whole ERD modelled: 3 migrations in `api/prisma/migrations/` (PR #7 and a follow-up making `Program.daad_ref` unique)
 
 ## Next
+**Target shape (decided 2026-10-29, see decisions):** a public Guide for quick answers plus a personal checklist built from profile and shortlist, both reading the same content. Order: GM-22 profile model, GM-23 intake form, checklist from profile and shortlist (saved shortlist arrives with GM-42), the Guide page (restore from the stash), progress ticks (GM-43), timeline (GM-44), Arabic switch.
 0. GM-18 is coded (see above): review the YAML, commit, push, PR, merge after GM-17 (which merges after GM-16). **GM-18b Arabic content is coded (see above); GM-19 is coded** (decided 2026-10-27: the checklist engine and UI read this content, so adding Arabic later means reworking them). Rule is in the bilingual memory note: our own text translated (owner reviews as native reader, Claude drafts only); Egyptian offices always in Arabic; German and official terms, URLs, program names and source quotes never translated; Arabic in `details.ar` plus a real `where_ar` field; missing Arabic falls back to English. GM-20 (checklist API) is coded. GM-21 (checklist UI) is coded. Next: GM-22 (profile model); no Egyptian university list (decided not to classify universities).
 1. Check GM-13b and GM-14 in the browser, push, open the PRs, merge 13b first, then 14.
 2. GM-15 first tests and a CI test job (first test: `egyptianDeadlines`).

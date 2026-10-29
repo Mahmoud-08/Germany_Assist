@@ -181,3 +181,8 @@
 - Cost is shown per step, never summed, because many costs are unknown and a total would look more certain than it is. Days read "up to N days" because the stored number is the upper end.
 - A stale id in the saved shortlist gives 404 from the API; the page then offers "Clear my list" instead of a dead-end error.
 - English only for now. Arabic place names (`where_ar`) already show next to the English place; the full language switch and RTL layout are a separate ticket.
+
+## Target shape: Guide plus personal checklist (decided 2026-10-29)
+- Two views on one body of content. The **Guide** is a public reference page, the same for everyone, for quick answers: plain headlines, every step and document, an "If ..." line on steps that only apply to some students, searchable or with a jump-to list. The **checklist** is the plan: built from the student's profile and shortlist, only what applies to them, with progress ticks and later "start by" dates. Each checklist step links to its Guide entry.
+- One source of content (the YAML files) and one shared step card for both, so a fix shows in both views. The engine and `POST /checklist` power the checklist; the finished Guide (with summaries and phase intros) is saved in `git stash` ("GM-21 guide page (undo)") and comes back as its own ticket.
+- Build order: profile and intake (GM-22/23), checklist from profile and shortlist, the Guide page, progress ticks (GM-43), timeline (GM-44), Arabic switch.
