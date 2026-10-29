@@ -6,9 +6,103 @@
 # - source.url "first-hand" = the owner's own experience, no official page yet. Such steps have no verified_at.
 # - verified_at is set only when an official page confirms the step.
 # - depends_on: all must be done first. depends_on_any: at least one.
-# - Unchecked anabin / ZAB draft is NOT here on purpose (see docs/egypt-process.md).
+# - The anabin / ZAB steps (phase 5) teach the student how to check their own university and degree.
+#   The guide behind them is written for visas and work, so none of them has verified_at; whether a
+#   German university asks for the same proof is not confirmed (see docs/egypt-process.md).
 
 steps:
+  # --- Phase 5: check that Germany recognises your university and degree ---
+  - key: a1_anabin_university
+    title: Check your university's status in anabin
+    phase: Check your university
+    phase_order: 5
+    where: anabin.kmk.org, section Institutions
+    tips:
+      - "Open anabin, go to Institutions, choose Egypt and search with the Latin spelling of your university (for example Ain Shams or British University)."
+      - "Read the status. H+ means recognised in Germany. H+/- means unclear, so the next step is a must for you. H- means not recognised."
+      - H+/- is not a bad sign on its own. anabin says state-recognised private universities in Egypt often get it, because each degree program is checked separately.
+      - Print or save the page. Together with the degree page it can serve as proof of equivalence for your visa.
+    warnings:
+      - "H-: anabin says these are private institutions not recognised by the Egyptian Supreme Council, and that it is not possible to evaluate degrees from them. You cannot use a degree from such an institution to apply. (anabin comment on this institution type, copied 2026-10-29.)"
+    ar:
+      title: "تحقق من وضع جامعتك في anabin"
+      where_ar: "موقع anabin.kmk.org، قسم Institutions"
+      phase: "تحقق من جامعتك"
+      tips:
+        - "افتح anabin، واذهب إلى Institutions، واختر Egypt، وابحث بالاسم اللاتيني لجامعتك (مثل Ain Shams أو British University)."
+        - "اقرأ الوضع. H+ يعني معترفًا بها في ألمانيا. H+/- يعني غير واضح، فالخطوة التالية ضرورية لك. H- يعني غير معترف بها."
+        - "H+/- ليس علامة سيئة بحد ذاته. يذكر anabin أن الجامعات الخاصة المعتمدة في مصر تحصل عليه كثيرًا، لأن كل برنامج دراسي يُفحص على حدة."
+        - "اطبع الصفحة أو احفظها. مع صفحة الدرجة العلمية يمكن أن تُستخدم كدليل معادلة للتأشيرة."
+      warnings:
+        - "H-: يذكر anabin أنها مؤسسات خاصة غير معترف بها من المجلس الأعلى للجامعات في مصر، وأنه لا يمكن تقييم الشهادات الصادرة عنها. لا يمكنك استخدام شهادة من مؤسسة كهذه للتقديم. (تعليق anabin على هذا النوع من المؤسسات، نُسخ في 2026-10-29.)"
+    source:
+      url: https://anabin.kmk.org/rechercheanleitung-hochschule
+      quote: "Diese Hochschulen sind in der Datenbank anabin mit dem Status H+ gekennzeichnet."
+      checked_at: "2026-10-26"
+
+  - key: a2_anabin_degree
+    title: Check that your degree is listed and rated in anabin
+    phase: Check your university
+    phase_order: 5
+    where: anabin.kmk.org, your university's page, list Degrees
+    depends_on: [a1_anabin_university]
+    tips:
+      - "On your university's page, look under Degrees for your degree (for example Bachelor in Mechanical Engineering) and open it."
+      - "Look for the rating Corresponds next to a German degree type (for example Bachelor 4y). If you see it, your proof is complete and you do not need a ZAB statement."
+      - "Your degree is not listed? That does not prove it is invalid, but you cannot confirm it here. Go to the next step."
+      - "Print or save both pages, the university and the degree."
+    warnings:
+      - "Do this even if your university is H+. The official guide says the proof is complete only if the degree is rated entspricht or gleichwertig (German for corresponds or equal)."
+      - "The guide behind this step is written for visas and work. Your German university may ask for different proof, so also ask the program."
+    ar:
+      title: "تحقق من أن شهادتك مدرجة ومقيَّمة في anabin"
+      where_ar: "موقع anabin.kmk.org، صفحة جامعتك، قائمة Degrees"
+      phase: "تحقق من جامعتك"
+      tips:
+        - "في صفحة جامعتك، ابحث تحت Degrees عن درجتك العلمية (مثل Bachelor in Mechanical Engineering) وافتحها."
+        - "ابحث عن التقييم Corresponds بجانب نوع درجة ألمانية (مثل Bachelor 4y). إذا وجدته فإثباتك مكتمل ولا تحتاج إلى شهادة ZAB."
+        - "درجتك غير مدرجة؟ هذا لا يعني أنها غير صالحة، لكن لا يمكنك تأكيدها هنا. انتقل إلى الخطوة التالية."
+        - "اطبع الصفحتين أو احفظهما: صفحة الجامعة وصفحة الدرجة."
+      warnings:
+        - "افعل هذا حتى لو كانت جامعتك H+. يقول الدليل الرسمي إن الإثبات يكتمل فقط إذا قُيِّمت الدرجة بـ entspricht أو gleichwertig (بالألمانية: تعادل أو مكافئة)."
+        - "الدليل الذي تقوم عليه هذه الخطوة مكتوب للتأشيرات والعمل. قد تطلب جامعتك الألمانية إثباتًا مختلفًا، فاسأل البرنامج أيضًا."
+    source:
+      url: https://www.make-it-in-germany.com/fileadmin/1_Rebrush_2022/a_Fachkraefte/PDF-Dateien/1_Arbeiten_in_DE/2023_Jan_MiiG_Anleitung_anabin-Datenbank_DE.pdf
+      quote: "Nur wenn auch der Abschluss in anabin mit „entspricht“ oder „gleichwertig“ zu einem deutschen Hochschulabschluss bewertet ist, gilt der Nachweis als vollständig."
+      checked_at: "2026-10-26"
+
+  - key: a3_zab_statement
+    title: Get a ZAB statement of comparability (only if needed)
+    phase: Check your university
+    phase_order: 5
+    where: ZAB (Zentralstelle für ausländisches Bildungswesen), online at zab.kmk.org
+    cost: { min: 208, max: 208, currency: EUR }
+    estimated_days: 90
+    applies_to: Only if your degree is not listed in anabin, or your university is not in anabin
+    depends_on: [a2_anabin_degree]
+    tips:
+      - "Normal processing takes 3 months. ZAB also has a fast-track option (2 months)."
+      - "Start early, because 3 months is a long wait."
+      - "Payment is online by PayPal, credit card or SEPA transfer."
+    warnings:
+      - "Skip this step if your degree is listed and rated Corresponds in anabin."
+      - "German universities do ask for it (first-hand, 2026-10-29; no official page found yet). ZAB says each university sets its own rules, so check each program."
+    ar:
+      title: "احصل على شهادة المقارنة من ZAB (فقط عند الحاجة)"
+      where_ar: "ZAB (المكتب المركزي للتعليم الأجنبي)، أونلاين عبر zab.kmk.org"
+      phase: "تحقق من جامعتك"
+      applies_to: "فقط إذا كانت درجتك غير مدرجة في anabin، أو جامعتك غير موجودة في anabin"
+      tips:
+        - "المعالجة العادية تستغرق 3 أشهر. وتوفر ZAB أيضًا خيارًا مستعجلًا (شهران)."
+        - "ابدأ مبكرًا، فثلاثة أشهر انتظار طويل."
+        - "الدفع أونلاين عبر PayPal أو بطاقة ائتمان أو تحويل SEPA."
+      warnings:
+        - "تخطَّ هذه الخطوة إذا كانت درجتك مدرجة ومقيَّمة بـ Corresponds في anabin."
+        - "الجامعات الألمانية تطلبها فعلًا (من واقع التجربة، 2026-10-29؛ لم نجد صفحة رسمية بعد). تقول ZAB إن لكل جامعة شروطها، فتحقق لكل برنامج."
+    source:
+      url: http://zab.kmk.org/de/zeugnisbewertung/gebuehren
+      quote: "Die Zeugnisbewertung kostet 208 Euro"
+      checked_at: "2026-10-26"
   # --- Phase 10: papers from the university and the exams office ---
   - key: s1_university_stamp
     title: University stamp on your certificates
