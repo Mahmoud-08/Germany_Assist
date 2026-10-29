@@ -3,6 +3,28 @@
 // Ranges below are the official scales as we understand them: verify against each test's
 // own site before trusting them for matching.
 
+import {
+  CS_SPECIALTIES,
+  ENGINEERING_AREAS,
+  SPECIALTY_OTHER,
+} from '../programs/taxonomy';
+
+// What the student's bachelor's degree can be, as the exact text we store. A fixed list, so
+// matching never has to compare "BSc" with "B.Sc.". Needs the owner's review.
+export const DEGREES = [
+  'Bachelor of Science (BSc)',
+  'Bachelor of Engineering (BEng)',
+  'Other bachelor degree',
+] as const;
+
+// The student's field of study uses the same names as our program topics (CS specialties and
+// the DAAD engineering areas), so GM-25 can compare the two. 'Other' is the way out.
+export const FIELDS = [
+  ...CS_SPECIALTIES,
+  ...ENGINEERING_AREAS,
+  SPECIALTY_OTHER,
+] as const;
+
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 
 // How the student's grade is written. Conversion to the German grade is GM-24.
