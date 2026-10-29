@@ -1,6 +1,17 @@
 # Progress
 
-Last updated: 2026-10-29 (GM-22)
+Last updated: 2026-10-29 (GM-23 done)
+
+## anabin steps (content, same working tree as GM-23, not committed; own branch and number still to assign)
+- New phase 5 "Check your university" in `steps.yaml`: a1 check the university's status in anabin, a2 check the degree is listed and rated "Corresponds", a3 ZAB statement only if needed (EUR 208, 3 months). New document `anabin_printouts`. All with Arabic drafts. `npm run import:content` ran twice (18 steps, 19 documents, no duplicates); 110 API tests pass.
+- **Open, owner:** read the English and the Arabic; confirm from a German university or uni-assist page whether admission asks for the same proof; the H- meaning is still unknown.
+- Limit: a3 shows as required to everyone, with the "only if" text, until the student's anabin result or the universities list gives the engine a fact to use.
+- Not done: the universities dropdown from the anabin CSV and ministry pages (planned), per-degree lists, anabin status in the backend.
+
+## GM-23 Intake form (branch `feat/gm-23-intake-form`, cut from the GM-22 branch; not committed yet)
+- `/profile`: 4 question steps (education, grades, languages, plans) and a review screen. Save calls `POST /profile/validate`, and only a profile the API accepts is stored in localStorage (`ga.profile`), so it survives a refresh. Degree and field are dropdowns from `GET /profile/options` (see decisions). Six answers are required (degree, field, university, graduation status, grading system, grade; the API enforces it, 20 profile unit tests and 5 e2e tests pass); everything else is optional and an empty one is sent as nothing. `lib/profile.ts` holds the store and the form/API conversions, with 9 new tests (28 web tests pass), lint and build pass.
+- Checked in the browser by the owner (2026-10-29): bad grades are stopped on Next. Next now asks the API per screen (the 400 answer also carries `fields`, messages grouped by field).
+- Not done: using the profile in the checklist, grade conversion (GM-24), a link to the profile from the checklist page.
 
 ## GM-22 Profile model and intake DTO (branch `feat/gm-22-profile-model`, cut from main; not committed yet)
 - `POST /profile/validate` in `api/src/profile/`: `ProfileBody` DTO (all fields optional, given fields must be valid), rules in `profile.rules.ts`. Nothing is stored. No migration; ERD v0.8 documents the `certificates` and `grading_system` shape.
