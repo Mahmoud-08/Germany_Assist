@@ -8,6 +8,15 @@ interface Props {
   programNames: Map<string, string>;
 }
 
+// Why a step is only "maybe": the first missing fact decides the words.
+function conditionalReason(facts: ChecklistStep['unknownFacts']): string {
+  if (facts.includes('degree_in_anabin'))
+    return 'Depends on your degree in anabin';
+  if (facts.includes('university_status'))
+    return 'Check your university in anabin';
+  return 'Depends on your university';
+}
+
 export function ChecklistStepItem({ item, programNames }: Props) {
   const { step } = item;
   const neededBy = item.neededBy.map((id) => programNames.get(id) ?? id);
@@ -20,7 +29,7 @@ export function ChecklistStepItem({ item, programNames }: Props) {
           <span className="badges">
             {item.status === 'conditional' && (
               <span className="badge badge-conditional">
-                Depends on your university
+                {conditionalReason(item.unknownFacts)}
               </span>
             )}
             {neededBy.length > 0 && (

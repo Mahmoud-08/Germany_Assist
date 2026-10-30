@@ -11,6 +11,7 @@ import {
   GRE_OPTIONS,
   LABELS,
   type Option,
+  universityOptions,
 } from './profileOptions';
 
 // The four question screens of the intake form. Each one gets the whole form and a `set`
@@ -110,9 +111,9 @@ export function EducationStep({
         required
         {...props}
       />
-      <TextField
+      <SelectField
         name="university"
-        placeholder="Your university"
+        options={universityOptions(options)}
         required
         {...props}
       />

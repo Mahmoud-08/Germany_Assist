@@ -1,3 +1,4 @@
+import type { ProfileOptions } from '../../api/client';
 import type { ProfileForm } from '../../lib/profile';
 import { INTAKE_OPTIONS, LANGUAGE_OPTIONS } from '../filterOptions';
 
@@ -77,4 +78,16 @@ export function optionLabel(key: keyof ProfileForm, value: string): string {
     languageOfInstruction: LANGUAGE_OPTIONS,
   };
   return lists[key]?.find((o) => o.value === value)?.label ?? value;
+}
+
+// University dropdown (GM-23b). The list comes from the API; the Arabic name sits beside the
+// English one when anabin has it. "Other" is the way out and means: status unknown.
+export function universityOptions(options: ProfileOptions): Option[] {
+  return [
+    ...options.universities.map((u) => ({
+      value: u.key,
+      label: u.name_ar ? `${u.name} — ${u.name_ar}` : u.name,
+    })),
+    { value: options.otherUniversity, label: 'Other / not in this list' },
+  ];
 }

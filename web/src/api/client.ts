@@ -210,6 +210,7 @@ export type ChecklistRoute = 'uni_assist' | 'direct' | 'unknown';
 
 export interface ChecklistProfile {
   universityKind?: 'public' | 'private';
+  university?: string; // a key from the universities list, or 'other'
 }
 
 export interface ContentSource {
@@ -246,7 +247,7 @@ export interface ContentDocument {
 export interface ChecklistStep {
   step: ContentStep;
   status: 'required' | 'conditional';
-  unknownFacts: 'university_kind'[];
+  unknownFacts: ('university_kind' | 'university_status' | 'degree_in_anabin')[];
   neededBy: string[]; // program ids; empty = every student
 }
 
@@ -296,6 +297,9 @@ export interface Profile {
 export interface ProfileOptions {
   degrees: string[];
   fields: string[];
+  // Names only: the API never sends the anabin rating.
+  universities: { key: string; name: string; name_ar?: string }[];
+  otherUniversity: string;
 }
 
 export async function getProfileOptions(
