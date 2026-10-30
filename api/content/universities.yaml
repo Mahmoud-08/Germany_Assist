@@ -1,0 +1,1003 @@
+# Egyptian universities from anabin (GM-23b). Status is used by the backend only, never shown to students.
+# status: h_plus (H+), h_plus_minus (H +/-), h_minus (H -). H +/-: additional criteria apply (anabin research guide); see step a1.
+# anabin_name = the transliterated name as anabin lists it. name_ar is empty where anabin has none.
+universities:
+  - key: british_university_in_egypt
+    name: "British University in Egypt"
+    name_ar: "الجامعة البريطانية في مصر"
+    anabin_name: "Ad-djami'a al-britaniyya fi misr"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Ad-djami'a al-britaniyya fi misr - status H +/-"
+      checked_at: "2026-10-30"
+  - key: akadimiyya_helwan
+    name: "Akadimiyya helwan"
+    anabin_name: "Akadimiyya helwan"
+    status: h_minus
+    kind: non_accredited
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Akadimiyya helwan - status H -"
+      checked_at: "2026-10-30"
+  - key: akadimiyya_sayns
+    name: "Akadimiyya sayns"
+    anabin_name: "Akadimiyya sayns"
+    status: h_minus
+    kind: non_accredited
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Akadimiyya sayns - status H -"
+      checked_at: "2026-10-30"
+  - key: akadimiyya_sharq_ad_dilta_li_l_ulum_as_sihhiyya
+    name: "Akadimiyya sharq ad-dilta li-l'ulum as-sihhiyya"
+    anabin_name: "Akadimiyya sharq ad-dilta li-l'ulum as-sihhiyya"
+    status: h_minus
+    kind: non_accredited
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Akadimiyya sharq ad-dilta li-l'ulum as-sihhiyya - status H -"
+      checked_at: "2026-10-30"
+  - key: sadat_academy_for_management_sciences
+    name: "Sadat Academy for Management Sciences"
+    name_ar: "أكاديمية السادات للعلوم الإدارية"
+    anabin_name: "Akadimiyyat as-sadat li-l-'ulum al-idariyya"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Akadimiyyat as-sadat li-l-'ulum al-idariyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: arab_academy_for_science_technology_and_maritime_transport
+    name: "Arab Academy for Science, Technology and Maritime Transport"
+    name_ar: "الأكاديمية العربية للعلوم والتكنولوجيا والنقل البحري"
+    anabin_name: "Al-akadimiyya al-'arabiyya li-l-'ulum wa t-tiknuludjya wa n-naql al-bahri"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-akadimiyya al-'arabiyya li-l-'ulum wa t-tiknuludjya wa n-naql al-bahri - status H +/-"
+      checked_at: "2026-10-30"
+  - key: al_akadimiyya_al_amrikiyya_li_l_tadrib
+    name: "Al-akadimiyya al-amrikiyya li-l-tadrib"
+    anabin_name: "Al-akadimiyya al-amrikiyya li-l-tadrib"
+    status: h_minus
+    kind: non_accredited
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-akadimiyya al-amrikiyya li-l-tadrib - status H -"
+      checked_at: "2026-10-30"
+  - key: al_akadimiyya_al_haditha_li_l_ulum_al_mutatawira
+    name: "Al-akadimiyya al-haditha li-l-'ulum al-mutatawira"
+    anabin_name: "Al-akadimiyya al-haditha li-l-'ulum al-mutatawira"
+    status: h_minus
+    kind: non_accredited
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-akadimiyya al-haditha li-l-'ulum al-mutatawira - status H -"
+      checked_at: "2026-10-30"
+  - key: al_akadimiyya_al_misriyya_li_l_ulum_al_idariyya
+    name: "Al-akadimiyya al-misriyya li-l-'ulum al-idariyya"
+    anabin_name: "Al-akadimiyya al-misriyya li-l-'ulum al-idariyya"
+    status: h_minus
+    kind: non_accredited
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-akadimiyya al-misriyya li-l-'ulum al-idariyya - status H -"
+      checked_at: "2026-10-30"
+  - key: arab_academy_for_management_banking_and_financial_sciences
+    name: "Arab Academy for Management, Banking and Financial Sciences"
+    name_ar: "الأكاديمية العربية للعلوم الإدارية والمالية والمصرفية"
+    anabin_name: "Al-akadimiyya al'arabiyya li-l-'ulum al-idariyya wa l-maliyya wa l-masrafiyya"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-akadimiyya al'arabiyya li-l-'ulum al-idariyya wa l-maliyya wa l-masrafiyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: arab_open_university_egypt
+    name: "Arab Open University - Egypt"
+    name_ar: "الجامعة العربية المفتوحة - مصر"
+    anabin_name: "Al-djami'a al-'arabiyya al-maftuha - misr"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-djami'a al-'arabiyya al-maftuha - misr - status H +/-"
+      checked_at: "2026-10-30"
+  - key: the_french_university_of_egypt
+    name: "The French University of Egypt"
+    name_ar: "الجامعة الأهلية الفرنسية في مصر"
+    anabin_name: "Al-djami'a al-ahliyya al-faransiyya fi misr"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-djami'a al-ahliyya al-faransiyya fi misr - status H +/-"
+      checked_at: "2026-10-30"
+  - key: the_german_university_in_cairo
+    name: "The German University in Cairo"
+    name_ar: "الجامعة الألمانية بالقاهرة"
+    anabin_name: "Al-djami'a al-almaniyya bi-l-qahira"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-djami'a al-almaniyya bi-l-qahira - status H +/-"
+      checked_at: "2026-10-30"
+  - key: the_american_university_in_cairo
+    name: "The American University in Cairo"
+    name_ar: "الجامعة الأمريكية بالقاهرة"
+    anabin_name: "Al-djami'a al-amrikiyya bi-l-qahira"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-djami'a al-amrikiyya bi-l-qahira - status H +/-"
+      checked_at: "2026-10-30"
+  - key: modern_university_for_technology_and_information
+    name: "Modern University for Technology and Information"
+    name_ar: "الجامعة الحديثة للتكتولوجيا والمعلومات"
+    anabin_name: "Al-djami'a al-haditha li-t-tiknuludjya wa l-ma'lumat"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-djami'a al-haditha li-t-tiknuludjya wa l-ma'lumat - status H +/-"
+      checked_at: "2026-10-30"
+  - key: egyptian_russian_university
+    name: "Egyptian Russian University"
+    name_ar: "الجامعة المصرية الروسية"
+    anabin_name: "Al-djami'a al-masriyya ar-rusiyya"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-djami'a al-masriyya ar-rusiyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: al_djami_a_al_misriyya_al_yabaniyya_li_l_ulum_wa_t_tiknuludjya
+    name: "Al-djami'a al-misriyya al-yabaniyya li-l-'ulum wa t-tiknuludjya"
+    name_ar: "الجامعة المصرية اليابانية للعلوم والتكنولوجيا"
+    anabin_name: "Al-djami'a al-misriyya al-yabaniyya li-l-'ulum wa t-tiknuludjya"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-djami'a al-misriyya al-yabaniyya li-l-'ulum wa t-tiknuludjya - status H+"
+      checked_at: "2026-10-30"
+  - key: the_egyptian_chinese_university
+    name: "The Egyptian Chinese University"
+    name_ar: "الجامعة المصرية الصينية"
+    anabin_name: "Al-djami'a al-misriyya as-sininyya"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-djami'a al-misriyya as-sininyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: egyptian_e_learning_university
+    name: "Egyptian E-Learning University"
+    name_ar: "الجامعة المصرية للتعلم الالكتروني"
+    anabin_name: "Al-djami'a al-misriyya li-t-ta'allum al-iliktruni al-ahliyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-djami'a al-misriyya li-t-ta'allum al-iliktruni al-ahliyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: al_markaz_al_kandaa_li_l_tanmiyya_al_bashariyya
+    name: "Al-markaz al-kandaa li-l-tanmiyya al-bashariyya"
+    anabin_name: "Al-markaz al-kandaa li-l-tanmiyya al-bashariyya"
+    status: h_minus
+    kind: non_accredited
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Al-markaz al-kandaa li-l-tanmiyya al-bashariyya - status H -"
+      checked_at: "2026-10-30"
+  - key: new_valley_university
+    name: "New Valley University"
+    name_ar: "جامعة الوادي الجديد"
+    anabin_name: "Djamai'at al-wadi al-djadid"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djamai'at al-wadi al-djadid - status H+"
+      checked_at: "2026-10-30"
+  - key: benha_national_university
+    name: "Benha National University"
+    anabin_name: "Djami'a banha al-ahliyyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'a banha al-ahliyyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: egypt_university_of_informatics
+    name: "Egypt University of Informatics"
+    name_ar: "جامعة مصر للمعلوماتية"
+    anabin_name: "Djami'a misr li-l-ma'lumatiyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'a misr li-l-ma'lumatiyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: ain_shams_university
+    name: "Ain Shams University"
+    name_ar: "جامعة عين شمس"
+    anabin_name: "Djami'at 'ayn shams"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at 'ayn shams - status H+"
+      checked_at: "2026-10-30"
+  - key: october_6_university
+    name: "October 6 University"
+    name_ar: "جامعة 6 أكنوبر"
+    anabin_name: "Djami'at 6 uktubar"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at 6 uktubar - status H +/-"
+      checked_at: "2026-10-30"
+  - key: delta_university_for_science_and_technology
+    name: "Delta University for Science and Technology"
+    name_ar: "جامعة الدلتا للعلوم والتكنولوجيا"
+    anabin_name: "Djami'at ad-dilta li-l-'ulum wa t-tiknuludjya"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at ad-dilta li-l-'ulum wa t-tiknuludjya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: alamein_international_university
+    name: "Alamein International University"
+    name_ar: "جامعة العلمين الدولية"
+    anabin_name: "Djami'at al-'alamayn ad-dawliyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-'alamayn ad-dawliyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: arish_university
+    name: "Arish University"
+    name_ar: "جامعة العريش"
+    anabin_name: "Djami'at al-'arish"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-'arish - status H+"
+      checked_at: "2026-10-30"
+  - key: capital_university
+    name: "Capital University"
+    name_ar: "جامعة حلوان"
+    anabin_name: "Djami'at al-'asima"
+    status: h_plus
+    kind: state
+    former_names: ["Helwan University"]
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-'asima / Capital University (list cell also reads Djami'at hulwan / جامعة حلوان) - status H+"
+      checked_at: "2026-10-30"
+  - key: university_of_science_and_technology_zewail_city
+    name: "University of Science and Technology - Zewail City"
+    name_ar: "جامعة العلوم والتكنولوجيا - مدينة زويل"
+    anabin_name: "Djami'at al-'ulum wa t-tiknuludjya - Madinat ziwayl"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-'ulum wa t-tiknuludjya - Madinat ziwayl - status H +/-"
+      checked_at: "2026-10-30"
+  - key: ahram_canadian_university
+    name: "Ahram Canadian University"
+    name_ar: "جامعة الاهرام الكندية"
+    anabin_name: "Djami'at al-ahram al-kanadiyya"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-ahram al-kanadiyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: al_azhar_university
+    name: "Al-Azhar University"
+    name_ar: "جامعة الأزهر"
+    anabin_name: "Djami'at al-azhar"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-azhar - status H+"
+      checked_at: "2026-10-30"
+  - key: galala_university
+    name: "Galala University"
+    name_ar: "جامعة الجلالة"
+    anabin_name: "Djami'at al-djalala"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-djalala - status H +/-"
+      checked_at: "2026-10-30"
+  - key: fayoum_university
+    name: "Fayoum University"
+    name_ar: "جامعة الفيوم"
+    anabin_name: "Djami'at al-fayyum"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-fayyum - status H+"
+      checked_at: "2026-10-30"
+  - key: alexandria_university
+    name: "Alexandria University"
+    name_ar: "جامعة الإسكتدرية"
+    anabin_name: "Djami'at al-iskandariyya"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-iskandariyya - status H+"
+      checked_at: "2026-10-30"
+  - key: alexandria_international_university
+    name: "Alexandria International University"
+    name_ar: "جامعة الإسكندرية الدولية"
+    anabin_name: "Djami'at al-iskandariyya al-ahliyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-iskandariyya al-ahliyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: new_ismailia_national_university
+    name: "New Ismailia National University"
+    name_ar: "جامعة الإسماعيلية الجديدة الأهلية"
+    anabin_name: "Djami'at al-isma'iliyya al-djadida"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-isma'iliyya al-djadida - status H +/-"
+      checked_at: "2026-10-30"
+  - key: king_salman_international_university
+    name: "King Salman International University"
+    name_ar: "جامعة سلمان الدولية"
+    anabin_name: "Djami'at al-malik salman ad-dawliyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-malik salman ad-dawliyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: mansoura_national_university
+    name: "Mansoura National University"
+    name_ar: "جامعة المنصورة الأهلية"
+    anabin_name: "Djami'at al-mansoura al-ahliyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-mansoura al-ahliyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: new_mansoura_university
+    name: "New Mansoura University"
+    name_ar: "جامعة المنصورة الجديدة"
+    anabin_name: "Djami'at al-mansoura al-djadida"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-mansoura al-djadida - status H +/-"
+      checked_at: "2026-10-30"
+  - key: mansoura_university
+    name: "Mansoura University"
+    name_ar: "جامعة المنصورة"
+    anabin_name: "Djami'at al-mansura"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-mansura - status H+"
+      checked_at: "2026-10-30"
+  - key: menoufia_university
+    name: "Menoufia University"
+    name_ar: "جامعة المنوفية"
+    anabin_name: "Djami'at al-minufiyya"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-minufiyya - status H+"
+      checked_at: "2026-10-30"
+  - key: menoufia_national_university
+    name: "Menoufia National University"
+    name_ar: "جامعة المنوفية الأهلية"
+    anabin_name: "Djami'at al-minufiyya al-ahliyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-minufiyya al-ahliyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: minia_university
+    name: "Minia University"
+    name_ar: "جامعة المنيا"
+    anabin_name: "Djami'at al-minya"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-minya - status H+"
+      checked_at: "2026-10-30"
+  - key: minia_national_university
+    name: "Minia National University"
+    name_ar: "جامعة المنيا الأهلية"
+    anabin_name: "Djami'at al-minya al-ahliyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-minya al-ahliyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: future_university
+    name: "Future University"
+    name_ar: "جامعة المستقبل"
+    anabin_name: "Djami'at al-mustaqbal"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-mustaqbal - status H +/-"
+      checked_at: "2026-10-30"
+  - key: cairo_university
+    name: "Cairo University"
+    name_ar: "جامعة القاهرة"
+    anabin_name: "Djami'at al-qahira"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-qahira - status H+"
+      checked_at: "2026-10-30"
+  - key: new_cairo_technological_university
+    name: "New Cairo Technological University"
+    name_ar: "جامعة القاهرة الجديدة التكنولوجية"
+    anabin_name: "Djami'at al-qahira al-djadida at-tiknuludjiyya"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-qahira al-djadida at-tiknuludjiyya - status H+"
+      checked_at: "2026-10-30"
+  - key: luxor_university
+    name: "Luxor University"
+    name_ar: "جامعة الأقصر"
+    anabin_name: "Djami'at al-uqsur"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at al-uqsur - status H+"
+      checked_at: "2026-10-30"
+  - key: nahda_university
+    name: "Nahda University"
+    name_ar: "جامعة النهضة"
+    anabin_name: "Djami'at an-nahda"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at an-nahda - status H +/-"
+      checked_at: "2026-10-30"
+  - key: nile_university
+    name: "Nile University"
+    name_ar: "جامعة النيل"
+    anabin_name: "Djami'at an-nil"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at an-nil - status H +/-"
+      checked_at: "2026-10-30"
+  - key: suez_university
+    name: "Suez University"
+    name_ar: "جامعة السويس"
+    anabin_name: "Djami'at as-suways"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at as-suways - status H+"
+      checked_at: "2026-10-30"
+  - key: aswan_university
+    name: "Aswan University"
+    name_ar: "جامعة أسوان"
+    anabin_name: "Djami'at aswan"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at aswan - status H+"
+      checked_at: "2026-10-30"
+  - key: assiut_university
+    name: "Assiut University"
+    name_ar: "جامعة أسيوط"
+    anabin_name: "Djami'at asyut"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at asyut - status H+"
+      checked_at: "2026-10-30"
+  - key: assiut_national_university
+    name: "Assiut National University"
+    name_ar: "جامعة أسيوط الأهلية"
+    anabin_name: "Djami'at asyut al-ahliyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at asyut al-ahliyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: zagazig_university
+    name: "Zagazig University"
+    name_ar: "جامعة الزقازيق"
+    anabin_name: "Djami'at az-zaqaziq"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at az-zaqaziq - status H+"
+      checked_at: "2026-10-30"
+  - key: zagazig_national_university
+    name: "Zagazig National University"
+    anabin_name: "Djami'at az-zaqaziq al-ahliyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at az-zaqaziq al-ahliyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: badr_university_in_cairo
+    name: "Badr University in Cairo"
+    name_ar: "جامعة بدر بالقاهرة"
+    anabin_name: "Djami'at badr fi l-qahira"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at badr fi l-qahira - status H +/-"
+      checked_at: "2026-10-30"
+  - key: benha_university
+    name: "Benha University"
+    name_ar: "جامعة بنها"
+    anabin_name: "Djami'at banha"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at banha - status H+"
+      checked_at: "2026-10-30"
+  - key: beni_suef_university
+    name: "Beni Suef University"
+    name_ar: "جامعة بني سويف"
+    anabin_name: "Djami'at bani suwayf"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at bani suwayf - status H+"
+      checked_at: "2026-10-30"
+  - key: beni_suef_national_university
+    name: "Beni Suef National University"
+    name_ar: "جامعة بني سويف الأهلية"
+    anabin_name: "Djami'at bani suwif al-ahliyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at bani suwif al-ahliyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: tu_berlin_campus_el_gouna
+    name: "TU Berlin Campus El Gouna"
+    name_ar: "جامعة برلين الألمانية بالجونة"
+    anabin_name: "Djami'at berlin al-almaniyya bi-l-guna"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at berlin al-almaniyya bi-l-guna - status H +/-"
+      checked_at: "2026-10-30"
+  - key: port_said_university
+    name: "Port Said University"
+    name_ar: "جامعة بورسعيد"
+    anabin_name: "Djami'at bur sa'id"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at bur sa'id - status H+"
+      checked_at: "2026-10-30"
+  - key: damanhour_university
+    name: "Damanhour University"
+    name_ar: "جامعة دمنهور"
+    anabin_name: "Djami'at damanhur"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at damanhur - status H+"
+      checked_at: "2026-10-30"
+  - key: deraya_university
+    name: "Deraya University"
+    name_ar: "جامعة دراية"
+    anabin_name: "Djami'at diraya"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at diraya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: south_valley_university
+    name: "South Valley University"
+    name_ar: "جامعة جنوب الوادي"
+    anabin_name: "Djami'at djanub al-wadi"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at djanub al-wadi - status H+"
+      checked_at: "2026-10-30"
+  - key: south_valley_national_university
+    name: "South Valley National University"
+    name_ar: "جامعة جنوب الوادي الأهلية"
+    anabin_name: "Djami'at djanub al-wadi al-ahliyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at djanub al-wadi al-ahliyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: damietta_university
+    name: "Damietta University"
+    name_ar: "جامعة دمياط"
+    anabin_name: "Djami'at dumyat"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at dumyat - status H+"
+      checked_at: "2026-10-30"
+  - key: eslsca_university_egypt
+    name: "Eslsca University - Egypt"
+    name_ar: "جامعة اسلسكا مصر"
+    anabin_name: "Djami'at eslska misr"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at eslska misr - status H +/-"
+      checked_at: "2026-10-30"
+  - key: pharos_university_in_alexandria
+    name: "Pharos University in Alexandria"
+    name_ar: "جامعة فاروس بالإسكندرية"
+    anabin_name: "Djami'at farus bi-l-iskandariyya"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at farus bi-l-iskandariyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: heliopolis_university
+    name: "Heliopolis University"
+    name_ar: "جامعة هيليوبوليس"
+    anabin_name: "Djami'at hilyubulis"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at hilyubulis - status H +/-"
+      checked_at: "2026-10-30"
+  - key: helwan_national_university
+    name: "Helwan National University"
+    name_ar: "جامعة حلوان الأهلية"
+    anabin_name: "Djami'at hulwan al-ahliyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at hulwan al-ahliyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: horus_university_in_egypt
+    name: "Horus University in Egypt"
+    name_ar: "جامعة حوروس في مصر"
+    anabin_name: "Djami'at hurus fi misr"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at hurus fi misr - status H +/-"
+      checked_at: "2026-10-30"
+  - key: kafrelsheikh_university
+    name: "Kafrelsheikh University"
+    name_ar: "جامعة كفر الشيخ"
+    anabin_name: "Djami'at kafr ash-shaykh"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at kafr ash-shaykh - status H+"
+      checked_at: "2026-10-30"
+  - key: university_of_sadat_city
+    name: "University of Sadat City"
+    name_ar: "جامعة مدينة السادات"
+    anabin_name: "Djami'at madinat as-sadat"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at madinat as-sadat - status H+"
+      checked_at: "2026-10-30"
+  - key: matrouh_university
+    name: "Matrouh University"
+    name_ar: "جامعة مطروح"
+    anabin_name: "Djami'at matruh"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at matruh - status H+"
+      checked_at: "2026-10-30"
+  - key: merit_university
+    name: "Merit University"
+    name_ar: "جامعة ميريت"
+    anabin_name: "Djami'at mirit"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at mirit - status H +/-"
+      checked_at: "2026-10-30"
+  - key: misr_international_university
+    name: "Misr International University"
+    name_ar: "جامعة مصر الدولية"
+    anabin_name: "Djami'at misr ad-duwaliyya"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at misr ad-duwaliyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: misr_university_for_science_technology
+    name: "Misr University for Science & Technology"
+    name_ar: "جامعة مصر للعلوم والتكنولوجيا"
+    anabin_name: "Djami'at misr li-l-'ulum wa t-tiknuludjya"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at misr li-l-'ulum wa t-tiknuludjya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: newgiza_university
+    name: "Newgiza University"
+    name_ar: "جامعة نيو جيزة"
+    anabin_name: "Djami'at nyudjiza"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at nyudjiza - status H +/-"
+      checked_at: "2026-10-30"
+  - key: suez_canal_university
+    name: "Suez Canal University"
+    name_ar: "جامعة قناة السويس"
+    anabin_name: "Djami'at qanat as-suways"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at qanat as-suways - status H+"
+      checked_at: "2026-10-30"
+  - key: sinai_university
+    name: "Sinai University"
+    name_ar: "جامعة سيناء"
+    anabin_name: "Djami'at saynaa"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at saynaa - status H +/-"
+      checked_at: "2026-10-30"
+  - key: east_port_said_national_university
+    name: "East Port Said National University"
+    name_ar: "جامعة شرق بورسعيد الأهلية"
+    anabin_name: "Djami'at sharq bur sa'id al-ahliyya"
+    status: h_plus_minus
+    kind: joint
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at sharq bur sa'id al-ahliyya - status H +/-"
+      checked_at: "2026-10-30"
+  - key: sohag_university
+    name: "Sohag University"
+    name_ar: "جامعة سوهاج"
+    anabin_name: "Djami'at suhadj"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at suhadj - status H+"
+      checked_at: "2026-10-30"
+  - key: tanta_university
+    name: "Tanta University"
+    name_ar: "جامعة طنطا"
+    anabin_name: "Djami'at tanta"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at tanta - status H+"
+      checked_at: "2026-10-30"
+  - key: october_university_for_modern_sciences_and_arts
+    name: "October University for Modern Sciences and Arts"
+    name_ar: "جامعة أكتوبر للعلوم الحديثة والآداب"
+    anabin_name: "Djami'at uktubar li-l-'ulum al-haditha wa l-adab"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Djami'at uktubar li-l-'ulum al-haditha wa l-adab - status H +/-"
+      checked_at: "2026-10-30"
+  - key: german_international_university
+    name: "German International University"
+    name_ar: "الجامعة الألمانية الدولية"
+    anabin_name: "German International University"
+    status: h_plus_minus
+    kind: special
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: German International University - status H +/-"
+      checked_at: "2026-10-30"
+  - key: djami_at_al_ghardaqa
+    name: "Djami'at al-ghardaqa"
+    name_ar: "جامعة الغردقة"
+    anabin_name: "Hurghada University"
+    status: h_plus
+    kind: state
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Hurghada University - status H+"
+      checked_at: "2026-10-30"
+  - key: kulliyyat_as_siyaha_wa_l_fanadiq
+    name: "Kulliyyat as-siyaha wa l-fanadiq"
+    anabin_name: "Kulliyyat as-siyaha wa l-fanadiq"
+    status: h_minus
+    kind: non_accredited
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Kulliyyat as-siyaha wa l-fanadiq - status H -"
+      checked_at: "2026-10-30"
+  - key: m_ahad_al_qahira_at_t_alimi
+    name: "M'ahad al-qahira at-t'alimi"
+    anabin_name: "M'ahad al-qahira at-t'alimi"
+    status: h_minus
+    kind: non_accredited
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: M'ahad al-qahira at-t'alimi - status H -"
+      checked_at: "2026-10-30"
+  - key: markaz_hurus_li_l_tadrib
+    name: "Markaz hurus li-l-tadrib"
+    anabin_name: "Markaz hurus li-l-tadrib"
+    status: h_minus
+    kind: non_accredited
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Markaz hurus li-l-tadrib - status H -"
+      checked_at: "2026-10-30"
+  - key: universite_senghor_d_alexandrie
+    name: "Université Senghor d'Alexandrie"
+    anabin_name: "Université Senghor d'Alexandrie"
+    status: h_plus_minus
+    kind: private
+    former_names: []
+    source:
+      url: https://anabin.kmk.org/db/institutionen
+      quote: "anabin institution list, Egypt: Université Senghor d'Alexandrie - status H +/-"
+      checked_at: "2026-10-30"

@@ -8,6 +8,7 @@ import {
   Content,
   documentsFileSchema,
   stepsFileSchema,
+  universitiesFileSchema,
 } from './content.schema';
 
 function parseFile<T extends z.ZodType>(
@@ -28,6 +29,7 @@ function parseFile<T extends z.ZodType>(
 export function parseContent(
   stepsText: string,
   documentsText: string,
+  universitiesText = 'universities: []', // optional so tests about steps need not carry a list
 ): Content {
   const { steps } = parseFile('steps.yaml', stepsText, stepsFileSchema);
   const { documents } = parseFile(
@@ -35,7 +37,12 @@ export function parseContent(
     documentsText,
     documentsFileSchema,
   );
-  const content = { steps, documents };
+  const { universities } = parseFile(
+    'universities.yaml',
+    universitiesText,
+    universitiesFileSchema,
+  );
+  const content = { steps, documents, universities };
 
   const problems = checkContent(content);
   if (problems.length > 0) {
@@ -49,5 +56,13 @@ export function loadContent(dir = join(process.cwd(), 'content')): Content {
   return parseContent(
     readFileSync(join(dir, 'steps.yaml'), 'utf8'),
     readFileSync(join(dir, 'documents.yaml'), 'utf8'),
+    readFileSync(join(dir, 'universities.yaml'), 'utf8'),
   );
+}
+
+// The same content for the whole app: read and checked once, on first use. The validation rules
+// of the profile (static classes, no injection) and the checklist module share it.
+let cached: Content | undefined;
+export function getContent(): Content {
+  return (cached ??= loadContent());
 }
