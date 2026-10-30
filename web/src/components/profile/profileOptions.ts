@@ -44,6 +44,14 @@ export const GRE_OPTIONS: Option[] = [
   { value: 'unknown', label: 'Not sure yet' },
 ];
 
+// Same three answers as the GRE question. Only a bachelor taught in English can get a medium-of-instruction
+// (MOI) letter, which some programs accept instead of an English test.
+export const MOI_OPTIONS: Option[] = [
+  { value: 'yes', label: 'Yes, it was taught in English' },
+  { value: 'no', label: 'No' },
+  { value: 'unknown', label: 'Not sure yet' },
+];
+
 export const LABELS: Record<keyof ProfileForm, string> = {
   degree: 'Degree',
   field: 'Field of study',
@@ -56,6 +64,7 @@ export const LABELS: Record<keyof ProfileForm, string> = {
   englishTest: 'English test',
   englishScore: 'English score',
   englishCefr: 'English level',
+  taughtInEnglish: 'Was your bachelor program taught in English?',
   germanTest: 'German test',
   germanScore: 'German score',
   germanCefr: 'German level',
@@ -72,6 +81,7 @@ export function optionLabel(key: keyof ProfileForm, value: string): string {
     englishTest: ENGLISH_TESTS,
     germanTest: GERMAN_TESTS,
     englishCefr: CEFR_OPTIONS,
+    taughtInEnglish: MOI_OPTIONS,
     germanCefr: CEFR_OPTIONS,
     greStatus: GRE_OPTIONS,
     targetIntake: INTAKE_OPTIONS,

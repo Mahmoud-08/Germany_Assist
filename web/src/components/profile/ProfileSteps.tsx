@@ -11,6 +11,7 @@ import {
   GRADUATION_OPTIONS,
   GRE_OPTIONS,
   LABELS,
+  MOI_OPTIONS,
   type Option,
   universityOptions,
 } from './profileOptions';
@@ -181,7 +182,14 @@ export function TestsStep(props: StepProps) {
           options={CEFR_OPTIONS}
           {...props}
         />
+        <SelectField name="taughtInEnglish" options={MOI_OPTIONS} {...props} />
       </Fields>
+      <p className="card-meta">
+        Some programs accept a letter from your university (medium of
+        instruction, MOI) instead of an English test, but only if your bachelor
+        was taught in English. If it was taught in Arabic, you need an English
+        test anyway.
+      </p>
       <h3>German</h3>
       <Fields>
         <SelectField name="germanTest" options={GERMAN_TESTS} {...props} />
