@@ -34,8 +34,11 @@ describe('convertToGermanGrade', () => {
   });
 
   describe('the pass mark', () => {
-    it('is needed: no grade without it', () => {
+    it('is needed: no grade without it, and that is not a fail', () => {
       expect(grade('gpa_4', 3)).toBeNull();
+      expect(convertToGermanGrade({ system: 'gpa_4', grade: 3 })).toMatchObject(
+        { failed: false },
+      );
     });
 
     it('gives no German grade below the pass mark', () => {
@@ -45,6 +48,7 @@ describe('convertToGermanGrade', () => {
         minPass: 2,
       });
       expect(result.germanGrade).toBeNull();
+      expect(result).toMatchObject({ failed: true });
       expect(result).toHaveProperty('reason');
     });
 
@@ -62,6 +66,9 @@ describe('convertToGermanGrade', () => {
 
     it('says a grade above 4.0 is a fail', () => {
       expect(grade('german', 4.5)).toBeNull();
+      expect(
+        convertToGermanGrade({ system: 'german', grade: 4.5 }),
+      ).toMatchObject({ failed: true });
     });
   });
 });

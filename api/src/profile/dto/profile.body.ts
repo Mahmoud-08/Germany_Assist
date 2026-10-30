@@ -172,6 +172,14 @@ export class ProfileBody {
   @Type(() => EnglishCertificateBody)
   english?: EnglishCertificateBody;
 
+  // Was the bachelor taught in English? Only then can the university issue a medium-of-instruction
+  // (MOI) letter, which some programs accept instead of an English test (GM-25).
+  @IsOptional()
+  @IsIn(Object.values(YesNoUnknown), {
+    message: `taughtInEnglish must be one of: ${Object.values(YesNoUnknown).join(', ')}`,
+  })
+  taughtInEnglish?: YesNoUnknown;
+
   @IsOptional()
   @ValidateNested()
   @Type(() => GermanCertificateBody)
