@@ -16,7 +16,7 @@
 
 ## GM-03: local database
 
-- DB container is exposed on port 5433, not 5432: Postgres is already installed on Windows and uses 5432, so two databases on one port would clash or connect me to the wrong one.
+- DB container is exposed on port 15433 now (5433 first), not 5432: Postgres is already installed on Windows and uses 5432, so two databases on one port would clash or connect me to the wrong one.
 - Image tag is pinned (`0.8.7-pg17-trixie`), not `latest`: `latest` can silently jump to a new Postgres or pgvector version and break my data or migrations. Pinning means the DB only changes when I decide.
 
 
@@ -209,3 +209,12 @@
 - Even H+ universities get the degree check (the official guide says so); the sources are written for visas and work, so none of the three steps has `verified_at`.
 - Updated 2026-10-29 (owner): H- wording now comes from anabin's own comment (not recognised by the Egyptian Supreme Council, cannot be evaluated). The owner states German universities do require the ZAB statement, first-hand, so step a3 says so; it still has no `verified_at` until an official page is found.
 - Profile form checks each screen (2026-10-29): Next asks `POST /profile/validate` and only shows messages about fields on that screen. The API now returns `fields` (messages by field) next to `message`, so the web never copies score or grade ranges. Reason: GPA 7 on the 4.0 scale used to pass until the last screen.
+
+## GM-23b Egyptian universities list
+- The list is `api/content/universities.yaml`: 92 universities from anabin's Egypt list (export of 2026-10-30), loaded at startup like the steps. No table, because it is read-only data that changes about once a year. The 181 institutes are not in it. Reason: anabin decides recognition in Germany, and a short list stays easy to keep fresh.
+- The profile stores the university **key**, never the name. A name can change (Helwan is now Capital University, kept as `former_names`); a key does not. `POST /profile/validate` accepts only a listed key or `other`; free text from before is dropped and the student picks again.
+- anabin status (`h_plus`, `h_plus_minus`, `h_minus`) stays in the backend. `GET /profile/options` sends key and names only; the web sends the key to `POST /checklist` and the service looks the status up. Reason: the status is anabin's data, and the student only needs the consequence.
+- `other` means "status unknown", not "not in anabin". The student then sees the normal anabin check steps and no ZAB claim.
+- ZAB step a3 uses `when.required_if_anabin_status: [h_minus]`: required for H-, otherwise conditional, never dropped. For H+ and H +/- it stays conditional on "your degree in anabin" (step a2 decides), for `other` on "your university in anabin". Reason: a listed university can still have an unlisted degree.
+- What the ratings mean is taught in step a1, from anabin's own research guide (rechercheanleitung-hochschule, saved 2026-10-30: H+ state-run or state-recognised, H +/- additional criteria must be met, click the status for more) plus a University of Stuttgart GRADUS guide (2019, doctoral applicants) for the "depends on the degree program" part. The student is told to click the status in anabin for its own explanation. The checklist treats H +/- like H+ (a3 stays conditional on the degree). Stamp steps still ignore the list: we do not classify universities as public or private (GM-21 decision stands).
+- Arabic names come from anabin where it has one; Ain Shams from the ministry page. Capital University carries the Arabic "جامعة حلوان" (what anabin and the ministry show) until the owner confirms the new name.
