@@ -46,6 +46,43 @@ export const STATUS_LABEL: Record<string, string> = {
   unknown: 'Not known yet',
 };
 
+// Matching results (GM-26). Outcomes are words, not only colours.
+export const OUTCOME_LABEL: Record<string, string> = {
+  met: 'Met',
+  not_met: 'Not met',
+  unknown: 'Not known yet',
+};
+
+export const FIT_LABEL: Record<string, string> = {
+  same_specialty: 'Same specialty as your degree',
+  same_category: 'Related field',
+  different: 'Different field',
+  unknown: 'Field fit not known',
+};
+
+export const MATCH_GROUPS = [
+  {
+    status: 'eligible',
+    title: 'Eligible',
+    meaning: 'Every requirement we checked is met.',
+    empty:
+      'None yet. A program only lands here when every requirement is stated and met, and many programs do not publish all of them.',
+  },
+  {
+    status: 'partially_eligible',
+    title: 'Partially eligible',
+    meaning:
+      'Nothing is failed, but at least one requirement is not known yet or needs you to check it.',
+    empty: 'No programs in this group.',
+  },
+  {
+    status: 'not_eligible',
+    title: 'Not eligible',
+    meaning: 'At least one requirement is not met.',
+    empty: 'No programs in this group.',
+  },
+] as const;
+
 export const MONTH_NAME = [
   'January',
   'February',

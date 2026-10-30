@@ -100,7 +100,8 @@ export function ProgramListPage() {
     <main>
       <h1>Master&apos;s programs in Germany</h1>
       <p>
-        <ChecklistLink /> · <Link to="/profile">Your profile</Link>
+        <ChecklistLink /> · <Link to="/profile">Your profile</Link> ·{' '}
+        <Link to="/matches">Your matches</Link>
       </p>
       {/* key: when the search text changes in the URL (a chip was removed), start the box fresh */}
       <ProgramFilters

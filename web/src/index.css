@@ -178,8 +178,15 @@ a:focus-visible {
   gap: 6px;
   align-items: flex-start;
 }
-.card h2 a {
+.card h2 a,
+.card h3 a {
   text-decoration: none;
+}
+.card h3 {
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0 0 8px;
+  color: var(--text-h);
 }
 .card-meta {
   font-size: 14px;
@@ -368,6 +375,46 @@ input[type='search'] {
 .note {
   border-left: 3px solid var(--accent-border);
   padding-left: 12px;
+}
+
+/* Matches page: one card per row, because the reasons are long */
+.results {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.reasons {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.reasons li {
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding: 8px 0 0;
+}
+.outcome {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-h);
+}
+.outcome-met {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+}
+.outcome-not_met {
+  border-color: #c0392b;
+  color: #c0392b;
 }
 
 /* Profile form */

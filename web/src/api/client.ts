@@ -347,6 +347,49 @@ export async function postChecklist(
   return response.json();
 }
 
+// These types mirror the answer of POST /matching (api/src/matching/matching.service.ts and
+// matching.types.ts). The reason `code` is for tests and the Arabic switch; the page shows `message`.
+export type Eligibility = 'eligible' | 'partially_eligible' | 'not_eligible';
+export type FieldFit =
+  'same_specialty' | 'same_category' | 'different' | 'unknown';
+export type Outcome = 'met' | 'not_met' | 'unknown';
+
+export interface MatchReason {
+  rule: 'english' | 'german' | 'gpa' | 'gre' | 'degree_field';
+  outcome: Outcome;
+  code: string;
+  message: string;
+  source?: SourceInfo;
+}
+
+export interface MatchItem {
+  status: Eligibility;
+  fieldFit: FieldFit;
+  program: ProgramListItem;
+  reasons: MatchReason[];
+}
+
+export interface MatchResponse {
+  groups: Record<Eligibility, MatchItem[]>;
+  hiddenByPreferences: number;
+}
+
+// A 400 throws a ValidationError (the saved profile is incomplete or no longer valid), so the
+// page can send the student back to the profile with the API's own messages.
+export async function postMatching(
+  profile: Profile,
+  signal?: AbortSignal,
+): Promise<MatchResponse> {
+  const response = await fetch(`${API_URL}/matching`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(profile),
+    signal,
+  });
+  if (!response.ok) throw await readError(response);
+  return response.json();
+}
+
 // The grade on the German scale (api/src/profile/grade-conversion.ts). A grade below the pass
 // mark is a normal answer with germanGrade null and a reason, not an error.
 export type GermanGrade =

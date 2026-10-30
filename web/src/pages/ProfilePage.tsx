@@ -212,7 +212,11 @@ export function ProfilePage() {
             </p>
           </div>
         )}
-        {justSaved && <p role="status">Saved in this browser.</p>}
+        {justSaved && (
+          <p role="status">
+            Saved in this browser. <Link to="/matches">See your matches</Link>
+          </p>
+        )}
 
         <div className="form-actions">
           <button
