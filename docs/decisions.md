@@ -241,3 +241,15 @@
 - Degree field: free-text rows stay "check manually". A row can list `acceptedFields` (names from the profile's field list) to be checked exactly. No seed row uses it yet; without it no row could ever be met and eligible could never happen.
 - `fieldFit` is separate from the status and never changes it. A graduate of a neighbouring field may be accepted by name (HHU takes Electrical Engineering for an AI program), so only the program's rule decides. It is the one signal that separates a Civil Engineering student from a CS student today, so GM-26 can sort by it.
 - Not judged: admission tests and "other" rows (they stay on the program page), target intake and language preference (filters), anabin status (the board does not list it).
+
+## GM-26 Matching API and results UI
+- `POST /matching` takes the whole profile in the body and reuses `ProfileBody`: the profile lives in the browser until accounts exist, and the same rules as `/profile/validate` mean the engine never sees a half-filled profile. Answers 200, nothing is created.
+- The API groups and sorts, the web only shows. Reason: the status and the order are rules, and rules stay in plain tested code in one place.
+- Inside a group, programs sort by `fieldFit` (same specialty, same category, unknown, different), then name. Reason: it is the one signal that tells a Civil Engineering student from a CS student today, and it never moves a program between groups (GM-25).
+- The profile's target intake and language of instruction hide programs, and the answer says how many (`hiddenByPreferences`). Reason: all 5 seeded programs are English-only, so a "German only" student would see a blank page with no explanation. A program whose terms or languages are unknown stays, because unknown is not a mismatch.
+- The empty "Eligible" group is shown with an explanation, not dropped. Reason: today it is empty for everyone (no GRE rows, free-text degree rows), and a missing section would look like a bug.
+- The result card is the list page's card plus the reasons (`ProgramCard` takes children), with the same `listSelect`. Reason: one card, so the admission test tag shows here too (matching does not judge admission tests).
+- Reasons show Not met first, then Not known yet, then Met, each with an outcome word (not only a colour) and its source note. Reason: what the student must fix or check comes before what is fine.
+- A saved profile the API refuses (a 400) shows the messages and a link to the profile, not a generic error. Reason: a graduation date can become invalid later, and the student can fix it.
+- No paging: 5 programs now. Revisit with bulk import, since every reason carries a source quote.
+- Card titles are `h3` on the matches page (`titleLevel` prop): the group names are the `h2`s, so a screen reader can tell which cards belong to which group.
