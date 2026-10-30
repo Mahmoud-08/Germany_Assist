@@ -7,12 +7,13 @@ import { LANGUAGE_FILTERS, ListProgramsQuery } from './dto/list-programs.query';
 // That keeps internal fields such as Source.contentHash private.
 
 // Every fact shows where it came from: the page, the exact sentence, and when we read it.
-const sourceSelect = {
+export const sourceSelect = {
   select: { url: true, quote: true, fetchedAt: true },
 } satisfies Prisma.SourceDefaultArgs;
 
-// A light version of a program, for list cards.
-const listSelect = {
+// A light version of a program, for list cards. Exported so the matching results (GM-26) show
+// the exact same card as the list page.
+export const listSelect = {
   id: true,
   name: true,
   degreeType: true,
