@@ -16,6 +16,7 @@ export interface ProfileForm {
   graduationDate: string;
   gradingSystem: string;
   gpa: string;
+  minPassGrade: string;
   englishTest: string;
   englishScore: string;
   englishCefr: string;
@@ -35,6 +36,7 @@ export const EMPTY_FORM: ProfileForm = {
   graduationDate: '',
   gradingSystem: '',
   gpa: '',
+  minPassGrade: '',
   englishTest: '',
   englishScore: '',
   englishCefr: '',
@@ -72,6 +74,7 @@ export function formToProfile(form: ProfileForm): Profile {
     graduationDate: text('graduationDate'),
     gradingSystem: text('gradingSystem'),
     gpa: number(form.gpa),
+    minPassGrade: number(form.minPassGrade),
     english: certificate(form.englishTest, form.englishScore, form.englishCefr),
     german: certificate(form.germanTest, form.germanScore, form.germanCefr),
     greStatus: text('greStatus'),
@@ -100,6 +103,7 @@ export function profileToForm(profile: Profile): ProfileForm {
     graduationDate: str(profile.graduationDate),
     gradingSystem: str(profile.gradingSystem),
     gpa: num(profile.gpa),
+    minPassGrade: num(profile.minPassGrade),
     englishTest: str(profile.english?.test),
     englishScore: num(profile.english?.score),
     englishCefr: str(profile.english?.cefr),

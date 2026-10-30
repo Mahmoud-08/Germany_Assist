@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { ProfileOptions } from '../../api/client';
 import type { ProfileForm } from '../../lib/profile';
 import { INTAKE_OPTIONS, LANGUAGE_OPTIONS } from '../filterOptions';
+import { GermanGradeNote } from './GermanGradeNote';
 import {
   CEFR_OPTIONS,
   ENGLISH_TESTS,
@@ -146,11 +147,18 @@ export function GradesStep(props: StepProps) {
           disabled={props.form.gradingSystem === ''}
           {...props}
         />
+        {/* Required: faculties pass at different marks, so there is no safe default. A German grade has a fixed pass mark, so nothing to ask. */}
+        {props.form.gradingSystem !== 'german' && (
+          <TextField
+            name="minPassGrade"
+            type="number"
+            required
+            disabled={props.form.gradingSystem === ''}
+            {...props}
+          />
+        )}
       </Fields>
-      <p className="card-meta">
-        We store your grade as you enter it. Converting it to the German scale
-        comes later, and universities make the final decision.
-      </p>
+      <GermanGradeNote form={props.form} />
     </>
   );
 }

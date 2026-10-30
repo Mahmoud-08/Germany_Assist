@@ -15,13 +15,13 @@ describe('formToProfile', () => {
     const profile = formToProfile({
       ...EMPTY_FORM,
       university: '  Cairo University ',
-      gradingSystem: 'percentage',
-      gpa: '82.5',
+      gradingSystem: 'gpa_4',
+      gpa: '3.5',
     });
     expect(profile).toEqual({
       university: 'Cairo University',
-      gradingSystem: 'percentage',
-      gpa: 82.5,
+      gradingSystem: 'gpa_4',
+      gpa: 3.5,
     });
   });
 
@@ -41,6 +41,12 @@ describe('formToProfile', () => {
     expect(formToProfile({ ...EMPTY_FORM, gpa: 'abc' }).gpa).toBeUndefined();
   });
 
+  it('sends the pass mark as a number, and leaves it out when empty', () => {
+    const form = { ...EMPTY_FORM, gradingSystem: 'gpa_4', gpa: '3' };
+    expect(formToProfile({ ...form, minPassGrade: '2' }).minPassGrade).toBe(2);
+    expect(formToProfile(form)).not.toHaveProperty('minPassGrade');
+  });
+
   it('puts the instruction language under preferences', () => {
     const profile = formToProfile({
       ...EMPTY_FORM,
@@ -57,6 +63,7 @@ describe('profileToForm', () => {
       degree: 'BSc',
       gradingSystem: 'gpa_4',
       gpa: '3.2',
+      minPassGrade: '2',
       germanTest: 'testdaf',
       germanScore: '4',
       targetIntake: 'winter',

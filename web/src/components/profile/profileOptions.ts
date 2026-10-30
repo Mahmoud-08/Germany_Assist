@@ -16,7 +16,6 @@ export const GRADUATION_OPTIONS: Option[] = [
 ];
 
 export const GRADING_OPTIONS: Option[] = [
-  { value: 'percentage', label: 'Percentage (0 to 100)' },
   { value: 'gpa_4', label: 'GPA out of 4.0' },
   { value: 'german', label: 'German grade (1.0 best, 4.0 worst pass)' },
 ];
@@ -53,6 +52,7 @@ export const LABELS: Record<keyof ProfileForm, string> = {
   graduationDate: 'Graduation date',
   gradingSystem: 'Grading system',
   gpa: 'Grade',
+  minPassGrade: 'Lowest passing mark on your transcript',
   englishTest: 'English test',
   englishScore: 'English score',
   englishCefr: 'English level',
