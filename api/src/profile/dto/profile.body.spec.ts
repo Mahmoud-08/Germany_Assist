@@ -74,6 +74,7 @@ describe('ProfileBody', () => {
         gpa: 3.2,
         minPassGrade: 1,
         english: { test: 'ielts', score: 6.5, cefr: 'B2' },
+        taughtInEnglish: 'yes',
         german: { test: 'goethe', cefr: 'A2' },
         greStatus: 'no',
         targetIntake: 'winter',
@@ -99,9 +100,11 @@ describe('ProfileBody', () => {
       graduationStatus: 'dropped_out',
       targetIntake: 'spring',
       greStatus: 'maybe',
+      taughtInEnglish: 'perhaps',
       gradingSystem: 'letters',
     });
-    expect(messages).toHaveLength(4);
+    expect(messages).toHaveLength(5);
+    expect(messages.join()).toContain('taughtInEnglish must be one of');
     expect(messages.join()).toContain('graduated, final_year');
     expect(messages.join()).toContain('winter, summer');
   });

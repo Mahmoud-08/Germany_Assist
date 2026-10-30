@@ -33,7 +33,7 @@ import {
 const STEP_FIELDS = [
   ['degree', 'field', 'university', 'graduationStatus', 'graduationDate'],
   ['gradingSystem', 'gpa', 'minPassGrade'],
-  ['english', 'german', 'greStatus'],
+  ['english', 'taughtInEnglish', 'german', 'greStatus'],
   ['targetIntake', 'preferences'],
 ];
 const belongsTo = (step: number, field: string) =>

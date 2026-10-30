@@ -20,6 +20,7 @@ export interface ProfileForm {
   englishTest: string;
   englishScore: string;
   englishCefr: string;
+  taughtInEnglish: string;
   germanTest: string;
   germanScore: string;
   germanCefr: string;
@@ -40,6 +41,7 @@ export const EMPTY_FORM: ProfileForm = {
   englishTest: '',
   englishScore: '',
   englishCefr: '',
+  taughtInEnglish: '',
   germanTest: '',
   germanScore: '',
   germanCefr: '',
@@ -76,6 +78,7 @@ export function formToProfile(form: ProfileForm): Profile {
     gpa: number(form.gpa),
     minPassGrade: number(form.minPassGrade),
     english: certificate(form.englishTest, form.englishScore, form.englishCefr),
+    taughtInEnglish: text('taughtInEnglish'),
     german: certificate(form.germanTest, form.germanScore, form.germanCefr),
     greStatus: text('greStatus'),
     targetIntake: text('targetIntake'),
@@ -107,6 +110,7 @@ export function profileToForm(profile: Profile): ProfileForm {
     englishTest: str(profile.english?.test),
     englishScore: num(profile.english?.score),
     englishCefr: str(profile.english?.cefr),
+    taughtInEnglish: str(profile.taughtInEnglish),
     germanTest: str(profile.german?.test),
     germanScore: num(profile.german?.score),
     germanCefr: str(profile.german?.cefr),

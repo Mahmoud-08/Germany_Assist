@@ -287,6 +287,7 @@ export interface Profile {
   gpa?: number;
   minPassGrade?: number;
   english?: LanguageCertificate;
+  taughtInEnglish?: string; // yes / no / unknown: was the bachelor taught in English
   german?: LanguageCertificate;
   greStatus?: string;
   targetIntake?: string;
@@ -355,7 +356,7 @@ export type GermanGrade =
       nmin: number;
       minPassSource: 'student' | 'not_needed';
     }
-  | { germanGrade: null; reason: string };
+  | { germanGrade: null; reason: string; failed: boolean };
 
 export async function convertGrade(
   grade: { gradingSystem: string; gpa: number; minPassGrade?: number },

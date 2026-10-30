@@ -23,7 +23,9 @@ export type Conversion =
       // 'student' = their own pass mark, 'not_needed' = already a German grade.
       minPassSource: 'student' | 'not_needed';
     }
-  | { germanGrade: null; reason: string };
+  // failed = the degree itself is not passed (below the pass mark, or a German grade above 4.0).
+  // false = we just cannot convert yet (pass mark missing). Matching (GM-25) needs the difference.
+  | { germanGrade: null; reason: string; failed: boolean };
 
 // The KMK text says "es wird nicht gerundet": cut after one decimal. The tiny epsilon stops
 // a float error (2.4999999 for 2.5) from losing a whole step.
@@ -34,7 +36,11 @@ export function convertToGermanGrade(input: ConvertInput): Conversion {
 
   if (system === 'german') {
     return grade > 4
-      ? { germanGrade: null, reason: 'A German grade above 4.0 is a fail.' }
+      ? {
+          germanGrade: null,
+          reason: 'A German grade above 4.0 is a fail.',
+          failed: true,
+        }
       : {
           germanGrade: grade,
           nmax: 1,
@@ -49,18 +55,21 @@ export function convertToGermanGrade(input: ConvertInput): Conversion {
     return {
       germanGrade: null,
       reason: 'The lowest passing mark is needed to convert this grade.',
+      failed: false,
     };
   }
   if (nmin >= scale.nmax) {
     return {
       germanGrade: null,
       reason: 'The pass mark must be below the best grade.',
+      failed: false,
     };
   }
   if (grade < nmin) {
     return {
       germanGrade: null,
       reason: `The grade is below the pass mark (${nmin}), so it cannot be converted.`,
+      failed: true,
     };
   }
 

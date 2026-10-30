@@ -56,6 +56,13 @@ describe('formToProfile', () => {
   });
 });
 
+it('sends the English-taught answer at the top level, and leaves it out when empty', () => {
+  expect(
+    formToProfile({ ...EMPTY_FORM, taughtInEnglish: 'yes' }).taughtInEnglish,
+  ).toBe('yes');
+  expect(formToProfile(EMPTY_FORM)).not.toHaveProperty('taughtInEnglish');
+});
+
 describe('profileToForm', () => {
   it('round-trips with formToProfile', () => {
     const form = {
@@ -64,6 +71,7 @@ describe('profileToForm', () => {
       gradingSystem: 'gpa_4',
       gpa: '3.2',
       minPassGrade: '2',
+      taughtInEnglish: 'unknown',
       germanTest: 'testdaf',
       germanScore: '4',
       targetIntake: 'winter',

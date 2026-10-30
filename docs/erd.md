@@ -180,6 +180,9 @@ erDiagram
 
 - `UserProfile.grading_system` is `gpa_4` (0 to 4) or `german` (1.0 best to 5.0, 4.0 is the worst pass, for universities that already grade the German way); `gpa` is stored as entered. `certificates` is `{ english?: { test, score?, cefr? }, german?: { test, score?, cefr? } }`; tests are ielts, toefl_ibt, other (English) and goethe, telc, testdaf, dsh, other (German). Score scales are in `api/src/profile/profile.rules.ts` and still need checking against each test's official site. `cefr` uses the same key as `Requirement.value.cefr`. Profiles are validated by `POST /profile/validate` but not stored until accounts exist.
 
+- A `Requirement.value` of type `academic_background` may carry `acceptedFields`, a list of names from the profile's field list (`FIELDS`). The matching engine (GM-25) checks the student's field against it only when the row is `is_checkable`; free-text rows stay "check manually". No row uses it yet.
+- An `english_level` `value` may carry `moiAccepted: true`: the program takes a medium-of-instruction letter instead of an English test. The student's side is the profile answer `taughtInEnglish` (yes / no / unknown: was the bachelor taught in English), validated by `POST /profile/validate` and not stored yet; when profiles are stored it goes next to `certificates` (decide then). No row uses `moiAccepted` yet: set it only from the program's own page, with a quote.
+
 ## Not in this version
 
 A "verified by" field (GM-36, needs user accounts first), user accounts (Sprint 6), extraction candidates and review queue (Sprint 4 and 5), Arabic translations (Sprint 8), general cost-of-living content.
