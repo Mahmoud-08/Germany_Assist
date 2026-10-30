@@ -1,13 +1,24 @@
 // Input and output of the checklist engine (GM-19). Plain data in, plain data out.
 // The engine reads the content files' own types (StepItem, DocumentItem), so GM-20 can pass
 // the loaded content straight in.
-import { Content, DocumentItem, StepItem } from '../content/content.schema';
+import {
+  AnabinStatus,
+  Content,
+  DocumentItem,
+  StepItem,
+} from '../content/content.schema';
+
+// The engine reads only steps and documents; the universities list is resolved before it runs.
+export type EngineContent = Pick<Content, 'steps' | 'documents'>;
 
 export type ApplicationRoute = 'uni_assist' | 'direct' | 'unknown';
 
 // What we know about the student. A missing field means "not told us yet", never a guess.
 export interface ChecklistProfile {
   universityKind?: 'public' | 'private';
+  // anabin's rating of the student's university, looked up from the list by the service.
+  // Missing = the student picked 'other' or nothing: we do not know.
+  anabinStatus?: AnabinStatus;
 }
 
 // One shortlisted program, already reduced to the facts the engine needs.
@@ -25,7 +36,7 @@ export interface ChecklistProgram {
 export interface ChecklistInput {
   profile: ChecklistProfile;
   programs: ChecklistProgram[];
-  content: Content;
+  content: EngineContent;
 }
 
 // required    = the student needs it.
@@ -35,7 +46,10 @@ export type ItemStatus = 'required' | 'conditional';
 export interface ChecklistStep {
   step: StepItem;
   status: ItemStatus;
-  unknownFacts: 'university_kind'[]; // why it is conditional; empty when required
+  // why it is conditional; empty when required
+  unknownFacts: (
+    'university_kind' | 'university_status' | 'degree_in_anabin'
+  )[];
   neededBy: string[]; // program ids that cause it; empty = every student
 }
 

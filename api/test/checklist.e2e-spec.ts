@@ -81,6 +81,24 @@ describe('Checklist (e2e)', () => {
       programIds: [],
     }).expect(200);
     const body = res.body as ChecklistBody;
-    expect(body.steps.some((s) => s.status === 'conditional')).toBe(false);
+    // the ZAB step still depends on the university's anabin rating, which was not sent
+    const marked = body.steps.filter((s) => s.status === 'conditional');
+    expect(marked.map((s) => s.step.key)).toEqual(['a3_zab_statement']);
+  });
+
+  it('makes the ZAB step required for an H- university, by key only', async () => {
+    const res = await post({
+      profile: { university: 'akadimiyya_helwan' },
+      programIds: [],
+    }).expect(200);
+    const body = res.body as ChecklistBody;
+    const zab = body.steps.find((s) => s.step.key === 'a3_zab_statement');
+    expect(zab?.status).toBe('required');
+    // the student's own rating is never returned (the step's rule text may name h_minus)
+    expect(JSON.stringify(body)).not.toMatch(/anabinStatus|akadimiyya/i);
+  });
+
+  it('rejects a university key that is not in the list', async () => {
+    await post({ profile: { university: 'nope' }, programIds: [] }).expect(400);
   });
 });

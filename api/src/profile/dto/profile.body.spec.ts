@@ -18,7 +18,7 @@ function flatten(errors: ValidationError[], path = ''): string[] {
 const BASE = {
   degree: 'Bachelor of Science (BSc)',
   field: 'Computer Science (core)',
-  university: 'Cairo University',
+  university: 'cairo_university',
   graduationStatus: 'graduated',
   gradingSystem: 'percentage',
   gpa: 80,
@@ -66,7 +66,7 @@ describe('ProfileBody', () => {
       await check({
         degree: 'Bachelor of Science (BSc)',
         field: 'Computer Science (core)',
-        university: 'Cairo University',
+        university: 'cairo_university',
         graduationStatus: 'graduated',
         graduationDate: '2024-06-30',
         gradingSystem: 'gpa_4',
@@ -221,5 +221,19 @@ describe('ProfileBody', () => {
       preferences: { languageOfInstruction: 'french' },
     });
     expect(messages.join()).toContain('languageOfInstruction must be one of');
+  });
+});
+
+describe('ProfileBody university', () => {
+  it('accepts a listed university and "other"', async () => {
+    expect(await check({ university: 'cairo_university' })).toEqual([]);
+    expect(await check({ university: 'other' })).toEqual([]);
+  });
+
+  it('rejects free text, so the saved value is always a key', async () => {
+    const messages = await check({ university: 'Cairo University' });
+    expect(messages).toEqual([
+      'university: university must be one of the listed universities or other',
+    ]);
   });
 });

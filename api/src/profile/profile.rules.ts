@@ -8,6 +8,8 @@ import {
   ENGINEERING_AREAS,
   SPECIALTY_OTHER,
 } from '../programs/taxonomy';
+import { getContent } from '../content/content.loader';
+import { OTHER_UNIVERSITY } from '../content/content.schema';
 
 // What the student's bachelor's degree can be, as the exact text we store. A fixed list, so
 // matching never has to compare "BSc" with "B.Sc.". Needs the owner's review.
@@ -105,3 +107,10 @@ export function checkGraduationDate(
   }
   return null;
 }
+
+// The Egyptian universities the student can pick (GM-23b): the content file's keys, plus
+// 'other' for a university we do not list (its anabin status is then unknown).
+export const universityKeys = (): string[] => [
+  ...getContent().universities.map((u) => u.key),
+  OTHER_UNIVERSITY,
+];

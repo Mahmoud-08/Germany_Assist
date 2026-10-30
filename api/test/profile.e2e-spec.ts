@@ -10,7 +10,7 @@ import { configureApp } from './../src/app.setup';
 const BASE = {
   degree: 'Bachelor of Science (BSc)',
   field: 'Computer Science (core)',
-  university: 'Cairo University',
+  university: 'cairo_university',
   graduationStatus: 'graduated',
   gradingSystem: 'percentage',
   gpa: 80,
@@ -57,6 +57,28 @@ describe('Profile (e2e)', () => {
     expect(body.degrees).toContain('Bachelor of Science (BSc)');
     expect(body.fields).toContain('Mechanical Engineering');
     expect(body.fields).toContain('Other');
+  });
+
+  it('lists the universities by name and never sends the anabin rating', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/profile/options')
+      .expect(200);
+    const body = res.body as {
+      universities: Array<{ key: string; name: string }>;
+      otherUniversity: string;
+    };
+    expect(body.universities.map((u) => u.key)).toContain('cairo_university');
+    expect(body.otherUniversity).toBe('other');
+    expect(JSON.stringify(res.body)).not.toMatch(/h_plus|h_minus|status/);
+  });
+
+  it('answers 400 for a free-text university', async () => {
+    const res = await post({ ...BASE, university: 'Cairo University' }).expect(
+      400,
+    );
+    expect((res.body as { message: string[] }).message).toContain(
+      'university must be one of the listed universities or other',
+    );
   });
 
   it('accepts the required answers alone', async () => {
