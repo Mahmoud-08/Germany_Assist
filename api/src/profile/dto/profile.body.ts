@@ -6,8 +6,8 @@ import {
   IsOptional,
   IsString,
   Matches,
+  ValidateIf,
   ValidateNested,
-  registerDecorator,
 } from 'class-validator';
 import {
   GraduationStatus,
@@ -24,26 +24,12 @@ import {
   TESTS,
   checkGpa,
   checkGraduationDate,
+  checkMinPass,
   checkScore,
   testNames,
   universityKeys,
 } from '../profile.rules';
-
-// A rule that needs more than the one field: it also sees the whole object, and returns a
-// message (wrong) or null (fine). class-validator skips it when the field is left out
-// (@IsOptional), so a missing fact is never an error, only a wrong one.
-function Rule(check: (value: any, object: any) => string | null) {
-  return (target: object, propertyName: string) =>
-    registerDecorator({
-      name: 'profileRule',
-      target: target.constructor,
-      propertyName,
-      validator: {
-        validate: (value, args) => check(value, args?.object) === null,
-        defaultMessage: (args) => check(args?.value, args?.object) ?? '',
-      },
-    });
-}
+import { Rule } from './rule';
 
 // The student must answer these: matching cannot work without them. Everything else stays
 // optional, because a missing test or GRE is a normal "not yet", not a mistake.
@@ -160,6 +146,26 @@ export class ProfileBody {
           : null, // an unknown system is already reported on gradingSystem
   )
   gpa?: number;
+
+  // The pass mark on the student's transcript, needed to convert the grade (GM-24). Required for
+  // gpa_4 (faculties pass at different marks, so there is no safe default), not
+  // allowed for german (4.0 is fixed, see checkMinPass).
+  @ValidateIf(
+    (p: ProfileBody) =>
+      (!!p.gradingSystem && p.gradingSystem !== 'german') ||
+      p.minPassGrade !== undefined,
+  )
+  @IsDefined({
+    message:
+      'minPassGrade is required (the lowest passing mark on your transcript)',
+  })
+  @IsNumber({}, { message: 'minPassGrade must be a number' })
+  @Rule((minPass: number, p: ProfileBody) =>
+    p.gradingSystem && GRADING_SYSTEMS.includes(p.gradingSystem)
+      ? checkMinPass(p.gradingSystem, minPass)
+      : null,
+  )
+  minPassGrade?: number;
 
   @IsOptional()
   @ValidateNested()
