@@ -285,6 +285,7 @@ export interface Profile {
   graduationDate?: string; // YYYY-MM-DD
   gradingSystem?: string;
   gpa?: number;
+  minPassGrade?: number;
   english?: LanguageCertificate;
   german?: LanguageCertificate;
   greStatus?: string;
@@ -341,6 +342,31 @@ export async function postChecklist(
   if (response.status === 404) {
     throw new NotFoundError((await readError(response)).message);
   }
+  if (!response.ok) throw await readError(response);
+  return response.json();
+}
+
+// The grade on the German scale (api/src/profile/grade-conversion.ts). A grade below the pass
+// mark is a normal answer with germanGrade null and a reason, not an error.
+export type GermanGrade =
+  | {
+      germanGrade: number;
+      nmax: number;
+      nmin: number;
+      minPassSource: 'student' | 'not_needed';
+    }
+  | { germanGrade: null; reason: string };
+
+export async function convertGrade(
+  grade: { gradingSystem: string; gpa: number; minPassGrade?: number },
+  signal?: AbortSignal,
+): Promise<GermanGrade> {
+  const response = await fetch(`${API_URL}/profile/german-grade`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(grade),
+    signal,
+  });
   if (!response.ok) throw await readError(response);
   return response.json();
 }

@@ -12,6 +12,7 @@ import {
   TestsStep,
   PreferencesStep,
 } from '../components/profile/ProfileSteps';
+import { GermanGradeNote } from '../components/profile/GermanGradeNote';
 import {
   LABELS,
   optionLabel,
@@ -31,7 +32,7 @@ import {
 // ('gpa', 'english.score') is one of these, so a missing answer on a LATER screen never blocks Next.
 const STEP_FIELDS = [
   ['degree', 'field', 'university', 'graduationStatus', 'graduationDate'],
-  ['gradingSystem', 'gpa'],
+  ['gradingSystem', 'gpa', 'minPassGrade'],
   ['english', 'german', 'greStatus'],
   ['targetIntake', 'preferences'],
 ];
@@ -74,7 +75,12 @@ export function ProfilePage() {
   }, [attempt]);
 
   function set(key: keyof ProfileForm, value: string) {
-    setForm((f) => ({ ...f, [key]: value }));
+    // A pass mark belongs to one grading system (60 means nothing on a 4.0 scale): start over.
+    setForm((f) => ({
+      ...f,
+      [key]: value,
+      ...(key === 'gradingSystem' ? { minPassGrade: '' } : {}),
+    }));
     setJustSaved(false);
   }
 
@@ -194,6 +200,7 @@ export function ProfilePage() {
                 ))}
               </dl>
             )}
+            <GermanGradeNote form={form} />
           </>
         )}
 

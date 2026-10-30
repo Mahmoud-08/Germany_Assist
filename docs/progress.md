@@ -1,6 +1,13 @@
 # Progress
 
-Last updated: 2026-10-30 (GM-23b committed on its branch)
+Last updated: 2026-10-30 (GM-24 coded, not committed)
+
+## GM-24 Grade converter (branch `feat/gm-24-grade-converter`, cut from main; not committed yet)
+- Percentage grading removed on request: systems are GPA out of 4.0 and German only.
+- `convertToGermanGrade` (modified Bavarian formula, truncated to 1 decimal) in `api/src/profile/grade-conversion.ts`; `POST /profile/german-grade`; `minPassGrade` in the profile (the lowest passing mark: required for GPA out of 4.0, rejected for the German scale, no defaults). The Grades screen has a pass-mark field and a note with the converted grade and the disclaimer; the Review screen shows the same note.
+- 137 API unit tests, 12 profile e2e tests, 31 web tests pass; lint and build pass. Driven in real Chrome (2026-10-30, headless script in the scratchpad, not committed, 14 checks pass): dropdown has no percentage, pass mark required for GPA and hidden for German, note shows 2.5 / 1.0 / below-pass-mark, Next blocked without a pass mark, switching system clears it, review screen, save and refresh, old percentage profile shows as unanswered. Owner still to repeat it by hand (steps in the chat).
+- **Open, owner:** check the formula against the KMK text; Egyptian pass marks per faculty (we hold none: the student enters it); whether other grading scales exist (percentage was removed; only 4.0 and German remain).
+- Not done: using the converted grade in matching (GM-25), per-university conversion tables, saving the converted grade.
 
 ## GM-23b Egyptian universities list (branch `feat/gm-23b-egypt-universities`, cut from the GM-23 branch)
 - `api/content/universities.yaml` (92 universities, generated once from the latest CSV, each with a source and checked date 2026-10-30). Loader and schema read it; `GET /profile/options` sends key and names only; `university` in the profile must be a listed key or `other`; `POST /checklist` takes `profile.university` and the service looks up the anabin rating. Step a3 has `when.required_if_anabin_status: [h_minus]`. The form has a dropdown; the checklist page sends the saved key; the badge on conditional steps says why.

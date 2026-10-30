@@ -12,8 +12,9 @@ const BASE = {
   field: 'Computer Science (core)',
   university: 'cairo_university',
   graduationStatus: 'graduated',
-  gradingSystem: 'percentage',
-  gpa: 80,
+  gradingSystem: 'gpa_4',
+  gpa: 3,
+  minPassGrade: 1,
 };
 
 describe('Profile (e2e)', () => {
@@ -41,6 +42,7 @@ describe('Profile (e2e)', () => {
     const profile = {
       ...BASE,
       gradingSystem: 'gpa_4',
+      minPassGrade: 1,
       gpa: 3.2,
       english: { test: 'ielts', score: 6.5 },
       targetIntake: 'winter',
@@ -96,6 +98,7 @@ describe('Profile (e2e)', () => {
     const res = await post({
       ...BASE,
       gradingSystem: 'gpa_4',
+      minPassGrade: 1,
       gpa: 7,
       english: { test: 'ielts', score: 11 },
     }).expect(400);
@@ -109,5 +112,64 @@ describe('Profile (e2e)', () => {
 
   it('rejects an unknown field', async () => {
     await post({ ...BASE, nickname: 'Sam' }).expect(400);
+  });
+
+  describe('POST /profile/german-grade', () => {
+    const convert = (body: unknown) =>
+      request(app.getHttpServer())
+        .post('/profile/german-grade')
+        .send(body as object);
+
+    it('converts a GPA with the pass mark the student gives', async () => {
+      const res = await convert({
+        gradingSystem: 'gpa_4',
+        gpa: 3,
+        minPassGrade: 2,
+      }).expect(200);
+      expect(res.body).toMatchObject({
+        germanGrade: 2.5,
+        nmin: 2,
+        minPassSource: 'student',
+      });
+    });
+
+    it('passes a German grade through without a pass mark', async () => {
+      const res = await convert({ gradingSystem: 'german', gpa: 1.7 }).expect(
+        200,
+      );
+      expect(res.body).toMatchObject({
+        germanGrade: 1.7,
+        minPassSource: 'not_needed',
+      });
+    });
+
+    it('answers 200 with a reason for a grade below the pass mark', async () => {
+      const res = await convert({
+        gradingSystem: 'gpa_4',
+        gpa: 1.5,
+        minPassGrade: 2,
+      }).expect(200);
+      expect(res.body).toMatchObject({ germanGrade: null });
+      expect((res.body as { reason: string }).reason).toContain('pass mark');
+    });
+
+    it('answers 400 for a missing or out-of-range answer', async () => {
+      await convert({}).expect(400);
+      await convert({ gradingSystem: 'gpa_4', gpa: 7, minPassGrade: 1 }).expect(
+        400,
+      );
+      await convert({ gradingSystem: 'gpa_4', gpa: 3 }).expect(400); // pass mark required
+      await convert({ gradingSystem: 'percentage', gpa: 80 }).expect(400); // no such system
+      await convert({
+        gradingSystem: 'german',
+        gpa: 2,
+        minPassGrade: 4,
+      }).expect(400);
+      await convert({
+        gradingSystem: 'gpa_4',
+        gpa: 3,
+        minPassGrade: 4,
+      }).expect(400);
+    });
   });
 });

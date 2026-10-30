@@ -30,13 +30,22 @@ export const FIELDS = [
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 
 // How the student's grade is written. Conversion to the German grade is GM-24.
-export const GRADING_SYSTEMS = ['percentage', 'gpa_4', 'german'] as const;
+export const GRADING_SYSTEMS = ['gpa_4', 'german'] as const;
 export type GradingSystem = (typeof GRADING_SYSTEMS)[number];
 
 export const GPA_RANGE: Record<GradingSystem, { min: number; max: number }> = {
-  percentage: { min: 0, max: 100 },
   gpa_4: { min: 0, max: 4 },
   german: { min: 1, max: 5 }, // 1.0 is best, 4.0 worst pass, above 4.0 fail
+};
+
+// Best possible grade (nmax) per system. The lowest passing grade (nmin) is NOT stored: Egyptian
+// faculties differ (a 4.0 GPA may pass at 1.0 or 2.0) and no
+// official Egypt-wide figure was found, so the student must give it (GM-24, owner decision).
+export const GRADE_SCALES: Record<
+  Exclude<GradingSystem, 'german'>,
+  { nmax: number }
+> = {
+  gpa_4: { nmax: 4 },
 };
 
 export const LANGUAGES = ['english', 'german'] as const;
@@ -90,6 +99,22 @@ export function checkGpa(system: GradingSystem, gpa: number): string | null {
   const { min, max } = GPA_RANGE[system];
   return gpa < min || gpa > max
     ? `gpa must be between ${min} and ${max} for ${system}`
+    : null;
+}
+
+// The student's own pass mark. It must sit inside the scale and below the best grade, or the
+// formula would divide by zero. 'german' has no pass mark to give (4.0 is fixed).
+export function checkMinPass(
+  system: GradingSystem,
+  minPass: number,
+): string | null {
+  if (system === 'german') {
+    return 'minPassGrade is not used with the german grading system';
+  }
+  const { min } = GPA_RANGE[system];
+  const { nmax } = GRADE_SCALES[system];
+  return minPass < min || minPass >= nmax
+    ? `minPassGrade must be at least ${min} and below ${nmax} for ${system}`
     : null;
 }
 

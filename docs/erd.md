@@ -178,7 +178,7 @@ erDiagram
 - Steps and documents are written in `api/content/*.yaml` and synced into the database by `npm run import:content`, matched by `key`. The key never changes once chosen; renaming it deletes the old row and creates a new one.
 - JSONB is used in: `Program.extra`, `Requirement.value`, `Step.details`, `Document.details`, `UserProfile.certificates`, `UserProfile.preferences`.
 
-- `UserProfile.grading_system` is `percentage` (0 to 100), `gpa_4` (0 to 4) or `german` (1.0 best to 5.0, 4.0 is the worst pass, for universities that already grade the German way); `gpa` is stored as entered. `certificates` is `{ english?: { test, score?, cefr? }, german?: { test, score?, cefr? } }`; tests are ielts, toefl_ibt, other (English) and goethe, telc, testdaf, dsh, other (German). Score scales are in `api/src/profile/profile.rules.ts` and still need checking against each test's official site. `cefr` uses the same key as `Requirement.value.cefr`. Profiles are validated by `POST /profile/validate` but not stored until accounts exist.
+- `UserProfile.grading_system` is `gpa_4` (0 to 4) or `german` (1.0 best to 5.0, 4.0 is the worst pass, for universities that already grade the German way); `gpa` is stored as entered. `certificates` is `{ english?: { test, score?, cefr? }, german?: { test, score?, cefr? } }`; tests are ielts, toefl_ibt, other (English) and goethe, telc, testdaf, dsh, other (German). Score scales are in `api/src/profile/profile.rules.ts` and still need checking against each test's official site. `cefr` uses the same key as `Requirement.value.cefr`. Profiles are validated by `POST /profile/validate` but not stored until accounts exist.
 
 ## Not in this version
 
