@@ -4,7 +4,7 @@ Guide app for Egyptian students applying to Master's programs in Germany: find p
 
 - v1 scope: Master's only, students in Egypt, CS and engineering programs (DAAD subject group "Engineering Sciences" plus the "Computer Science" subject). Goal is to cover all of them, shown as unverified until a human has checked them.
 - Stack: NestJS (`api/`), React + Vite + TypeScript (`web/`), worker (`worker/`, later), PostgreSQL + pgvector, Prisma, Claude API.
-- Repo: monorepo `api/`, `web/`, `worker/`, `docs/`. Windows, PowerShell, Node 24. Docker Desktop is installed; the database runs from `compose.yaml` on port 5433 (native Windows Postgres already uses 5432).
+- Repo: monorepo `api/`, `web/`, `worker/`, `docs/`. Windows, PowerShell, Node 24. Docker Desktop is installed; the database runs from `compose.yaml` on port 15433 (native Windows Postgres uses 5432, and Windows reserves 5433 to 5532 at times).
 - Read first: `docs/progress.md` (where we are), `docs/decisions.md` (why), `docs/erd.md` (data model), the sprint board PDF in `docs/` (tickets GM-xx), `docs/spec.md`.
 
 ## How to work with me (most important)

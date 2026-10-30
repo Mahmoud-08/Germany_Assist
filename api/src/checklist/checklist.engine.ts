@@ -32,6 +32,16 @@ function selectStep(
     }
   }
 
+  if (when?.required_if_anabin_status) {
+    const status = profile.anabinStatus;
+    if (status === undefined) {
+      unknownFacts.push('university_status');
+    } else if (!when.required_if_anabin_status.includes(status)) {
+      // Rated, but the rating alone does not settle it: the student's degree decides (step a2).
+      unknownFacts.push('degree_in_anabin');
+    }
+  }
+
   if (when?.route || when?.language_test) {
     const causing = programs.filter(
       (p) =>

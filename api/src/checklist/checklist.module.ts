@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { loadContent } from '../content/content.loader';
+import { getContent } from '../content/content.loader';
 import { ChecklistController } from './checklist.controller';
 import { ChecklistService } from './checklist.service';
 import { CONTENT } from './checklist.tokens';
@@ -10,7 +10,7 @@ import { CONTENT } from './checklist.tokens';
   controllers: [ChecklistController],
   providers: [
     ChecklistService,
-    { provide: CONTENT, useFactory: () => loadContent() },
+    { provide: CONTENT, useFactory: () => getContent() },
   ],
 })
 export class ChecklistModule {}

@@ -2,12 +2,10 @@ import { Type } from 'class-transformer';
 import {
   IsDefined,
   IsIn,
-  IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
   Matches,
-  MaxLength,
   ValidateNested,
   registerDecorator,
 } from 'class-validator';
@@ -28,6 +26,7 @@ import {
   checkGraduationDate,
   checkScore,
   testNames,
+  universityKeys,
 } from '../profile.rules';
 
 // A rule that needs more than the one field: it also sees the whole object, and returns a
@@ -104,16 +103,6 @@ export class ProfilePreferencesBody {
   languageOfInstruction?: (typeof LANGUAGE_FILTERS)[number];
 }
 
-const text = (name: string) => [
-  IsString({ message: `${name} must be text` }),
-  IsNotEmpty({ message: `${name} must not be empty` }),
-  MaxLength(100, { message: `${name} must be at most 100 characters` }),
-];
-const apply =
-  (...decorators: PropertyDecorator[]) =>
-  (target: object, key: string) =>
-    decorators.forEach((d) => d(target, key));
-
 // The rules for POST /profile/validate: what the intake form (GM-23) collects and what
 // matching (GM-25) reads. Degree, field, university, graduation status, grading system and
 // grade are required; the rest is optional, because a missing fact is "unknown" and never
@@ -127,8 +116,15 @@ export class ProfileBody {
   @IsIn(FIELDS, { message: `field must be one of: ${FIELDS.join(', ')}` })
   field?: (typeof FIELDS)[number];
 
+  // A key from the universities list, or 'other'. The list is read when the request is checked,
+  // so a key we removed is rejected and the student picks again.
   @required('university')
-  @apply(...text('university'))
+  @IsString({ message: 'university must be text' })
+  @Rule((key: string) =>
+    universityKeys().includes(key)
+      ? null
+      : 'university must be one of the listed universities or other',
+  )
   university?: string;
 
   @required('graduationStatus')

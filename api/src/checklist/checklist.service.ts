@@ -38,8 +38,14 @@ export class ChecklistService {
     const byId = new Map(rows.map((r) => [r.id, r]));
     const programs = programIds.map((id) => toChecklistProgram(byId.get(id)!));
 
+    // The client sends the university key; the rating is looked up here and never leaves the
+    // backend. 'other' or a missing key finds nothing, so the status stays unknown.
+    const anabinStatus = this.content.universities.find(
+      (u) => u.key === profile.university,
+    )?.status;
+
     const checklist = buildChecklist({
-      profile,
+      profile: { universityKind: profile.universityKind, anabinStatus },
       programs,
       content: this.content,
     });

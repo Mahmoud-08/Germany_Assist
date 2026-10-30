@@ -8,6 +8,7 @@ import {
 import { ChecklistDocumentItem } from '../components/ChecklistDocumentItem';
 import { ChecklistStepItem } from '../components/ChecklistStepItem';
 import { groupByPhase } from '../lib/groupByPhase';
+import { useProfile } from '../lib/profile';
 import { useShortlist } from '../lib/shortlist';
 
 // The answer for ONE request. `key` says which request it belongs to (same idea as the other pages).
@@ -20,17 +21,19 @@ interface Result {
 
 export function ChecklistPage() {
   const shortlist = useShortlist();
+  const university = useProfile().university; // a key from the list, or undefined
 
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const programIds = shortlist.ids;
   // Any change to what we send (or Retry) makes a new request key.
-  const key = `${programIds.join(',')}|${attempt}`;
+  const key = `${programIds.join(',')}|${university ?? ''}|${attempt}`;
 
   useEffect(() => {
     const controller = new AbortController();
-    // No profile yet (GM-22), so the university type is unknown and both stamp steps show.
-    postChecklist({}, programIds, controller.signal)
+    // Only the university key is sent. Both stamp steps still show for everyone (we do not
+    // classify universities); the key lets the API settle the ZAB step.
+    postChecklist({ university }, programIds, controller.signal)
       .then((checklist) => setResult({ key, checklist }))
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
@@ -44,7 +47,7 @@ export function ChecklistPage() {
       });
     return () => controller.abort();
     // programIds is part of `key`; the array itself changes identity only when the list changes.
-  }, [key, programIds]);
+  }, [key, programIds, university]);
 
   const loading = result?.key !== key;
   const checklist = !loading ? result?.checklist : undefined;

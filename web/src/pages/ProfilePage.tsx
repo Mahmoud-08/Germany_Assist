@@ -12,7 +12,11 @@ import {
   TestsStep,
   PreferencesStep,
 } from '../components/profile/ProfileSteps';
-import { LABELS, optionLabel } from '../components/profile/profileOptions';
+import {
+  LABELS,
+  optionLabel,
+  universityOptions,
+} from '../components/profile/profileOptions';
 import {
   clearProfile,
   EMPTY_FORM,
@@ -55,6 +59,11 @@ export function ProfilePage() {
     getProfileOptions(controller.signal)
       .then((o) => {
         setOptions(o);
+        // A university saved before the list existed (free text) is not a key: ask again.
+        const known = universityOptions(o).map((u) => u.value);
+        setForm((f) =>
+          known.includes(f.university) ? f : { ...f, university: '' },
+        );
         setOptionsError(null);
       })
       .catch((e: unknown) => {
@@ -174,7 +183,13 @@ export function ProfilePage() {
                 {answered.map((key) => (
                   <div key={key}>
                     <dt>{LABELS[key]}</dt>
-                    <dd>{optionLabel(key, form[key])}</dd>
+                    <dd>
+                      {key === 'university' && options
+                        ? (universityOptions(options).find(
+                            (u) => u.value === form.university,
+                          )?.label ?? form.university)
+                        : optionLabel(key, form[key])}
+                    </dd>
                   </div>
                 ))}
               </dl>

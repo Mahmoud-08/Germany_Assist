@@ -167,3 +167,50 @@ describe('the real content files', () => {
     expect(content.documents.length).toBeGreaterThan(0);
   });
 });
+
+describe('universities', () => {
+  const uni = (key: string, extra = '') => `
+  - key: ${key}
+    name: Uni ${key}
+    anabin_name: Anabin ${key}
+    status: h_plus
+    kind: state${extra}${source}`;
+  const list = (...items: string[]) => `universities:${items.join('')}`;
+  const parse = (text: string) => () =>
+    parseContent(steps(step('a')), noDocuments, text);
+
+  it('accepts a list and fills the defaults', () => {
+    const content = parseContent(
+      steps(step('a')),
+      noDocuments,
+      list(uni('one')),
+    );
+    expect(content.universities[0].former_names).toEqual([]);
+    expect(content.universities[0].name_ar).toBeUndefined();
+  });
+
+  it('rejects an unknown status', () => {
+    const bad = uni('one').replace('h_plus', 'h_maybe');
+    expect(parse(list(bad))).toThrow(/universities\.0\.status/);
+  });
+
+  it('rejects a duplicate key and the reserved key "other"', () => {
+    expect(parse(list(uni('one'), uni('one')))).toThrow(/duplicate key "one"/);
+    expect(parse(list(uni('other')))).toThrow(/"other" is reserved/);
+  });
+
+  it("rejects a former name that is another university's name", () => {
+    const renamed = uni('two', '\n    former_names: ["Uni one"]');
+    expect(parse(list(uni('one'), renamed))).toThrow(/former name "Uni one"/);
+  });
+
+  it('are valid in the real file, with a source on every entry', () => {
+    const { universities } = loadContent(
+      join(__dirname, '..', '..', 'content'),
+    );
+    expect(universities.length).toBeGreaterThan(80);
+    expect(universities.every((u) => u.source.checked_at)).toBe(true);
+    const capital = universities.find((u) => u.key === 'capital_university');
+    expect(capital?.former_names).toContain('Helwan University');
+  });
+});

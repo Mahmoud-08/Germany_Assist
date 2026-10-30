@@ -77,4 +77,16 @@ describe('ChecklistService', () => {
     expect(result.notes).toEqual([]);
     expect(result.steps.length).toBeGreaterThan(0);
   });
+  it('looks up the anabin rating from the university key', async () => {
+    const withUni = (university?: string) =>
+      ({ profile: { university }, programIds: [] }) as BuildChecklistBody;
+    const status = async (university?: string) => {
+      const r = await service.build(withUni(university));
+      return r.steps.find((s) => s.step.key === 'a3_zab_statement')!.status;
+    };
+    expect(await status('akadimiyya_helwan')).toBe('required'); // H-
+    expect(await status('cairo_university')).toBe('conditional'); // H+
+    expect(await status('other')).toBe('conditional');
+    expect(await status(undefined)).toBe('conditional');
+  });
 });

@@ -1,7 +1,11 @@
-import { Content, DocumentItem, StepItem } from '../content/content.schema';
+import {
+  AnabinStatus,
+  DocumentItem,
+  StepItem,
+} from '../content/content.schema';
 import { loadContent } from '../content/content.loader';
 import { buildChecklist } from './checklist.engine';
-import { ChecklistProgram } from './checklist.types';
+import { ChecklistProgram, EngineContent } from './checklist.types';
 
 const source = {
   url: 'https://example.org',
@@ -44,7 +48,7 @@ const program = (
 });
 
 const run = (
-  content: Content,
+  content: EngineContent,
   programs: ChecklistProgram[] = [],
   universityKind?: 'public' | 'private',
 ) => buildChecklist({ profile: { universityKind }, programs, content });
@@ -103,7 +107,7 @@ describe('buildChecklist ordering', () => {
 });
 
 describe('buildChecklist depends_on_any', () => {
-  const content: Content = {
+  const content: EngineContent = {
     steps: [
       step('pub', { when: { university_kind: 'public' } }),
       step('priv', { when: { university_kind: 'private' } }),
@@ -130,7 +134,7 @@ describe('buildChecklist depends_on_any', () => {
 });
 
 describe('buildChecklist programs', () => {
-  const content: Content = {
+  const content: EngineContent = {
     steps: [
       step('base'),
       step('standard', { when: { route: ['uni_assist'] } }),
@@ -189,7 +193,7 @@ describe('buildChecklist programs', () => {
 });
 
 describe('buildChecklist documents', () => {
-  const content: Content = {
+  const content: EngineContent = {
     steps: [
       step('stamp'),
       step('vpd', { when: { route: ['uni_assist'] } }),
@@ -306,5 +310,34 @@ describe('buildChecklist with the real Egypt content', () => {
     expect(keys).toContain('v1_visa_appointment');
     expect(keys).not.toContain('u1_uni_assist_standard');
     expect(keys).not.toContain('l1_language_test');
+  });
+});
+
+describe('ZAB step and the anabin rating of the university (GM-23b)', () => {
+  const content = loadContent();
+  const zab = (anabinStatus?: AnabinStatus) =>
+    buildChecklist({
+      profile: { anabinStatus },
+      programs: [],
+      content,
+    }).steps.find((s) => s.step.key === 'a3_zab_statement')!;
+
+  it('is required for an H- university', () => {
+    expect(zab('h_minus').status).toBe('required');
+  });
+
+  it.each(['h_plus', 'h_plus_minus'] as const)(
+    'stays conditional on the degree for %s',
+    (status) => {
+      const s = zab(status);
+      expect(s.status).toBe('conditional');
+      expect(s.unknownFacts).toEqual(['degree_in_anabin']);
+    },
+  );
+
+  it('stays conditional when the university is unknown', () => {
+    const s = zab(undefined);
+    expect(s.status).toBe('conditional');
+    expect(s.unknownFacts).toEqual(['university_status']);
   });
 });
