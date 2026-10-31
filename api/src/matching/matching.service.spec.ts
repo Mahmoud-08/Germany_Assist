@@ -21,6 +21,8 @@ const row = (name: string, over: Record<string, unknown> = {}) => ({
   startTerms: ['winter'],
   durationSemesters: 4,
   verificationStatus: 'unverified',
+  requirementsCheckedAt: null as Date | null,
+  requirementsSources: [] as string[],
   university: { id: 'u1', name: 'Uni', city: 'Bonn', type: 'university' },
   requirements: [] as unknown[],
   ...over,
@@ -136,6 +138,37 @@ describe('MatchingService', () => {
     expect(result.groups.partially_eligible.map((i) => i.program.name)).toEqual(
       ['German'],
     );
+  });
+
+  it('treats a fully checked program as complete and sends the evidence', async () => {
+    const checkedAt = new Date('2026-10-30');
+    const sources = [
+      'https://example.org/program',
+      'https://example.org/rules.pdf',
+    ];
+    rows = [
+      row('Checked', {
+        requirementsCheckedAt: checkedAt,
+        requirementsSources: sources,
+      }),
+      row('Summary only'),
+    ];
+    const { groups } = await service.match(student);
+
+    // No rows at all: the checked one has nothing required, so every rule is met.
+    expect(groups.eligible.map((i) => i.program.name)).toEqual(['Checked']);
+    expect(groups.eligible[0].requirementsCheck).toEqual({
+      checkedAt,
+      sources,
+    });
+    expect(groups.eligible[0].reasons.map((r) => r.code)).toEqual(
+      Array(5).fill('not_listed'),
+    );
+    // Only the DAAD summary was read: nothing is assumed.
+    expect(groups.partially_eligible.map((i) => i.program.name)).toEqual([
+      'Summary only',
+    ]);
+    expect(groups.partially_eligible[0].requirementsCheck).toBeNull();
   });
 
   it('reports no hidden programs when there are no preferences', async () => {

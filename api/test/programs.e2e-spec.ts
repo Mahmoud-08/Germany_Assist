@@ -213,6 +213,17 @@ describe('Programs (e2e)', () => {
       });
     });
 
+    it('says whether the full requirement list was read (not yet, for the seeded programs)', async () => {
+      const res = await get(`/programs/${await idOf('Brandenburg')}`).expect(
+        200,
+      );
+      // Same trust rule as everywhere: no date means nobody has read the full list.
+      expect(res.body).toMatchObject({
+        requirementsCheckedAt: null,
+        requirementsSources: [],
+      });
+    });
+
     it('does not leak internal source fields', async () => {
       const res = await get(`/programs/${await idOf('Brandenburg')}`).expect(
         200,

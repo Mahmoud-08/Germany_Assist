@@ -18,6 +18,7 @@ const BASE = {
 
 interface Item {
   program: { id: string; name: string; university: { name: string } };
+  requirementsCheck: { checkedAt: string; sources: string[] } | null;
   reasons: Array<{ rule: string; code: string; source?: { url: string } }>;
 }
 interface MatchBody {
@@ -85,6 +86,11 @@ describe('Matching (e2e)', () => {
     expect(body.hiddenByPreferences).toBe(0);
     for (const item of items) {
       expect(item.reasons.length).toBeGreaterThan(0);
+    }
+    // Nothing in the seed is marked fully checked yet, so nothing is assumed "not required".
+    for (const item of items) {
+      expect(item.requirementsCheck).toBeNull();
+      expect(item.reasons.map((r) => r.code)).not.toContain('not_listed');
     }
     // At least one reason is backed by a source quote (the trust rule).
     expect(items.some((i) => i.reasons.some((r) => r.source?.url))).toBe(true);

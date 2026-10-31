@@ -159,6 +159,9 @@ export interface ProgramDetail {
   durationSemesters: number | null;
   officialUrl: string | null;
   verificationStatus: VerificationStatus;
+  // Set when someone read the program's FULL requirement list (GM-26b); null = only the DAAD summary.
+  requirementsCheckedAt: string | null;
+  requirementsSources: string[];
   extra: Record<string, unknown> | null;
   university: {
     id: string;
@@ -365,6 +368,8 @@ export interface MatchReason {
 export interface MatchItem {
   status: Eligibility;
   fieldFit: FieldFit;
+  // null = the full requirement list was not read, so anything it doesn't state stays unknown.
+  requirementsCheck: { checkedAt: string; sources: string[] } | null;
   program: ProgramListItem;
   reasons: MatchReason[];
 }

@@ -48,6 +48,10 @@ export interface MatchProgram {
   category: string | null;
   specialties: string[];
   requirements: MatchRequirement[];
+  // True when someone read the program's FULL requirement list (not only the DAAD summary). Then
+  // a requirement with no row is "not required". False: no row stays unknown. Optional so
+  // programs that were never checked need no value.
+  requirementsComplete?: boolean;
 }
 
 export type RuleName = 'english' | 'german' | 'gpa' | 'gre' | 'degree_field';
@@ -60,6 +64,7 @@ export type ReasonCode =
   // the same for every rule
   | 'not_stated' // no row, or the program's status is unknown
   | 'not_required' // the program says it is not required
+  | 'not_listed' // the full requirement list does not mention it, so it is not required
   | 'check_manually' // required, but free text that we never evaluate
   | 'cannot_compare' // required, but the row is not in a form we can compare
   // language

@@ -52,6 +52,8 @@ const detailSelect = {
   durationSemesters: true,
   officialUrl: true,
   verificationStatus: true,
+  requirementsCheckedAt: true,
+  requirementsSources: true,
   extra: true,
   university: {
     select: { id: true, name: true, city: true, website: true, type: true },

@@ -56,7 +56,17 @@ async function main() {
       },
     });
 
-    const { quote, ...programFields } = p.program;
+    const { quote, requirementsCheck, ...programFields } = p.program;
+    // Trust rule: "fully checked" must say what was read, and when.
+    if (
+      requirementsCheck &&
+      (requirementsCheck.sources.length === 0 ||
+        Number.isNaN(Date.parse(requirementsCheck.checkedAt)))
+    ) {
+      throw new Error(
+        `${p.program.name}: requirementsCheck needs a valid checkedAt date and at least one source`,
+      );
+    }
     const topics = deriveTopics(programFields);
     if (topics.unmapped.length > 0) {
       console.warn(
@@ -71,6 +81,10 @@ async function main() {
         category: topics.category,
         specialties: topics.specialties,
         // verificationStatus stays at its default: unverified
+        requirementsCheckedAt: requirementsCheck
+          ? new Date(requirementsCheck.checkedAt)
+          : null,
+        requirementsSources: requirementsCheck?.sources ?? [],
         university: { connect: { id: university.id } },
         source: source(quote),
         fees: {

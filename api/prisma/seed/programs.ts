@@ -30,6 +30,11 @@ export interface SeedProgram {
     durationSemesters: number;
     officialUrl: string;
     extra: Record<string, unknown>;
+    // Add ONLY when someone read the program's full requirement list (program page, admissions
+    // page, regulations PDF, uni-assist...), not just the DAAD summary. checkedAt is the day it
+    // was read ('YYYY-MM-DD'), sources are the pages. Then a requirement the list does not
+    // mention counts as "not required" in matching (GM-26b). No entry means not fully checked.
+    requirementsCheck?: { checkedAt: string; sources: string[] };
   } & Cited;
   // DAAD detail page the quotes come from
   sourceUrl: string;

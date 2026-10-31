@@ -578,3 +578,60 @@ describe('matchProgram on the seeded programs', () => {
     });
   });
 });
+
+// GM-26b: a requirement the program's FULL list does not mention is "not required".
+describe('requirementsComplete', () => {
+  const checked = (rows: MatchRequirement[] = []) =>
+    program(rows, { requirementsComplete: true });
+  const RULES: RuleName[] = ['english', 'german', 'gpa', 'gre', 'degree_field'];
+
+  it('a checked program with no rows meets every rule, with no source', () => {
+    const result = matchProgram(student, checked());
+    for (const rule of RULES) {
+      expect(reasons(result, rule)).toEqual([
+        expect.objectContaining({ outcome: 'met', code: 'not_listed' }),
+      ]);
+      expect(reasons(result, rule)[0].source).toBeUndefined();
+    }
+    expect(result.status).toBe('eligible');
+  });
+
+  it('the same program not checked (or flag false) stays unknown', () => {
+    for (const p of [program(), program([], { requirementsComplete: false })]) {
+      const result = matchProgram(student, p);
+      for (const rule of RULES)
+        expect(codes(result, rule)).toEqual(['not_stated']);
+      expect(result.status).toBe('partially_eligible');
+    }
+  });
+
+  it('a row the researcher entered as unknown stays unknown', () => {
+    const result = matchProgram(
+      student,
+      checked([req('english_level', 'unknown', { value: ielts6 })]),
+    );
+    expect(codes(result, 'english')).toEqual(['not_stated']);
+    expect(codes(result, 'gre')).toEqual(['not_listed']);
+    expect(result.status).toBe('partially_eligible');
+  });
+
+  it('a row that is listed is still judged on its own', () => {
+    const result = matchProgram(
+      student, // German grade 2.5
+      checked([req('gpa', 'yes', { value: { worstAllowedGermanGrade: 2.0 } })]),
+    );
+    expect(codes(result, 'gpa')).toEqual(['gpa_too_low']);
+    expect(codes(result, 'gre')).toEqual(['not_listed']);
+    expect(result.status).toBe('not_eligible');
+  });
+
+  it('a failed degree is still not eligible on a checked program', () => {
+    const result = matchProgram({ ...student, gpa: 1.5 }, checked());
+    expect(codes(result, 'gpa')).toEqual(['degree_failed']);
+    expect(result.status).toBe('not_eligible');
+  });
+
+  it('does not change how close the field is', () => {
+    expect(matchProgram(student, checked()).fieldFit).toBe('same_specialty');
+  });
+});

@@ -6,6 +6,8 @@
 //   any not_met  -> not_eligible
 //   all met      -> eligible
 //   anything else -> partially_eligible   (unknown stays unknown, it is never turned into met)
+// The one exception (GM-26b): a requirement with no row is "not required" when the program's FULL
+// requirement list was read (`requirementsComplete`). An explicit unknown row stays unknown.
 import { z } from 'zod';
 import {
   CS_SPECIALTIES,
@@ -69,7 +71,18 @@ function judgeRow(
   return check(row);
 }
 
-// One reason per row of this type. No row at all means the program says nothing: unknown.
+// A requirement list names what you need, so what it leaves out you do not need. That holds only
+// when the FULL list was read; a DAAD summary can skip things.
+function notListed(rule: RuleName): Verdict {
+  return {
+    outcome: 'met',
+    code: 'not_listed',
+    message: `${RULE_LABEL[rule]}: the program's full requirements do not list it, so it is not required.`,
+  };
+}
+
+// One reason per row of this type. No row at all: not required if the full list was read,
+// otherwise the program says nothing for us and it stays unknown.
 function reasonsFor(
   rule: RuleName,
   program: MatchProgram,
@@ -77,7 +90,14 @@ function reasonsFor(
   check: (row: MatchRequirement) => Verdict,
 ): Reason[] {
   const rows = program.requirements.filter((r) => r.type === type);
-  if (rows.length === 0) return [{ rule, ...notStated(rule) }];
+  if (rows.length === 0) {
+    return [
+      {
+        rule,
+        ...(program.requirementsComplete ? notListed(rule) : notStated(rule)),
+      },
+    ];
+  }
   return rows.map((row) => ({
     rule,
     ...judgeRow(rule, row, check),

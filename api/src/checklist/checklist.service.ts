@@ -12,6 +12,7 @@ const factsSelect = {
   name: true,
   deadlines: { select: { applicantGroup: true, applicationRoute: true } },
   requirements: { select: { type: true, status: true } },
+  requirementsCheckedAt: true,
 };
 
 @Injectable()

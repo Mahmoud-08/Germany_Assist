@@ -5,6 +5,7 @@ import { AdmissionTest } from '../components/AdmissionTest';
 import { DeadlineList } from '../components/DeadlineList';
 import { FeeList } from '../components/FeeList';
 import { RequirementList } from '../components/RequirementList';
+import { RequirementsCheckNote } from '../components/RequirementsCheckNote';
 import { ChecklistLink } from '../components/ChecklistLink';
 import { ShortlistButton } from '../components/ShortlistButton';
 import { SourceNote } from '../components/SourceNote';
@@ -138,6 +139,10 @@ function ProgramDetailView({ program }: { program: ProgramDetail }) {
       </section>
 
       <AdmissionTest requirement={admissionTest} />
+      <RequirementsCheckNote
+        checkedAt={program.requirementsCheckedAt}
+        sources={program.requirementsSources}
+      />
       <RequirementList requirements={otherRequirements} />
       <FeeList fees={program.fees} />
       <DeadlineList deadlines={program.deadlines} />

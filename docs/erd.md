@@ -1,6 +1,6 @@
-# Germany_Assist: data model (ERD v0.8)
+# Germany_Assist: data model (ERD v0.9)
 
-Status: October 2026. Changes from v0.7 (GM-22): no table change, only the agreed shape of `UserProfile.certificates` and `grading_system` (see Rules). Changes from v0.6 (GM-18b): `Step.where_ar` (Egyptian place in Arabic) and `Document.details` (JSONB). Arabic text lives in `details.ar` on both. Changes from v0.5 (GM-17): `Step.key` and `Document.key`, stable unique names (e.g. `s4_foreign_ministry`) so the content importer can match a file entry to its row. Changes from v0.4 (found by entering 4 real DAAD pages): `Fee.applicant_group` (OTH charges non-EU applicants only), `Fee.is_approximate` ("about 350 EUR"), `Deadline.closes_month/closes_day` optional (some pages only link to a deadline page, the row then carries the apply link), `Program.area_of_study` (DAAD level between subject group and subject), `University.type` gets `research_institute`. Changes from v0.3: `University.type` (university or applied_sciences), `Step` cost range (`cost_min`, `cost_max`, `cost_currency`), and `UserProfile` gets `university`, `graduation_status`, `graduation_date`. Also: `Program.daad_ref` is unique and `edition` is the yearly DAAD release the row came from. Changes from v0.2: DAAD subject taxonomy (`subject_group` + `subjects`), and application route and link moved onto `Deadline` because many programs use a different route for EU and non-EU applicants.
+Status: October 2026. Changes from v0.8 (GM-26b): `Program.requirements_checked_at` and `Program.requirements_sources` (see Rules). Changes from v0.7 (GM-22): no table change, only the agreed shape of `UserProfile.certificates` and `grading_system` (see Rules). Changes from v0.6 (GM-18b): `Step.where_ar` (Egyptian place in Arabic) and `Document.details` (JSONB). Arabic text lives in `details.ar` on both. Changes from v0.5 (GM-17): `Step.key` and `Document.key`, stable unique names (e.g. `s4_foreign_ministry`) so the content importer can match a file entry to its row. Changes from v0.4 (found by entering 4 real DAAD pages): `Fee.applicant_group` (OTH charges non-EU applicants only), `Fee.is_approximate` ("about 350 EUR"), `Deadline.closes_month/closes_day` optional (some pages only link to a deadline page, the row then carries the apply link), `Program.area_of_study` (DAAD level between subject group and subject), `University.type` gets `research_institute`. Changes from v0.3: `University.type` (university or applied_sciences), `Step` cost range (`cost_min`, `cost_max`, `cost_currency`), and `UserProfile` gets `university`, `graduation_status`, `graduation_date`. Also: `Program.daad_ref` is unique and `edition` is the yearly DAAD release the row came from. Changes from v0.2: DAAD subject taxonomy (`subject_group` + `subjects`), and application route and link moved onto `Deadline` because many programs use a different route for EU and non-EU applicants.
 
 ```mermaid
 erDiagram
@@ -47,6 +47,8 @@ erDiagram
     int duration_semesters
     string official_url
     enum verification_status
+    datetime requirements_checked_at
+    string[] requirements_sources
     jsonb extra
   }
   FEE {
@@ -166,6 +168,7 @@ erDiagram
 
 ## Rules
 
+- `Program.requirements_checked_at` is the day someone read the program's FULL requirement list (program page, admissions page, regulations PDF, uni-assist), not only the DAAD summary; `requirements_sources` lists the pages read, and is never empty when the date is set. Null date = not fully checked: a requirement with no `Requirement` row is then **unknown**. With a date, a requirement with no row is **not required** (matching code `not_listed`), because a requirement list names what you need. A row with status `unknown` stays unknown either way. The seed only sets it from hand-entered research.
 - Grade requirements are always stored as German grades (1.0 is best, a higher number is worse): `Requirement.value` for `gpa` is `{ "worstAllowedGermanGrade": 2.5 }`. The student grade is converted to the German scale at intake (GM-24), so matching compares one scale only. A German-to-Egyptian conversion is not needed for matching and may come later for display.
 - A deadline row may have no dates (`closes_*` empty): it means "dates not stated, see the link". Never invent them.
 - `Fee.applicant_group` works like `Deadline.applicant_group`: Egyptian applicants use the `non_eu` fee row, or the `all` row if there is none.

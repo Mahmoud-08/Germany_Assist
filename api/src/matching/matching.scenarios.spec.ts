@@ -195,3 +195,48 @@ describe('mock programs (invented, tests only)', () => {
     expect(waived.message).toContain('MOI');
   });
 });
+
+// GM-26b: still mock data. A program whose FULL requirement list was read and lists only an English
+// letter and a grade limit: German, GRE and degree field are not on it, so they are not required.
+describe('a fully checked mock program', () => {
+  const checked: MatchProgram = {
+    ...mock(
+      row('english_level', 'yes', {
+        cefr: 'B2',
+        moiAccepted: true,
+        accepted: ielts65,
+      }),
+      row('gpa', 'yes', { worstAllowedGermanGrade: 2.5 }),
+    ),
+    requirementsComplete: true,
+  };
+  const status = (profile: MatchProfile, p: MatchProgram) =>
+    matchProgram(profile, p).status;
+
+  it('is eligible when the listed rows are met and the unlisted ones are not required', () => {
+    const result = matchProgram(student({ taughtInEnglish: 'yes' }), checked);
+    expect(result.status).toBe(E);
+    for (const rule of ['german', 'gre', 'degree_field']) {
+      expect(result.reasons.find((r) => r.rule === rule)).toMatchObject({
+        outcome: 'met',
+        code: 'not_listed',
+      });
+    }
+  });
+
+  it('stays partial when it was not fully checked', () => {
+    const unchecked = { ...checked, requirementsComplete: false };
+    expect(status(student({ taughtInEnglish: 'yes' }), unchecked)).toBe(P);
+  });
+
+  it('is not eligible over the grade limit', () => {
+    // GPA 2.5 with pass mark 2.0 is German 3.25, worse than the 2.5 limit.
+    expect(status(student({ taughtInEnglish: 'yes', gpa: 2.5 }), checked)).toBe(
+      N,
+    );
+  });
+
+  it('is partial while the English answer is open', () => {
+    expect(status(student({}), checked)).toBe(P);
+  });
+});

@@ -10,6 +10,8 @@ import { fitsPreferences, groupResults } from './matching.results';
 // rows to judge, the card only shows the confirmed admission test.
 const matchSelect = {
   ...listSelect,
+  requirementsCheckedAt: true,
+  requirementsSources: true,
   requirements: {
     select: {
       type: true,
@@ -36,11 +38,24 @@ export class MatchingService {
     const shown = rows.filter((row) => fitsPreferences(profile, row));
 
     const items = shown.map((row) => {
-      const { requirements, ...card } = row;
-      const result = matchProgram(profile, row);
+      const {
+        requirements,
+        requirementsCheckedAt,
+        requirementsSources,
+        ...card
+      } = row;
+      // A date means someone read the full list; the sources say which pages (never one without the other).
+      const requirementsCheck = requirementsCheckedAt
+        ? { checkedAt: requirementsCheckedAt, sources: requirementsSources }
+        : null;
+      const result = matchProgram(profile, {
+        ...row,
+        requirementsComplete: requirementsCheck !== null,
+      });
       return {
         status: result.status,
         fieldFit: result.fieldFit,
+        requirementsCheck,
         // Same shape as a list card: only a confirmed admission test (status yes) is sent.
         program: {
           ...card,

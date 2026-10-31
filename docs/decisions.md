@@ -253,3 +253,12 @@
 - A saved profile the API refuses (a 400) shows the messages and a link to the profile, not a generic error. Reason: a graduation date can become invalid later, and the student can fix it.
 - No paging: 5 programs now. Revisit with bulk import, since every reason carries a source quote.
 - Card titles are `h3` on the matches page (`titleLevel` prop): the group names are the `h2`s, so a screen reader can tell which cards belong to which group.
+
+## GM-26b Requirements fully checked
+- A requirement the program's full list does not mention is "not required" (owner's point, 2026-10-30): requirement lists name what you need, and programs never write "we do not require X". My first rule ("the program must say no") did not match how pages are written.
+- The one caveat kept: this holds only when the FULL list was read. Our programs come from DAAD summary pages, which skip things (often the grade limit, which sits in the regulations PDF). So "not listed" counts as "not required" only on a program marked fully checked; otherwise it stays unknown. Reason: telling a student "eligible" when a hidden limit exists is the worst mistake the app can make.
+- The flag is a date plus the pages read (`requirementsCheckedAt`, `requirementsSources`), not a plain boolean. Reason: "complete" must say what was read and when (trust rule), and a date can be re-checked each season. Not every program has every source (a direct-route program has no uni-assist), so a person decides what "full" means; the seed only refuses a date with no sources.
+- Only a missing row changes. A row entered as `unknown` stays unknown: that means someone looked and could not tell, which is a different fact from "not on the list".
+- The checklist's `needsLanguageTest` follows the same rule, so "English: not required" on a match card never sits next to a "take a language test" step.
+- Nothing is marked checked until the owner has read the pages for that program; the mechanism ships with all 5 seeded programs unflagged. A temporary flag on one program was used only to test the browser, with a fake source, and reverted.
+- Known limit, left as is: free-text degree rows (`academic_background`) stay "check manually" even on a checked program, so Eligible needs an `acceptedFields` list or no degree row. Judging free text is not safe to automate (GM-25 decision stands).
