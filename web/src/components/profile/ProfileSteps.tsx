@@ -13,6 +13,7 @@ import {
   LABELS,
   MOI_OPTIONS,
   type Option,
+  specialtiesOf,
   universityOptions,
 } from './profileOptions';
 
@@ -63,10 +64,12 @@ function SelectField({
   form,
   set,
   required,
+  disabled,
 }: StepProps & {
   name: keyof ProfileForm;
   options: Option[];
   required?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <label>
@@ -74,6 +77,7 @@ function SelectField({
       <span className="hint">{required ? ' (required)' : ' (optional)'}</span>
       <select
         required={required}
+        disabled={disabled}
         value={form[name]}
         onChange={(e) => set(name, e.target.value)}
       >
@@ -108,9 +112,16 @@ export function EducationStep({
         {...props}
       />
       <SelectField
-        name="field"
-        options={toOptions(options.fields)}
+        name="fieldCategory"
+        options={toOptions(options.fieldCategories)}
         required
+        {...props}
+      />
+      {/* The specialties depend on the category; "Other" has none, so the box stays off. */}
+      <SelectField
+        name="field"
+        options={toOptions(specialtiesOf(options, props.form.fieldCategory))}
+        disabled={specialtiesOf(options, props.form.fieldCategory).length === 0}
         {...props}
       />
       <SelectField

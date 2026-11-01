@@ -15,6 +15,9 @@ export interface MatchCertificate {
 // The profile facts matching reads. Everything is optional: a missing fact is "unknown", never a
 // guess. A validated `ProfileBody` fits this type as it is.
 export interface MatchProfile {
+  // Field of study in two levels, like our programs: the category (Computer Science, Engineering,
+  // Other) and, optionally, the specialty inside it.
+  fieldCategory?: string;
   field?: string;
   gradingSystem?: GradingSystem;
   gpa?: number;
@@ -48,9 +51,14 @@ export interface MatchProgram {
   category: string | null;
   specialties: string[];
   requirements: MatchRequirement[];
+  // True when someone read the program's FULL requirement list (not only the DAAD summary). Then
+  // a requirement with no row is "not required". False: no row stays unknown. Optional so
+  // programs that were never checked need no value.
+  requirementsComplete?: boolean;
 }
 
-export type RuleName = 'english' | 'german' | 'gpa' | 'gre' | 'degree_field';
+export type RuleName =
+  'english' | 'german' | 'gpa' | 'gre' | 'degree_field' | 'degree_credits';
 
 // met = the student satisfies it, not_met = the student does not, unknown = we cannot tell.
 export type Outcome = 'met' | 'not_met' | 'unknown';
@@ -60,6 +68,7 @@ export type ReasonCode =
   // the same for every rule
   | 'not_stated' // no row, or the program's status is unknown
   | 'not_required' // the program says it is not required
+  | 'not_listed' // the full requirement list does not mention it, so it is not required
   | 'check_manually' // required, but free text that we never evaluate
   | 'cannot_compare' // required, but the row is not in a form we can compare
   // language
@@ -72,6 +81,7 @@ export type ReasonCode =
   | 'test_not_listed'
   | 'section_minimums'
   | 'exemption_possible'
+  | 'can_submit_later' // required, but the proof may be handed in after admission
   // grade
   | 'degree_failed'
   | 'grade_missing'
@@ -85,7 +95,10 @@ export type ReasonCode =
   // degree field
   | 'field_accepted'
   | 'field_not_accepted'
-  | 'field_unknown';
+  | 'field_unknown'
+  | 'field_board_decides' // the program names fields, and its board decides about the others
+  // degree credits
+  | 'credits_not_checked'; // required credits we do not ask the student for yet
 
 // What one rule decides about one requirement row (before it gets a source).
 export interface Verdict {

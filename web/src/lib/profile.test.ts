@@ -6,6 +6,39 @@ import {
   profileToForm,
 } from './profile';
 
+describe('field of study (two levels)', () => {
+  it('sends the category, and the specialty only when one is chosen', () => {
+    const both = formToProfile({
+      ...EMPTY_FORM,
+      fieldCategory: 'Computer Science',
+      field: 'Artificial Intelligence',
+    });
+    expect(both).toEqual({
+      fieldCategory: 'Computer Science',
+      field: 'Artificial Intelligence',
+    });
+    const categoryOnly = formToProfile({
+      ...EMPTY_FORM,
+      fieldCategory: 'Engineering',
+    });
+    expect(categoryOnly).toEqual({ fieldCategory: 'Engineering' });
+    expect(categoryOnly).not.toHaveProperty('field');
+  });
+
+  it('reads both answers back into the form, and an old profile gives an empty category', () => {
+    const form = profileToForm({
+      fieldCategory: 'Computer Science',
+      field: 'Data Science',
+    });
+    expect(form).toMatchObject({
+      fieldCategory: 'Computer Science',
+      field: 'Data Science',
+    });
+    // saved before the category existed: the page fills the category in from the specialty
+    expect(profileToForm({ field: 'Data Science' }).fieldCategory).toBe('');
+  });
+});
+
 describe('formToProfile', () => {
   it('leaves out every unanswered field', () => {
     expect(formToProfile(EMPTY_FORM)).toEqual({});

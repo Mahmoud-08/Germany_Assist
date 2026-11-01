@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import type { ProfileOptions } from '../../api/client';
-import { universityOptions } from './profileOptions';
+import {
+  categoryOfSpecialty,
+  specialtiesOf,
+  universityOptions,
+} from './profileOptions';
 
 const options: ProfileOptions = {
   degrees: [],
-  fields: [],
+  fieldCategories: ['Computer Science', 'Engineering', 'Other'],
+  fieldTree: [
+    {
+      category: 'Computer Science',
+      fields: ['Artificial Intelligence', 'Software Engineering'],
+    },
+    { category: 'Engineering', fields: ['Civil Engineering'] },
+  ],
   universities: [
     {
       key: 'cairo_university',
@@ -32,5 +43,35 @@ describe('universityOptions', () => {
       value: 'other',
       label: 'Other / not in this list',
     });
+  });
+});
+
+describe('specialtiesOf', () => {
+  it('gives the specialties of the chosen category only', () => {
+    expect(specialtiesOf(options, 'Computer Science')).toEqual([
+      'Artificial Intelligence',
+      'Software Engineering',
+    ]);
+    expect(specialtiesOf(options, 'Engineering')).toEqual(['Civil Engineering']);
+  });
+
+  it('gives none for Other, for no category, or for a name we do not know', () => {
+    expect(specialtiesOf(options, 'Other')).toEqual([]);
+    expect(specialtiesOf(options, '')).toEqual([]);
+    expect(specialtiesOf(options, 'Medicine')).toEqual([]);
+  });
+});
+
+describe('categoryOfSpecialty', () => {
+  it('finds the category of a specialty saved by an older profile', () => {
+    expect(categoryOfSpecialty(options, 'Civil Engineering')).toBe('Engineering');
+    expect(categoryOfSpecialty(options, 'Artificial Intelligence')).toBe(
+      'Computer Science',
+    );
+  });
+
+  it('gives nothing for a name that is in no category', () => {
+    expect(categoryOfSpecialty(options, 'Other')).toBe('');
+    expect(categoryOfSpecialty(options, 'Basket Weaving')).toBe('');
   });
 });

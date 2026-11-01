@@ -14,6 +14,7 @@ import {
 } from '../components/profile/ProfileSteps';
 import { GermanGradeNote } from '../components/profile/GermanGradeNote';
 import {
+  categoryOfSpecialty,
   LABELS,
   optionLabel,
   universityOptions,
@@ -31,7 +32,14 @@ import {
 // The profile fields each question screen owns. An API message belongs to a screen when its field
 // ('gpa', 'english.score') is one of these, so a missing answer on a LATER screen never blocks Next.
 const STEP_FIELDS = [
-  ['degree', 'field', 'university', 'graduationStatus', 'graduationDate'],
+  [
+    'degree',
+    'fieldCategory',
+    'field',
+    'university',
+    'graduationStatus',
+    'graduationDate',
+  ],
   ['gradingSystem', 'gpa', 'minPassGrade'],
   ['english', 'taughtInEnglish', 'german', 'greStatus'],
   ['targetIntake', 'preferences'],
@@ -62,9 +70,15 @@ export function ProfilePage() {
         setOptions(o);
         // A university saved before the list existed (free text) is not a key: ask again.
         const known = universityOptions(o).map((u) => u.value);
-        setForm((f) =>
-          known.includes(f.university) ? f : { ...f, university: '' },
-        );
+        setForm((f) => ({
+          ...f,
+          university: known.includes(f.university) ? f.university : '',
+          // A profile saved before the two-level field of study only has the specialty.
+          fieldCategory:
+            f.fieldCategory || !f.field
+              ? f.fieldCategory
+              : categoryOfSpecialty(o, f.field),
+        }));
         setOptionsError(null);
       })
       .catch((e: unknown) => {
@@ -76,10 +90,12 @@ export function ProfilePage() {
 
   function set(key: keyof ProfileForm, value: string) {
     // A pass mark belongs to one grading system (60 means nothing on a 4.0 scale): start over.
+    // A specialty belongs to one category: start over when the category changes.
     setForm((f) => ({
       ...f,
       [key]: value,
       ...(key === 'gradingSystem' ? { minPassGrade: '' } : {}),
+      ...(key === 'fieldCategory' ? { field: '' } : {}),
     }));
     setJustSaved(false);
   }
@@ -212,7 +228,11 @@ export function ProfilePage() {
             </p>
           </div>
         )}
-        {justSaved && <p role="status">Saved in this browser.</p>}
+        {justSaved && (
+          <p role="status">
+            Saved in this browser. <Link to="/matches">See your matches</Link>
+          </p>
+        )}
 
         <div className="form-actions">
           <button

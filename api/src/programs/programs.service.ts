@@ -2,17 +2,19 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { LANGUAGE_FILTERS, ListProgramsQuery } from './dto/list-programs.query';
+import { openQuestionsOf } from './open-questions';
 
 // We pick exactly which columns leave the API (select), instead of returning whole rows.
 // That keeps internal fields such as Source.contentHash private.
 
 // Every fact shows where it came from: the page, the exact sentence, and when we read it.
-const sourceSelect = {
+export const sourceSelect = {
   select: { url: true, quote: true, fetchedAt: true },
 } satisfies Prisma.SourceDefaultArgs;
 
-// A light version of a program, for list cards.
-const listSelect = {
+// A light version of a program, for list cards. Exported so the matching results (GM-26) show
+// the exact same card as the list page.
+export const listSelect = {
   id: true,
   name: true,
   degreeType: true,
@@ -51,6 +53,10 @@ const detailSelect = {
   durationSemesters: true,
   officialUrl: true,
   verificationStatus: true,
+  requirementsCheckedAt: true,
+  requirementsSources: true,
+  stepsCheckedAt: true,
+  stepsSources: true,
   extra: true,
   university: {
     select: { id: true, name: true, city: true, website: true, type: true },
@@ -211,6 +217,7 @@ export class ProgramsService {
     if (!program) {
       throw new NotFoundException(`Program ${id} not found`);
     }
-    return program;
+    // `extra` stays as stored; the open questions are also sent as a clean list for the page.
+    return { ...program, openQuestions: openQuestionsOf(program.extra) };
   }
 }

@@ -10,6 +10,7 @@ const PROFILE_KEY = 'ga.profile';
 
 export interface ProfileForm {
   degree: string;
+  fieldCategory: string;
   field: string;
   university: string;
   graduationStatus: string;
@@ -31,6 +32,7 @@ export interface ProfileForm {
 
 export const EMPTY_FORM: ProfileForm = {
   degree: '',
+  fieldCategory: '',
   field: '',
   university: '',
   graduationStatus: '',
@@ -70,6 +72,7 @@ export function formToProfile(form: ProfileForm): Profile {
 
   const parts: Record<string, unknown> = {
     degree: text('degree'),
+    fieldCategory: text('fieldCategory'),
     field: text('field'),
     university: text('university'),
     graduationStatus: text('graduationStatus'),
@@ -100,6 +103,7 @@ export function profileToForm(profile: Profile): ProfileForm {
   const num = (v: unknown) => (typeof v === 'number' ? String(v) : '');
   return {
     degree: str(profile.degree),
+    fieldCategory: str(profile.fieldCategory),
     field: str(profile.field),
     university: str(profile.university),
     graduationStatus: str(profile.graduationStatus),

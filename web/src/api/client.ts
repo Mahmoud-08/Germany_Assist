@@ -159,6 +159,14 @@ export interface ProgramDetail {
   durationSemesters: number | null;
   officialUrl: string | null;
   verificationStatus: VerificationStatus;
+  // Set when someone read the program's FULL requirement list (GM-26b); null = only the DAAD summary.
+  requirementsCheckedAt: string | null;
+  requirementsSources: string[];
+  // The second check (GM-26c): the application steps (what the student does) were read in full.
+  stepsCheckedAt: string | null;
+  stepsSources: string[];
+  // Things we could not settle about the steps, to confirm with the university.
+  openQuestions: string[];
   extra: Record<string, unknown> | null;
   university: {
     id: string;
@@ -279,7 +287,8 @@ export interface LanguageCertificate {
 
 export interface Profile {
   degree?: string;
-  field?: string;
+  fieldCategory?: string; // level 1 of the field of study: Computer Science, Engineering or Other
+  field?: string; // level 2: the specialty inside the category (optional)
   university?: string;
   graduationStatus?: string;
   graduationDate?: string; // YYYY-MM-DD
@@ -298,7 +307,9 @@ export interface Profile {
 // so the form can never offer a value the API refuses.
 export interface ProfileOptions {
   degrees: string[];
-  fields: string[];
+  // The field of study in two levels, the same two levels programs have.
+  fieldCategories: string[];
+  fieldTree: { category: string; fields: string[] }[];
   // Names only: the API never sends the anabin rating.
   universities: { key: string; name: string; name_ar?: string }[];
   otherUniversity: string;
@@ -343,6 +354,59 @@ export async function postChecklist(
   if (response.status === 404) {
     throw new NotFoundError((await readError(response)).message);
   }
+  if (!response.ok) throw await readError(response);
+  return response.json();
+}
+
+// These types mirror the answer of POST /matching (api/src/matching/matching.service.ts and
+// matching.types.ts). The reason `code` is for tests and the Arabic switch; the page shows `message`.
+export type Eligibility = 'eligible' | 'partially_eligible' | 'not_eligible';
+export type FieldFit =
+  'same_specialty' | 'same_category' | 'different' | 'unknown';
+export type Outcome = 'met' | 'not_met' | 'unknown';
+
+export interface MatchReason {
+  rule: 'english' | 'german' | 'gpa' | 'gre' | 'degree_field' | 'degree_credits';
+  outcome: Outcome;
+  code: string;
+  message: string;
+  source?: SourceInfo;
+}
+
+// One check: the day the pages were read in full, and which pages.
+export interface ProgramCheck {
+  checkedAt: string;
+  sources: string[];
+}
+
+export interface MatchItem {
+  status: Eligibility;
+  fieldFit: FieldFit;
+  // null = the full requirement list was not read, so anything it doesn't state stays unknown.
+  requirementsCheck: ProgramCheck | null;
+  stepsCheck: ProgramCheck | null;
+  openQuestions: string[];
+  program: ProgramListItem;
+  reasons: MatchReason[];
+}
+
+export interface MatchResponse {
+  groups: Record<Eligibility, MatchItem[]>;
+  hiddenByPreferences: number;
+}
+
+// A 400 throws a ValidationError (the saved profile is incomplete or no longer valid), so the
+// page can send the student back to the profile with the API's own messages.
+export async function postMatching(
+  profile: Profile,
+  signal?: AbortSignal,
+): Promise<MatchResponse> {
+  const response = await fetch(`${API_URL}/matching`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(profile),
+    signal,
+  });
   if (!response.ok) throw await readError(response);
   return response.json();
 }

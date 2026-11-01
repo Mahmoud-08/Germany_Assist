@@ -54,7 +54,8 @@ export const MOI_OPTIONS: Option[] = [
 
 export const LABELS: Record<keyof ProfileForm, string> = {
   degree: 'Degree',
-  field: 'Field of study',
+  fieldCategory: 'Field of study',
+  field: 'Specialty (if you know it)',
   university: 'University',
   graduationStatus: 'Graduation',
   graduationDate: 'Graduation date',
@@ -88,6 +89,22 @@ export function optionLabel(key: keyof ProfileForm, value: string): string {
     languageOfInstruction: LANGUAGE_OPTIONS,
   };
   return lists[key]?.find((o) => o.value === value)?.label ?? value;
+}
+
+// The specialties inside one category, for the second dropdown. No category (or Other) has none.
+export function specialtiesOf(
+  options: ProfileOptions,
+  category: string,
+): string[] {
+  return options.fieldTree.find((b) => b.category === category)?.fields ?? [];
+}
+
+// A profile saved before the two-level field of study only has the specialty: find its category.
+export function categoryOfSpecialty(
+  options: ProfileOptions,
+  field: string,
+): string {
+  return options.fieldTree.find((b) => b.fields.includes(field))?.category ?? '';
 }
 
 // University dropdown (GM-23b). The list comes from the API; the Arabic name sits beside the

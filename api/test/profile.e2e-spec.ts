@@ -9,6 +9,7 @@ import { configureApp } from './../src/app.setup';
 
 const BASE = {
   degree: 'Bachelor of Science (BSc)',
+  fieldCategory: 'Computer Science',
   field: 'Computer Science (core)',
   university: 'cairo_university',
   graduationStatus: 'graduated',
@@ -51,14 +52,34 @@ describe('Profile (e2e)', () => {
     expect(res.body).toEqual(profile);
   });
 
-  it('lists the degrees and fields the form may offer', async () => {
+  it('lists the degrees and the two-level field tree the form may offer', async () => {
     const res = await request(app.getHttpServer())
       .get('/profile/options')
       .expect(200);
-    const body = res.body as { degrees: string[]; fields: string[] };
+    const body = res.body as {
+      degrees: string[];
+      fieldCategories: string[];
+      fieldTree: { category: string; fields: string[] }[];
+    };
     expect(body.degrees).toContain('Bachelor of Science (BSc)');
-    expect(body.fields).toContain('Mechanical Engineering');
-    expect(body.fields).toContain('Other');
+    expect(body.fieldCategories).toEqual([
+      'Computer Science',
+      'Engineering',
+      'Other',
+    ]);
+    const branch = (category: string) =>
+      body.fieldTree.find((b) => b.category === category)!.fields;
+    expect(branch('Computer Science')).toContain('Artificial Intelligence');
+    expect(branch('Engineering')).toContain('Mechanical Engineering');
+    expect(branch('Engineering')).not.toContain('Artificial Intelligence');
+  });
+
+  it('takes the category without a specialty, and refuses a specialty from the other category', async () => {
+    await post({ ...BASE, field: undefined }).expect(200);
+    const res = await post({ ...BASE, field: 'Civil Engineering' }).expect(400);
+    expect((res.body as { message: string[] }).message.join()).toContain(
+      'is not a Computer Science specialty',
+    );
   });
 
   it('lists the universities by name and never sends the anabin rating', async () => {

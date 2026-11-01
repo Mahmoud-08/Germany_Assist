@@ -1,0 +1,89 @@
+// Pure helpers around the engine (GM-26): which programs the student's preferences hide, and how
+// the results are grouped and ordered. No database, so the rules are tested with plain objects.
+import { LANGUAGE_FILTERS } from '../programs/dto/list-programs.query';
+import { Eligibility, FieldFit } from './matching.types';
+
+// The two preference answers of the profile that act as filters.
+export interface MatchPreferences {
+  targetIntake?: string;
+  preferences?: { languageOfInstruction?: (typeof LANGUAGE_FILTERS)[number] };
+}
+
+export interface PreferenceProgram {
+  startTerms: string[];
+  teachingLanguages: string[];
+}
+
+// Same three-way meaning as the language filter on the list page: "English only" excludes
+// programs that also teach in German.
+function teachesIn(
+  choice: (typeof LANGUAGE_FILTERS)[number],
+  languages: string[],
+): boolean {
+  const english = languages.includes('English');
+  const german = languages.includes('German');
+  if (choice === 'english_only') return english && !german;
+  if (choice === 'german_only') return german && !english;
+  return english && german;
+}
+
+// Preferences hide a program only when the program's data clearly does not fit. An empty list
+// means "not known", and unknown is not a mismatch, so the program stays.
+export function fitsPreferences(
+  profile: MatchPreferences,
+  program: PreferenceProgram,
+): boolean {
+  const { targetIntake } = profile;
+  if (
+    targetIntake &&
+    program.startTerms.length > 0 &&
+    !program.startTerms.includes(targetIntake)
+  ) {
+    return false;
+  }
+  const language = profile.preferences?.languageOfInstruction;
+  if (
+    language &&
+    program.teachingLanguages.length > 0 &&
+    !teachesIn(language, program.teachingLanguages)
+  ) {
+    return false;
+  }
+  return true;
+}
+
+// Closest field first. It only orders programs inside a group: it never moves one between groups.
+const FIT_ORDER: Record<FieldFit, number> = {
+  same_specialty: 0,
+  same_category: 1,
+  unknown: 2,
+  different: 3,
+};
+
+export interface GroupableResult {
+  status: Eligibility;
+  fieldFit: FieldFit;
+  program: { id: string; name: string };
+}
+
+// All three groups are always present, even when empty: the page explains an empty group
+// (for example "eligible") instead of silently dropping it.
+export function groupResults<T extends GroupableResult>(
+  items: T[],
+): Record<Eligibility, T[]> {
+  const groups: Record<Eligibility, T[]> = {
+    eligible: [],
+    partially_eligible: [],
+    not_eligible: [],
+  };
+  for (const item of items) groups[item.status].push(item);
+  for (const list of Object.values(groups)) {
+    list.sort(
+      (a, b) =>
+        FIT_ORDER[a.fieldFit] - FIT_ORDER[b.fieldFit] ||
+        a.program.name.localeCompare(b.program.name) ||
+        a.program.id.localeCompare(b.program.id),
+    );
+  }
+  return groups;
+}

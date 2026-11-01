@@ -31,6 +31,22 @@ async function wipe() {
   ]);
 }
 
+// Trust rule: a check ("fully read") must say what was read, and when.
+function assertCheckIsComplete(
+  program: string,
+  name: string,
+  check?: { checkedAt: string; sources: string[] },
+) {
+  if (
+    check &&
+    (check.sources.length === 0 || Number.isNaN(Date.parse(check.checkedAt)))
+  ) {
+    throw new Error(
+      `${program}: ${name} needs a valid checkedAt date and at least one source`,
+    );
+  }
+}
+
 async function main() {
   const fetchedAt = new Date();
 
@@ -38,9 +54,9 @@ async function main() {
 
   for (const p of programs) {
     // One Source row per citation: same URL, different exact quote.
-    const source = (quote: string) => ({
+    const source = (quote: string, url: string = p.sourceUrl) => ({
       create: {
-        url: p.sourceUrl,
+        url,
         quote,
         fetchedAt,
         contentHash: 'manual-entry',
@@ -56,7 +72,10 @@ async function main() {
       },
     });
 
-    const { quote, ...programFields } = p.program;
+    const { quote, requirementsCheck, stepsCheck, ...programFields } =
+      p.program;
+    assertCheckIsComplete(p.program.name, 'requirementsCheck', requirementsCheck);
+    assertCheckIsComplete(p.program.name, 'stepsCheck', stepsCheck);
     const topics = deriveTopics(programFields);
     if (topics.unmapped.length > 0) {
       console.warn(
@@ -71,6 +90,12 @@ async function main() {
         category: topics.category,
         specialties: topics.specialties,
         // verificationStatus stays at its default: unverified
+        requirementsCheckedAt: requirementsCheck
+          ? new Date(requirementsCheck.checkedAt)
+          : null,
+        requirementsSources: requirementsCheck?.sources ?? [],
+        stepsCheckedAt: stepsCheck ? new Date(stepsCheck.checkedAt) : null,
+        stepsSources: stepsCheck?.sources ?? [],
         university: { connect: { id: university.id } },
         source: source(quote),
         fees: {
@@ -80,10 +105,10 @@ async function main() {
           })),
         },
         requirements: {
-          create: p.requirements.map(({ quote, value, ...req }) => ({
+          create: p.requirements.map(({ quote, value, sourceUrl, ...req }) => ({
             ...req,
             value: value as object | undefined,
-            source: source(quote),
+            source: source(quote, sourceUrl),
           })),
         },
         deadlines: {

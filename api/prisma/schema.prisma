@@ -115,31 +115,43 @@ model University {
 }
 
 model Program {
-  id                 String             @id @default(uuid()) @db.Uuid
-  universityId       String             @map("university_id") @db.Uuid
-  university         University         @relation(fields: [universityId], references: [id])
-  sourceId           String             @map("source_id") @db.Uuid
-  source             Source             @relation(fields: [sourceId], references: [id])
-  daadRef            String?            @unique @map("daad_ref")
+  id                    String             @id @default(uuid()) @db.Uuid
+  universityId          String             @map("university_id") @db.Uuid
+  university            University         @relation(fields: [universityId], references: [id])
+  sourceId              String             @map("source_id") @db.Uuid
+  source                Source             @relation(fields: [sourceId], references: [id])
+  daadRef               String?            @unique @map("daad_ref")
   // Which yearly DAAD release this row's data came from, e.g. "2026/2027".
   // One row per program: a newer release updates the row, history lives in Source.
-  edition            String?
-  name               String
-  degreeType         String             @map("degree_type")
-  subjectGroup       String?            @map("subject_group")
-  areaOfStudy        String?            @map("area_of_study")
-  subjects           String[]
+  edition               String?
+  name                  String
+  degreeType            String             @map("degree_type")
+  subjectGroup          String?            @map("subject_group")
+  areaOfStudy           String?            @map("area_of_study")
+  subjects              String[]
   // Our own two-level topic tree, derived from the DAAD fields above (src/programs/taxonomy.ts).
   // Real columns because the list page filters on them.
-  category           String?
-  specialties        String[]
-  teachingLanguages  String[]           @map("teaching_languages")
-  studyModes         String[]           @map("study_modes")
-  startTerms         String[]           @map("start_terms")
-  durationSemesters  Int?               @map("duration_semesters")
-  officialUrl        String?            @map("official_url")
-  verificationStatus VerificationStatus @default(unverified) @map("verification_status")
-  extra              Json?
+  category              String?
+  specialties           String[]
+  teachingLanguages     String[]           @map("teaching_languages")
+  studyModes            String[]           @map("study_modes")
+  startTerms            String[]           @map("start_terms")
+  durationSemesters     Int?               @map("duration_semesters")
+  officialUrl           String?            @map("official_url")
+  verificationStatus    VerificationStatus @default(unverified) @map("verification_status")
+  // Two checks, both "null = not done" (GM-26b, GM-26c). "Fully checked" is derived: both set.
+  // MATCHING check, what the student HAS: the day someone read every source that can hold the
+  // matching requirements (English, German, grade, GRE, degree field), not only the DAAD
+  // summary. Only then does a requirement with no row count as "not required"; the matching
+  // engine reads it. Set it only together with requirementsSources.
+  requirementsCheckedAt DateTime?          @map("requirements_checked_at")
+  // The pages that were read: program page, admissions page, regulations PDF, uni-assist...
+  requirementsSources   String[]           @default([]) @map("requirements_sources")
+  // STEPS check, what the student DOES: the same for the application steps (documents, tests,
+  // essay, interview, VPD, deadlines). It never affects matching.
+  stepsCheckedAt        DateTime?          @map("steps_checked_at")
+  stepsSources          String[]           @default([]) @map("steps_sources")
+  extra                 Json?
 
   fees         Fee[]
   requirements Requirement[]

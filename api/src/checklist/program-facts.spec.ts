@@ -117,6 +117,23 @@ describe('toChecklistProgram', () => {
       expect(p.requiresLanguageTest).toBe(true);
     });
 
+    it('is false with no language rows when the full requirement list was read', () => {
+      const p = toChecklistProgram(
+        row({ requirementsCheckedAt: new Date('2026-10-30') }),
+      );
+      expect(p.requiresLanguageTest).toBe(false);
+    });
+
+    it('is still true on a fully checked program that lists a language level', () => {
+      const p = toChecklistProgram(
+        row({
+          requirements: [{ type: 'german_level', status: 'yes' }],
+          requirementsCheckedAt: new Date('2026-10-30'),
+        }),
+      );
+      expect(p.requiresLanguageTest).toBe(true);
+    });
+
     it('ignores other requirement types', () => {
       const p = toChecklistProgram(
         row({ requirements: [{ type: 'gpa', status: 'no' }] }),
