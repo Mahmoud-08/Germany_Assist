@@ -196,6 +196,47 @@ describe('mock programs (invented, tests only)', () => {
   });
 });
 
+// GM-26d: still mock data. A program that names its accepted fields and lets the board decide on
+// the rest, with no credits row, can be eligible for a student on the list and stays open off it.
+describe('a mock program with a field list and "the board decides"', () => {
+  const named: MatchProgram = {
+    ...mock(
+      row('english_level', 'yes', { cefr: 'B2', accepted: ielts65 }),
+      row('german_level', 'no'),
+      row('gpa', 'yes', { worstAllowedGermanGrade: 2.5 }),
+      row('gre', 'no'),
+      row('academic_background', 'yes', {
+        acceptedFields: ['Computer Science (core)', 'Artificial Intelligence'],
+        boardDecides: true,
+      }),
+    ),
+  };
+
+  it('is eligible for a student whose field is on the list', () => {
+    expect(
+      matchProgram(
+        student({ fieldCategory: 'Computer Science', ...ielts(7) }),
+        named,
+      ).status,
+    ).toBe(E);
+  });
+
+  it('stays partial, not failed, for a field that is not on the list', () => {
+    const result = matchProgram(
+      student({
+        fieldCategory: 'Engineering',
+        field: 'Civil Engineering',
+        ...ielts(7),
+      }),
+      named,
+    );
+    expect(result.status).toBe(P);
+    expect(result.reasons.find((r) => r.rule === 'degree_field')?.code).toBe(
+      'field_board_decides',
+    );
+  });
+});
+
 // GM-26b: still mock data. A program whose FULL requirement list was read and lists only an English
 // letter and a grade limit: German, GRE and degree field are not on it, so they are not required.
 describe('a fully checked mock program', () => {
@@ -238,5 +279,28 @@ describe('a fully checked mock program', () => {
 
   it('is partial while the English answer is open', () => {
     expect(status(student({}), checked)).toBe(P);
+  });
+});
+
+// GM-26b: a mock program that asks for German A2 only after admission.
+describe('a mock program with German A2 due after admission', () => {
+  const later: MatchProgram = {
+    ...mock(
+      row('english_level', 'yes', { cefr: 'B2', accepted: ielts65 }),
+      row('german_level', 'yes', { cefr: 'A2', submitLater: true }),
+      row('gpa', 'yes', { worstAllowedGermanGrade: 2.5 }),
+      row('gre', 'no'),
+      row('academic_background', 'yes', {
+        acceptedFields: ['Computer Science (core)'],
+      }),
+    ),
+  };
+
+  it('is eligible for a student with IELTS 7 and no German test', () => {
+    expect(matchProgram(student(ielts(7)), later).status).toBe(E);
+  });
+
+  it('still fails a student whose English is too low', () => {
+    expect(matchProgram(student(ielts(5.5)), later).status).toBe(N);
   });
 });

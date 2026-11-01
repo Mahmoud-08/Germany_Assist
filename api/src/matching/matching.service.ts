@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProfileBody } from '../profile/dto/profile.body';
+import { openQuestionsOf } from '../programs/open-questions';
 import { listSelect, sourceSelect } from '../programs/programs.service';
 import { matchProgram } from './matching.engine';
 import { fitsPreferences, groupResults } from './matching.results';
@@ -12,6 +13,9 @@ const matchSelect = {
   ...listSelect,
   requirementsCheckedAt: true,
   requirementsSources: true,
+  stepsCheckedAt: true,
+  stepsSources: true,
+  extra: true,
   requirements: {
     select: {
       type: true,
@@ -42,11 +46,20 @@ export class MatchingService {
         requirements,
         requirementsCheckedAt,
         requirementsSources,
+        stepsCheckedAt,
+        stepsSources,
+        extra,
         ...card
       } = row;
-      // A date means someone read the full list; the sources say which pages (never one without the other).
+      // Two checks (GM-26c). A date means someone read every source for that part; the sources
+      // say which pages (never one without the other).
+      //   requirementsCheck: what the student HAS. Only this one reaches the engine.
+      //   stepsCheck: what the student DOES. Shown on the page, never used for matching.
       const requirementsCheck = requirementsCheckedAt
         ? { checkedAt: requirementsCheckedAt, sources: requirementsSources }
+        : null;
+      const stepsCheck = stepsCheckedAt
+        ? { checkedAt: stepsCheckedAt, sources: stepsSources }
         : null;
       const result = matchProgram(profile, {
         ...row,
@@ -56,6 +69,8 @@ export class MatchingService {
         status: result.status,
         fieldFit: result.fieldFit,
         requirementsCheck,
+        stepsCheck,
+        openQuestions: openQuestionsOf(extra),
         // Same shape as a list card: only a confirmed admission test (status yes) is sent.
         program: {
           ...card,

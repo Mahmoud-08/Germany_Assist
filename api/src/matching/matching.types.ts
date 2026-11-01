@@ -15,6 +15,9 @@ export interface MatchCertificate {
 // The profile facts matching reads. Everything is optional: a missing fact is "unknown", never a
 // guess. A validated `ProfileBody` fits this type as it is.
 export interface MatchProfile {
+  // Field of study in two levels, like our programs: the category (Computer Science, Engineering,
+  // Other) and, optionally, the specialty inside it.
+  fieldCategory?: string;
   field?: string;
   gradingSystem?: GradingSystem;
   gpa?: number;
@@ -54,7 +57,8 @@ export interface MatchProgram {
   requirementsComplete?: boolean;
 }
 
-export type RuleName = 'english' | 'german' | 'gpa' | 'gre' | 'degree_field';
+export type RuleName =
+  'english' | 'german' | 'gpa' | 'gre' | 'degree_field' | 'degree_credits';
 
 // met = the student satisfies it, not_met = the student does not, unknown = we cannot tell.
 export type Outcome = 'met' | 'not_met' | 'unknown';
@@ -77,6 +81,7 @@ export type ReasonCode =
   | 'test_not_listed'
   | 'section_minimums'
   | 'exemption_possible'
+  | 'can_submit_later' // required, but the proof may be handed in after admission
   // grade
   | 'degree_failed'
   | 'grade_missing'
@@ -90,7 +95,10 @@ export type ReasonCode =
   // degree field
   | 'field_accepted'
   | 'field_not_accepted'
-  | 'field_unknown';
+  | 'field_unknown'
+  | 'field_board_decides' // the program names fields, and its board decides about the others
+  // degree credits
+  | 'credits_not_checked'; // required credits we do not ask the student for yet
 
 // What one rule decides about one requirement row (before it gets a source).
 export interface Verdict {

@@ -9,6 +9,7 @@ import { configureApp } from './../src/app.setup';
 
 const BASE = {
   degree: 'Bachelor of Science (BSc)',
+  fieldCategory: 'Computer Science',
   field: 'Artificial Intelligence',
   university: 'cairo_university',
   graduationStatus: 'graduated',
@@ -19,7 +20,14 @@ const BASE = {
 interface Item {
   program: { id: string; name: string; university: { name: string } };
   requirementsCheck: { checkedAt: string; sources: string[] } | null;
-  reasons: Array<{ rule: string; code: string; source?: { url: string } }>;
+  stepsCheck: { checkedAt: string; sources: string[] } | null;
+  openQuestions: string[];
+  reasons: Array<{
+    rule: string;
+    outcome: string;
+    code: string;
+    source?: { url: string };
+  }>;
 }
 interface MatchBody {
   groups: {
@@ -87,13 +95,70 @@ describe('Matching (e2e)', () => {
     for (const item of items) {
       expect(item.reasons.length).toBeGreaterThan(0);
     }
-    // Nothing in the seed is marked fully checked yet, so nothing is assumed "not required".
+    // Only OTH was read in full for matching, so only OTH assumes "not listed means not
+    // required". Nobody has the steps check yet, so no program is "fully checked".
     for (const item of items) {
-      expect(item.requirementsCheck).toBeNull();
-      expect(item.reasons.map((r) => r.code)).not.toContain('not_listed');
+      const isOth = item.program.university.name.includes('Amberg');
+      expect(item.stepsCheck).toBeNull();
+      expect(item.requirementsCheck === null).toBe(!isOth);
+      expect(item.reasons.map((r) => r.code).includes('not_listed')).toBe(
+        isOth,
+      );
     }
     // At least one reason is backed by a source quote (the trust rule).
     expect(items.some((i) => i.reasons.some((r) => r.source?.url))).toBe(true);
+  });
+
+  it('OTH: GRE is met (not listed anywhere), the essay question is open, still partial', async () => {
+    const body = await match(BASE);
+    const oth = all(body).find((i) =>
+      i.program.university.name.includes('Amberg'),
+    )!;
+    expect(oth.reasons.find((r) => r.rule === 'gre')).toMatchObject({
+      outcome: 'met',
+      code: 'not_listed',
+    });
+    expect(oth.requirementsCheck?.sources.length).toBeGreaterThan(0);
+    expect(oth.openQuestions.join(' ')).toContain('essay');
+    expect(inGroup(body, oth.program.university.name)).toBe(
+      'partially_eligible',
+    );
+  });
+
+  it('OTH degree: an AI student meets the field and only the credits stay open; a civil engineer is "the board decides"', async () => {
+    const reasonsOf = async (profile: object) => {
+      const body = await match(profile);
+      return all(body).find((i) =>
+        i.program.university.name.includes('Amberg'),
+      )!.reasons;
+    };
+    const ai = await reasonsOf({
+      ...BASE,
+      english: { test: 'ielts', score: 7 },
+    });
+    expect(ai.find((r) => r.rule === 'degree_field')).toMatchObject({
+      outcome: 'met',
+      code: 'field_accepted',
+    });
+    expect(ai.find((r) => r.rule === 'degree_credits')).toMatchObject({
+      outcome: 'unknown',
+      code: 'credits_not_checked',
+    });
+    // Only the credits row is unknown: every other OTH rule is met for this student.
+    expect(
+      ai.filter((r) => r.outcome === 'unknown').map((r) => r.rule),
+    ).toEqual(['degree_credits']);
+
+    const civil = await reasonsOf({
+      english: { test: 'ielts', score: 7 },
+      ...BASE,
+      fieldCategory: 'Engineering',
+      field: 'Civil Engineering',
+    });
+    expect(civil.find((r) => r.rule === 'degree_field')).toMatchObject({
+      outcome: 'unknown',
+      code: 'field_board_decides',
+    });
   });
 
   it('changing the profile changes the results', async () => {

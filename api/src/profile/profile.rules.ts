@@ -4,6 +4,8 @@
 // own site before trusting them for matching.
 
 import {
+  CATEGORY_CS,
+  CATEGORY_ENGINEERING,
   CS_SPECIALTIES,
   ENGINEERING_AREAS,
   SPECIALTY_OTHER,
@@ -19,13 +21,35 @@ export const DEGREES = [
   'Other bachelor degree',
 ] as const;
 
-// The student's field of study uses the same names as our program topics (CS specialties and
-// the DAAD engineering areas), so GM-25 can compare the two. 'Other' is the way out.
-export const FIELDS = [
-  ...CS_SPECIALTIES,
-  ...ENGINEERING_AREAS,
+// The student's field of study has two levels, the same two levels our programs have (category,
+// then specialty), so matching compares like with like. The first answer is the category; the
+// second, optional one is the specialty inside it. 'Other' is the way out of the first question.
+export const FIELD_TREE = [
+  { category: CATEGORY_CS, fields: CS_SPECIALTIES },
+  { category: CATEGORY_ENGINEERING, fields: [...ENGINEERING_AREAS] },
+] as const;
+export const FIELD_CATEGORIES = [
+  CATEGORY_CS,
+  CATEGORY_ENGINEERING,
   SPECIALTY_OTHER,
 ] as const;
+// Every specialty a student can name (the flat list the API validates against).
+export const FIELDS = [...CS_SPECIALTIES, ...ENGINEERING_AREAS] as const;
+
+// A specialty must belong to the chosen category; 'Other' has none. null means fine.
+export function checkFieldInCategory(
+  category: string,
+  field: string,
+): string | null {
+  if (category === SPECIALTY_OTHER) {
+    return 'field must be left empty when fieldCategory is Other';
+  }
+  const branch = FIELD_TREE.find((b) => b.category === category);
+  if (!branch) return null; // an unknown category is already reported on fieldCategory
+  return (branch.fields as readonly string[]).includes(field)
+    ? null
+    : `field "${field}" is not a ${category} specialty; choose one of: ${branch.fields.join(', ')}`;
+}
 
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 

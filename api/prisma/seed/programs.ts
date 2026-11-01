@@ -30,11 +30,16 @@ export interface SeedProgram {
     durationSemesters: number;
     officialUrl: string;
     extra: Record<string, unknown>;
-    // Add ONLY when someone read the program's full requirement list (program page, admissions
-    // page, regulations PDF, uni-assist...), not just the DAAD summary. checkedAt is the day it
-    // was read ('YYYY-MM-DD'), sources are the pages. Then a requirement the list does not
-    // mention counts as "not required" in matching (GM-26b). No entry means not fully checked.
+    // Two checks, both optional; no entry means not done. "Fully checked" is both. checkedAt is the
+    // day the pages were read ('YYYY-MM-DD'), sources are the pages (program page, admissions
+    // page, regulations PDF, uni-assist...).
+    // requirementsCheck (what the student HAS): every source that can hold the matching
+    // requirements (English, German, grade, GRE, degree field) was read, not just the DAAD
+    // summary. Then a requirement the list does not mention counts as "not required" in matching.
     requirementsCheck?: { checkedAt: string; sources: string[] };
+    // stepsCheck (what the student DOES): the same for the application steps (documents, tests,
+    // essay, interview, VPD, deadlines). It never affects matching.
+    stepsCheck?: { checkedAt: string; sources: string[] };
   } & Cited;
   // DAAD detail page the quotes come from
   sourceUrl: string;
@@ -63,6 +68,9 @@ export interface SeedProgram {
       status: 'yes' | 'no' | 'unknown';
       isCheckable: boolean;
       value?: Record<string, unknown>;
+      // The page this quote was read on, when it is not the program's DAAD page (the university's
+      // own program page, a regulations PDF...). Default: the program's `sourceUrl`.
+      sourceUrl?: string;
     } & Cited
   >;
   deadlines: Array<
@@ -498,6 +506,21 @@ export const programs: SeedProgram[] = [
     program: {
       daadRef: '8977',
       edition: EDITION,
+      // Matching requirements read in full (2026-10-31, two research passes, quotes re-checked):
+      // GRE and GMAT are not mentioned in any of these. No stepsCheck: whether the aptitude
+      // essay applies is still open (see extra.openQuestions).
+      requirementsCheck: {
+        checkedAt: '2026-10-31',
+        sources: [
+          'https://www.oth-aw.de/en/studies/study-offers/study-programmes/master/artificial-intelligence-industrial-applications/',
+          'https://www.oth-aw.de/files/oth-aw/Studiengaenge/Master/MAI/Dokumente/StudyRegulations_MAI_2025_09_30.pdf',
+          'https://www.oth-aw.de/files/oth-aw/Studiengaenge/Master/MAI/Dokumente/MAI_konsolidierte_Fassung_Stand_25.06.2025.pdf',
+          'https://www.oth-aw.de/files/oth-aw/Formalia/Gesetze-Verordnungen/Konsolidierte_Fassung_der_7._AEnderungssatzung_v._24.03.2026.pdf',
+          'https://www.oth-aw.de/files/oth-aw/Formalia/Gesetze-Verordnungen/Rahmensatzung_ueber_die_Durchfuehrung_von_Eignungsverfahren_fuer_Masterstudiengaenge_an_der_OTH_Amberg-Weiden.pdf',
+          'https://www.oth-aw.de/files/oth-aw/Formalia/Gesetze-Verordnungen/Satzungen/ASPO_2024_konsolidierte_Fassung_der_4._AEnderungssatzung.pdf',
+          'https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/8977/',
+        ],
+      },
       name: 'Artificial Intelligence for Industrial Applications (MSc)',
       degreeType: 'Master of Science',
       subjectGroup: SUBJECT_GROUP,
@@ -512,6 +535,33 @@ export const programs: SeedProgram[] = [
       extra: {
         // our own summary: the plan has a bridge semester first, then three semesters
         studyPlan: 'one bridge semester followed by three Master semesters',
+        // Research of 2026-10-31 (OTH program page, study regulations, international page).
+        // Sources disagree on two things, kept here so a person can decide:
+        // - deadlines: the study regulations (§5(7)) say 15 July / 15 January ("the university
+        //   may extend these deadlines"); the program page, DAAD and the live application
+        //   portal say 15 April to 8 June and 1 November to 8 December, which is what we store.
+        // - degree verification: the program FAQ says applicants "must have their credentials
+        //   reviewed and approved by uni-assist"; the regulations (§5(3)) only say they are
+        //   "advised" to. The route below follows the FAQ (apply to OTH and upload the VPD).
+        researchNote:
+          'Deadlines and uni-assist/VPD differ between OTH sources, see the comment in the seed',
+        // Second research pass (2026-10-31). Open: the framework statute on aptitude procedures
+        // (30.09.2022) applies "only if the program's own regulations set no rules of their own"
+        // (§1), but the SPO §6 itself says the procedure follows that statute, and its §5(3) asks
+        // for an essay of at least 1000 words that the SPO and the program page never mention.
+        // Ask OTH whether an essay is required before marking this program fully checked.
+        openQuestions: [
+          'Is an essay of at least 1000 words (framework statute §5(3)) part of the aptitude procedure for this program? The study regulations and the program page never mention one.',
+        ],
+        // Binding rules also say: missing credits or the degree certificate by the SPO date leads
+        // to de-registration (enrolment statute §8(7)(b), (c)); the certificate is due within two
+        // semesters (SPO §5(4)). uni-assist's Egypt page: a private university needs the Supreme
+        // Council of Universities accreditation, else a certificate of equivalence from the
+        // Ministry of Higher Education (researcher-reported, not re-checked).
+        applicationRouteEvidence: {
+          quote: 'must have their credentials reviewed and approved by uni-assist',
+          url: 'https://www.oth-aw.de/en/studies/study-offers/study-programmes/master/artificial-intelligence-industrial-applications/',
+        },
         combinedMasterPhd: false,
         jointDegree: false,
         integratedGermanCourses: false,
@@ -550,36 +600,119 @@ export const programs: SeedProgram[] = [
     ],
     requirements: [
       {
+        // The binding enrolment statute (consolidated after the 7th amendment of 24.03.2026),
+        // §3(5) sentence 2, read 2026-10-31; OTH's program page says the same. Required, but only
+        // by the end of the first year, so it does not block the application. Missing the date
+        // means de-registration (§8(7)(a)), so the note says so. No accepted-test list: the
+        // statute names none for A2 (DAAD gives Goethe only as an example, "e.g.").
         type: 'german_level',
         status: 'yes',
         isCheckable: true,
         value: {
           cefr: 'A2',
-          accepted: [{ test: 'Goethe-Zertifikat', level: 'A2' }],
+          submitLater: true,
+          submitLaterNote:
+            'by the end of the first year at the latest (you are de-registered if the proof is missing by then)',
         },
-        quote: 'A2 required, please provide an official language certificate',
+        quote:
+          'Der Nachweis der Deutschkenntnisse für englischsprachige Studiengänge kann bis zum Ende des ersten Studienjahres nachgeholt werden.',
+        sourceUrl:
+          'https://www.oth-aw.de/files/oth-aw/Formalia/Gesetze-Verordnungen/Konsolidierte_Fassung_der_7._AEnderungssatzung_v._24.03.2026.pdf',
       },
       {
+        // Binding list: enrolment statute §3(6) sentence 2, read 2026-10-31. The list is not
+        // exhaustive ("insbesondere"), and TOEFL Home Edition is excluded. Scores as the statute
+        // gives them (the "at least" sign does not survive text extraction, so the scores were
+        // read in order: IELTS 6, Oxford 130, PTE 65, TOEFL iBT 80, Cambridge 165). Lower sources
+        // disagree: the welcome guide says TOEFL 71 (more lenient, not used) and the FAQ lists
+        // TOEIC 780 (not on the binding list, not excluded either).
         type: 'english_level',
         status: 'yes',
         isCheckable: true,
         value: {
           cefr: 'B2',
-          accepted: [{ test: 'IELTS Academic', overall: 6 }],
+          accepted: [
+            { test: 'IELTS (Academic & General)', overall: 6 },
+            { test: 'TOEFL iBT (not Home Edition)', overall: 80 },
+            { test: 'Cambridge English Qualification', overall: 165 },
+            { test: 'Oxford Test of English', overall: 130 },
+            { test: 'PTE Academic', overall: 65 },
+            { test: 'telc English', level: 'B2' },
+          ],
+          // OTH's study regulations (SPO) §5(5) sentence 3, read 2026-10-31: no proof is needed
+          // when the university entrance qualification or the degree was obtained in English.
+          // The enrolment statute §3(6) sentence 1 ties the requirement to a "non-English-
+          // speaking institution" ("nicht-englischsprachigen Bildungseinrichtung"). No document
+          // says how this is proved or mentions an MOI letter, and the examination board
+          // decides, so the match message tells the student to check. The student's answer
+          // "was your bachelor taught in English?" is the condition.
+          moiAccepted: true,
+          moiEvidence: {
+            quote:
+              'Proof is not required if the university entrance qualification or university degree was obtained in English.',
+            url: 'https://www.oth-aw.de/files/oth-aw/Studiengaenge/Master/MAI/Dokumente/StudyRegulations_MAI_2025_09_30.pdf',
+          },
         },
-        quote: 'B2 required, please provide an official language certificate',
+        quote:
+          'BewerberInnen, die ihre Hochschulzugangsberechtigung und/oder ihren ersten Hochschulabschluss an einer nicht-englischsprachigen Bildungseinrichtung erworben haben, müssen in englischsprachigen Studiengängen den Nachweis ausreichender Kenntnisse der englischen Sprache vorlegen.',
+        sourceUrl:
+          'https://www.oth-aw.de/files/oth-aw/Formalia/Gesetze-Verordnungen/Konsolidierte_Fassung_der_7._AEnderungssatzung_v._24.03.2026.pdf',
       },
       {
+        // OTH program page, read 2026-10-31. The SPO (§5(3)) says "good" or better and
+        // converts with the modified Bavarian formula.
+        type: 'gpa',
+        status: 'yes',
+        isCheckable: true,
+        value: { worstAllowedGermanGrade: 2.5 },
+        quote: 'equal to a grade of 2.5 or better in the German system',
+        sourceUrl:
+          'https://www.oth-aw.de/en/studies/study-offers/study-programmes/master/artificial-intelligence-industrial-applications/',
+      },
+      {
+        // OTH's study regulations (SPO) §5(1)a, read 2026-10-31. Our reading of the named
+        // fields in our field list (the owner reviews it): every computer science specialty with a
+        // technical focus, electrical engineering, and mechatronics. Applied Informatics (medical,
+        // media, geo informatics) and Information Systems and Management are NOT on the list, and
+        // neither is any other engineering area: for those the examination board decides
+        // ("boardDecides"), which the match shows as "not known yet", never as a no. "Technically
+        // oriented mathematics" (program page) has no field in our list.
         type: 'academic_background',
         status: 'yes',
-        isCheckable: false,
+        isCheckable: true,
         value: {
           summary:
             'First degree in a relevant engineering or natural science subject, such as computer science, electrical engineering and information technology, or mechatronics and digital automation',
-          examBoardDecides: true,
+          acceptedFields: [
+            'Computer Science (core)',
+            'Artificial Intelligence',
+            'Data Science',
+            'Software Engineering',
+            'Computer Engineering and Systems',
+            'Cybersecurity',
+            'Electrical Engineering',
+            'Mechatronics, Systems Engineering',
+          ],
+          boardDecides: true,
+          boardDecidesQuote:
+            'The examination board will decide on the relevance of the degree program.',
         },
         quote:
-          "The consecutive Master's programme is aimed at graduates with a first relevant engineering or natural science university degree.",
+          'In addition to degree programs in computer science, electrical engineering and information technology, mechatronics, and digital automation, technical computer science, comparable computer science degree programs with a technical focus are also considered relevant.',
+        sourceUrl:
+          'https://www.oth-aw.de/files/oth-aw/Studiengaenge/Master/MAI/Dokumente/StudyRegulations_MAI_2025_09_30.pdf',
+      },
+      {
+        // The credits the degree needs, same SPO paragraph. We do not ask for the student's
+        // credits yet, so the match shows this as a "check yourself" row.
+        type: 'academic_background',
+        status: 'yes',
+        isCheckable: false,
+        value: { kind: 'ects', minimumEcts: 180, usualEcts: 210 },
+        quote:
+          'A successfully completed university degree or equivalent qualification, generally comprising 210 ECTS credits, but at least 180 ECTS credits.',
+        sourceUrl:
+          'https://www.oth-aw.de/files/oth-aw/Studiengaenge/Master/MAI/Dokumente/StudyRegulations_MAI_2025_09_30.pdf',
       },
       {
         type: 'other',
@@ -610,7 +743,7 @@ export const programs: SeedProgram[] = [
         opensDay: 15,
         closesMonth: 6,
         closesDay: 8,
-        applicationRoute: 'unknown',
+        applicationRoute: 'uni_assist',
         applicationUrl:
           'https://www3.primuss.de/cgi-bin/bew_anmeldung_v3/index.pl?FH=fhaw',
         quote: 'Winter semester application period: 15 April to 8 June',
@@ -622,7 +755,7 @@ export const programs: SeedProgram[] = [
         opensDay: 1,
         closesMonth: 12,
         closesDay: 8,
-        applicationRoute: 'unknown',
+        applicationRoute: 'uni_assist',
         applicationUrl:
           'https://www3.primuss.de/cgi-bin/bew_anmeldung_v3/index.pl?FH=fhaw',
         quote: 'Summer semester application period: 1 November to 8 December',

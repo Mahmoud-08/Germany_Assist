@@ -8,7 +8,7 @@ import {
 import { ChecklistLink } from '../components/ChecklistLink';
 import { MatchReasons } from '../components/MatchReasons';
 import { ProgramCard } from '../components/ProgramCard';
-import { RequirementsCheckNote } from '../components/RequirementsCheckNote';
+import { ProgramChecks } from '../components/ProgramChecks';
 import { FIT_LABEL, MATCH_GROUPS } from '../labels';
 import { useProfile } from '../lib/profile';
 
@@ -135,9 +135,11 @@ function MatchesView({ matches }: { matches: MatchResponse }) {
                   >
                     <p className="card-meta">{FIT_LABEL[item.fieldFit]}</p>
                     <MatchReasons reasons={item.reasons} />
-                    <RequirementsCheckNote
-                      checkedAt={item.requirementsCheck?.checkedAt ?? null}
-                      sources={item.requirementsCheck?.sources ?? []}
+                    <ProgramChecks
+                      compact
+                      requirements={item.requirementsCheck}
+                      steps={item.stepsCheck}
+                      openQuestions={item.openQuestions}
                     />
                   </ProgramCard>
                 ))}

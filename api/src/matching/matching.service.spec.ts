@@ -23,6 +23,9 @@ const row = (name: string, over: Record<string, unknown> = {}) => ({
   verificationStatus: 'unverified',
   requirementsCheckedAt: null as Date | null,
   requirementsSources: [] as string[],
+  stepsCheckedAt: null as Date | null,
+  stepsSources: [] as string[],
+  extra: null as unknown,
   university: { id: 'u1', name: 'Uni', city: 'Bonn', type: 'university' },
   requirements: [] as unknown[],
   ...over,
@@ -169,6 +172,39 @@ describe('MatchingService', () => {
       'Summary only',
     ]);
     expect(groups.partially_eligible[0].requirementsCheck).toBeNull();
+  });
+
+  it('keeps the two checks apart: only the matching check changes the result', async () => {
+    const day = new Date('2026-10-31');
+    const pages = ['https://example.org/rules.pdf'];
+    rows = [
+      // matching check only: eligible, steps not read, one open question about a step
+      row('Matching only', {
+        requirementsCheckedAt: day,
+        requirementsSources: pages,
+        extra: { openQuestions: ['Is an essay required?'] },
+      }),
+      // steps check only: matching still has nothing to go on, so it stays partial
+      row('Steps only', { stepsCheckedAt: day, stepsSources: pages }),
+    ];
+    const { groups } = await service.match(student);
+
+    const matchingOnly = groups.eligible[0];
+    expect(matchingOnly.program.name).toBe('Matching only');
+    expect(matchingOnly.requirementsCheck).toEqual({
+      checkedAt: day,
+      sources: pages,
+    });
+    expect(matchingOnly.stepsCheck).toBeNull();
+    expect(matchingOnly.openQuestions).toEqual(['Is an essay required?']);
+
+    const stepsOnly = groups.partially_eligible[0];
+    expect(stepsOnly.program.name).toBe('Steps only');
+    expect(stepsOnly.requirementsCheck).toBeNull();
+    expect(stepsOnly.stepsCheck).toEqual({ checkedAt: day, sources: pages });
+    // The card never carries the raw JSON or the check columns.
+    expect(stepsOnly.program).not.toHaveProperty('extra');
+    expect(stepsOnly.program).not.toHaveProperty('stepsCheckedAt');
   });
 
   it('reports no hidden programs when there are no preferences', async () => {

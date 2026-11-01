@@ -8,6 +8,8 @@
 // An English row with `moiAccepted: true` also accepts a letter that the degree was taught in
 // English (medium of instruction). A passing test is still shown as the reason; otherwise a
 // student who can get the letter meets the row, with or without a test.
+// A row with `submitLater: true` (proof may be handed in after admission) is met with a note
+// when the student has no passing test yet, never unknown or failed (GM-26b).
 // We never turn a test score into a CEFR level ourselves: we hold no verified table for that.
 import { z } from 'zod';
 import { CEFR_LEVELS, Language } from '../profile/profile.rules';
@@ -31,8 +33,12 @@ const languageValue = z.object({
   cefr: z.enum(CEFR_LEVELS).optional(),
   accepted: z.array(acceptedTest).optional(),
   exemptions: z.string().optional(),
-  // The program takes a medium-of-instruction letter instead of an English test.
+  // The program does not ask for an English test when the degree was taught in English (a medium-of-instruction letter is the usual way to show it).
   moiAccepted: z.boolean().optional(),
+  // The proof is needed, but may be handed in after admission (OTH: German A2 by the end of the
+  // first year). It cannot block the application, so the row is met, with this note.
+  submitLater: z.boolean().optional(),
+  submitLaterNote: z.string().optional(),
 });
 type LanguageValue = z.infer<typeof languageValue>;
 type AcceptedTest = z.infer<typeof acceptedTest>;
@@ -134,7 +140,7 @@ function compare(
 }
 
 const MOI_HINT =
-  'The program also accepts a medium-of-instruction (MOI) letter from your university: tell us if your bachelor was taught in English.';
+  'The program does not ask for an English test when the degree was taught in English (medium of instruction, MOI): tell us if your bachelor was taught in English.';
 
 // `value` is the row's JSON as stored, `cert` the student's test for this language (or none),
 // `taughtInEnglish` the English-only answer "was your bachelor taught in English?" (only then
@@ -165,7 +171,22 @@ export function checkLanguage(
       outcome: 'met',
       code: 'moi_met',
       message:
-        'The program accepts a medium-of-instruction (MOI) letter and your bachelor was taught in English, so ask your university for the letter.',
+        'The program does not ask for an English test when the degree was taught in English, and your bachelor was. Ask your university for a medium-of-instruction (MOI) letter and check on the program page how to show it.',
+    };
+  }
+
+  // Needed later, not to apply: never a fail and never unknown, but the message says it is still
+  // required, and shows the student's own result when we have one.
+  if (parsed.data.submitLater === true) {
+    const level = parsed.data.cefr ? ` level ${parsed.data.cefr}` : '';
+    const when = parsed.data.submitLaterNote ?? 'after you are admitted';
+    return {
+      outcome: 'met',
+      code: 'can_submit_later',
+      ...(verdict?.values && { values: verdict.values }),
+      message:
+        `${label}${level} is needed, but you can submit it later: ${when}.` +
+        (verdict ? ` For now: ${verdict.message}` : ''),
     };
   }
 

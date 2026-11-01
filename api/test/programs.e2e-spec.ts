@@ -221,7 +221,26 @@ describe('Programs (e2e)', () => {
       expect(res.body).toMatchObject({
         requirementsCheckedAt: null,
         requirementsSources: [],
+        stepsCheckedAt: null,
+        stepsSources: [],
+        openQuestions: [],
       });
+    });
+
+    it('OTH: read in full for matching, not for steps, with an open question', async () => {
+      const res = await get(`/programs/${await idOf('Ostbayerische')}`).expect(
+        200,
+      );
+      const body = res.body as {
+        requirementsCheckedAt: string | null;
+        requirementsSources: string[];
+        stepsCheckedAt: string | null;
+        openQuestions: string[];
+      };
+      expect(body.requirementsCheckedAt).not.toBeNull();
+      expect(body.requirementsSources.length).toBeGreaterThan(0);
+      expect(body.stepsCheckedAt).toBeNull();
+      expect(body.openQuestions.join(' ')).toContain('essay');
     });
 
     it('does not leak internal source fields', async () => {

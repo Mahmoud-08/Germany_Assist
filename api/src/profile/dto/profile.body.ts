@@ -19,9 +19,11 @@ import {
   CEFR_LEVELS,
   DEGREES,
   FIELDS,
+  FIELD_CATEGORIES,
   GRADING_SYSTEMS,
   Language,
   TESTS,
+  checkFieldInCategory,
   checkGpa,
   checkGraduationDate,
   checkMinPass,
@@ -98,8 +100,23 @@ export class ProfileBody {
   @IsIn(DEGREES, { message: `degree must be one of: ${DEGREES.join(', ')}` })
   degree?: (typeof DEGREES)[number];
 
-  @required('field')
+  // Field of study, level 1: Computer Science, Engineering or Other (required).
+  @required('fieldCategory')
+  @IsIn(FIELD_CATEGORIES, {
+    message: `fieldCategory must be one of: ${FIELD_CATEGORIES.join(', ')}`,
+  })
+  fieldCategory?: (typeof FIELD_CATEGORIES)[number];
+
+  // Level 2, the specialty inside the category (optional: "I am not sure" is a valid answer). It
+  // must belong to the chosen category.
+  @IsOptional()
   @IsIn(FIELDS, { message: `field must be one of: ${FIELDS.join(', ')}` })
+  @Rule((field: string, p: ProfileBody) =>
+    // an unknown name is already reported by IsIn above, so say nothing twice
+    p.fieldCategory && (FIELDS as readonly string[]).includes(field)
+      ? checkFieldInCategory(p.fieldCategory, field)
+      : null,
+  )
   field?: (typeof FIELDS)[number];
 
   // A key from the universities list, or 'other'. The list is read when the request is checked,

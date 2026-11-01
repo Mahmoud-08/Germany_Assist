@@ -14,9 +14,10 @@ function flatten(errors: ValidationError[], path = ''): string[] {
   });
 }
 
-// The six answers every profile must have. Tests change one thing at a time on top of it.
+// The seven answers every profile must have. Tests change one thing at a time on top of it.
 const BASE = {
   degree: 'Bachelor of Science (BSc)',
+  fieldCategory: 'Computer Science',
   field: 'Computer Science (core)',
   university: 'cairo_university',
   graduationStatus: 'graduated',
@@ -40,8 +41,59 @@ async function check(plain: Record<string, unknown>) {
 const year = new Date().getFullYear();
 
 describe('ProfileBody', () => {
-  it('accepts the six required answers alone: the rest is optional', async () => {
+  it('accepts the seven required answers alone: the rest is optional', async () => {
     expect(await check({})).toEqual([]);
+  });
+
+  describe('field of study (two levels)', () => {
+    // BASE has the specialty; these tests change the two field answers on top of it.
+    const without = (plain: Record<string, unknown>) =>
+      check({ field: undefined, ...plain });
+
+    it('needs the category, but the specialty is optional', async () => {
+      expect(await without({})).toEqual([]);
+      expect((await without({ fieldCategory: undefined })).join()).toContain(
+        'fieldCategory is required',
+      );
+    });
+
+    it('only takes a category from the three allowed', async () => {
+      const messages = await without({ fieldCategory: 'Medicine' });
+      expect(messages.join()).toContain('fieldCategory must be one of');
+    });
+
+    it('takes a specialty that belongs to the category', async () => {
+      expect(
+        await check({
+          fieldCategory: 'Engineering',
+          field: 'Electrical Engineering',
+        }),
+      ).toEqual([]);
+      expect(
+        await check({
+          fieldCategory: 'Computer Science',
+          field: 'Artificial Intelligence',
+        }),
+      ).toEqual([]);
+    });
+
+    it('refuses a specialty from the other category, once', async () => {
+      const messages = await check({
+        fieldCategory: 'Computer Science',
+        field: 'Civil Engineering',
+      });
+      expect(messages).toHaveLength(1);
+      expect(messages[0]).toContain('is not a Computer Science specialty');
+    });
+
+    it('takes no specialty when the category is Other', async () => {
+      expect(await without({ fieldCategory: 'Other' })).toEqual([]);
+      const messages = await check({
+        fieldCategory: 'Other',
+        field: 'Civil Engineering',
+      });
+      expect(messages.join()).toContain('must be left empty');
+    });
   });
 
   it('says which required answers are missing', async () => {
@@ -52,7 +104,7 @@ describe('ProfileBody', () => {
     const messages = flatten(errors).join();
     for (const name of [
       'degree',
-      'field',
+      'fieldCategory',
       'university',
       'graduationStatus',
       'gradingSystem',
@@ -66,6 +118,7 @@ describe('ProfileBody', () => {
     expect(
       await check({
         degree: 'Bachelor of Science (BSc)',
+        fieldCategory: 'Computer Science',
         field: 'Computer Science (core)',
         university: 'cairo_university',
         graduationStatus: 'graduated',

@@ -4,7 +4,7 @@ import { OTHER_UNIVERSITY } from '../content/content.schema';
 import { ConvertGradeBody } from './dto/convert-grade.body';
 import { ProfileBody } from './dto/profile.body';
 import { convertToGermanGrade } from './grade-conversion';
-import { DEGREES, FIELDS } from './profile.rules';
+import { DEGREES, FIELD_CATEGORIES, FIELD_TREE } from './profile.rules';
 
 // Thin on purpose. The global ValidationPipe does the checking before this runs, so getting
 // here means the profile is valid. Nothing is stored: there are no accounts yet.
@@ -21,7 +21,9 @@ export class ProfileController {
     }));
     return {
       degrees: DEGREES,
-      fields: FIELDS,
+      // Two levels: the category first, then the specialties inside it (same names as programs).
+      fieldCategories: FIELD_CATEGORIES,
+      fieldTree: FIELD_TREE,
       universities,
       otherUniversity: OTHER_UNIVERSITY,
     };

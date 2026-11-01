@@ -162,6 +162,11 @@ export interface ProgramDetail {
   // Set when someone read the program's FULL requirement list (GM-26b); null = only the DAAD summary.
   requirementsCheckedAt: string | null;
   requirementsSources: string[];
+  // The second check (GM-26c): the application steps (what the student does) were read in full.
+  stepsCheckedAt: string | null;
+  stepsSources: string[];
+  // Things we could not settle about the steps, to confirm with the university.
+  openQuestions: string[];
   extra: Record<string, unknown> | null;
   university: {
     id: string;
@@ -282,7 +287,8 @@ export interface LanguageCertificate {
 
 export interface Profile {
   degree?: string;
-  field?: string;
+  fieldCategory?: string; // level 1 of the field of study: Computer Science, Engineering or Other
+  field?: string; // level 2: the specialty inside the category (optional)
   university?: string;
   graduationStatus?: string;
   graduationDate?: string; // YYYY-MM-DD
@@ -301,7 +307,9 @@ export interface Profile {
 // so the form can never offer a value the API refuses.
 export interface ProfileOptions {
   degrees: string[];
-  fields: string[];
+  // The field of study in two levels, the same two levels programs have.
+  fieldCategories: string[];
+  fieldTree: { category: string; fields: string[] }[];
   // Names only: the API never sends the anabin rating.
   universities: { key: string; name: string; name_ar?: string }[];
   otherUniversity: string;
@@ -358,18 +366,26 @@ export type FieldFit =
 export type Outcome = 'met' | 'not_met' | 'unknown';
 
 export interface MatchReason {
-  rule: 'english' | 'german' | 'gpa' | 'gre' | 'degree_field';
+  rule: 'english' | 'german' | 'gpa' | 'gre' | 'degree_field' | 'degree_credits';
   outcome: Outcome;
   code: string;
   message: string;
   source?: SourceInfo;
 }
 
+// One check: the day the pages were read in full, and which pages.
+export interface ProgramCheck {
+  checkedAt: string;
+  sources: string[];
+}
+
 export interface MatchItem {
   status: Eligibility;
   fieldFit: FieldFit;
   // null = the full requirement list was not read, so anything it doesn't state stays unknown.
-  requirementsCheck: { checkedAt: string; sources: string[] } | null;
+  requirementsCheck: ProgramCheck | null;
+  stepsCheck: ProgramCheck | null;
+  openQuestions: string[];
   program: ProgramListItem;
   reasons: MatchReason[];
 }

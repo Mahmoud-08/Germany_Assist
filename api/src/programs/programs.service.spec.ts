@@ -231,10 +231,26 @@ describe('ProgramsService', () => {
       await expect(service.findOne('abc')).resolves.toEqual({
         id: 'abc',
         name: 'AI',
+        openQuestions: [],
       });
       expect(prisma.program.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({ where: { id: 'abc' } }),
       );
+    });
+
+    it('also sends the open questions from extra as a clean list', async () => {
+      prisma.program.findUnique.mockResolvedValue({
+        id: 'abc',
+        extra: { openQuestions: ['Is an essay required?'], other: 1 },
+      });
+
+      const program = await service.findOne('abc');
+
+      expect(program.openQuestions).toEqual(['Is an essay required?']);
+      expect(program.extra).toEqual({
+        openQuestions: ['Is an essay required?'],
+        other: 1,
+      });
     });
 
     it('throws NotFoundException when the id does not exist', async () => {

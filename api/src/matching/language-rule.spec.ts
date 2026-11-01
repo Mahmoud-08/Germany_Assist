@@ -272,3 +272,65 @@ describe('checkLanguage', () => {
     });
   });
 });
+
+// GM-26b: a row the student may satisfy after admission (OTH: German A2 by the end of the first year).
+describe('checkLanguage with submitLater', () => {
+  const a2Later = {
+    cefr: 'A2',
+    submitLater: true,
+    submitLaterNote: 'by the end of the first year at the latest',
+  };
+
+  it('is met with the note when the student has no German test', () => {
+    const v = checkLanguage('german', a2Later, undefined);
+    expect(v).toMatchObject({ outcome: 'met', code: 'can_submit_later' });
+    expect(v.message).toContain('German level A2 is needed');
+    expect(v.message).toContain('by the end of the first year at the latest');
+  });
+
+  it('is still met, and shows the student result, when the level is too low', () => {
+    const v = checkLanguage('german', a2Later, { test: 'goethe', cefr: 'A1' });
+    expect(v).toMatchObject({
+      outcome: 'met',
+      code: 'can_submit_later',
+      values: { required: 'A2', yours: 'A1' },
+    });
+    expect(v.message).toContain('Needs German level A2, you have A1.');
+  });
+
+  it('shows the real result when the student already has a passing level', () => {
+    expect(
+      checkLanguage('german', a2Later, { test: 'goethe', cefr: 'B1' }),
+    ).toMatchObject({ outcome: 'met', code: 'level_met' });
+  });
+
+  it('falls back to a general note when the row gives none', () => {
+    const v = checkLanguage(
+      'german',
+      { cefr: 'A2', submitLater: true },
+      undefined,
+    );
+    expect(v.code).toBe('can_submit_later');
+    expect(v.message).toContain('after you are admitted');
+  });
+
+  it('works for an English row too, and the MOI letter still wins where it applies', () => {
+    const english = { ...ielts6, submitLater: true, moiAccepted: true };
+    expect(checkLanguage('english', english, undefined)).toMatchObject({
+      code: 'can_submit_later',
+    });
+    expect(checkLanguage('english', english, undefined, 'yes').code).toBe(
+      'moi_met',
+    );
+  });
+
+  it('does nothing for a row without the flag, or with it set to false', () => {
+    expect(checkLanguage('german', { cefr: 'A2' }, undefined).code).toBe(
+      'no_certificate',
+    );
+    expect(
+      checkLanguage('german', { cefr: 'A2', submitLater: false }, undefined)
+        .code,
+    ).toBe('no_certificate');
+  });
+});
