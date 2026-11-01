@@ -37,7 +37,6 @@ My goal is to LEARN to build this, not to get code written for me. I used to vib
 - Checklist, timeline and eligibility are plain deterministic code, no AI. The LLM only extracts, explains and chats, and the chat answers only from verified data.
 - Egyptian applicants use the `non_eu` deadline row, or the `all` row if there is no `non_eu` row.
 - Fields used for filtering are real columns. Display-only details live in JSONB.
-- Before building any scraper (GM-28): check DAAD and university terms. Don't copy DAAD's descriptive text or images wholesale.
 
 ## Conventions already in the code
 
