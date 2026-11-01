@@ -20,6 +20,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "seed": "prisma db seed",
     "import:content": "tsx prisma/import-content.ts",
+    "pull:daad": "tsx scripts/pull-daad.ts",
     "db:reset": "prisma migrate reset --force && npm run seed"
   },
   "dependencies": {
