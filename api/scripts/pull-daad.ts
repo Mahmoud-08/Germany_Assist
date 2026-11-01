@@ -30,6 +30,15 @@ const SCOPES = [
   },
 ];
 
+// Master's programs that are CS-like or data-like but DAAD files under other subjects (Mathematics,
+// Statistics, Linguistics, Neuroscience...), so the two scopes above miss them. Checked 2026-11-01:
+// the first 10 come from the owner's browser-assistant list (Mathematics and Physics review), the
+// rest from our own diff of all 1,765 Master's programs. A judgement list, owner can drop any id.
+const EXTRA_IDS = [
+  10507, 4417, 7973, 11118, 4679, 7885, 11110, 3690, 4770, 4579, 4734, 4850,
+  4443, 7708, 4239, 8294, 5292, 6262, 9735, 3885, 8355, 8556, 6567,
+];
+
 interface ListEntry {
   id: number;
   courseName: string;
@@ -111,6 +120,19 @@ async function pullList(): Promise<{
     console.log(`${scope.name}: ${json.courses.length} programs`);
     await sleep(DELAY_MS);
   }
+  // The extra programs have no list row of their own, only an id, and DAAD's detail URL is
+  // built from it.
+  for (const id of EXTRA_IDS) {
+    if (!byId.has(id)) {
+      byId.set(id, {
+        id,
+        courseName: '(extra)',
+        academy: '',
+        link: `/deutschland/studienangebote/international-programmes/en/detail/${id}/`,
+      });
+    }
+  }
+  raw.extra_ids = EXTRA_IDS;
   return { entries: [...byId.values()], raw };
 }
 
