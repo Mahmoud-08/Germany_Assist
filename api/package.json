@@ -18,9 +18,11 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
+    "test:db:setup": "tsx scripts/setup-test-db.ts",
     "seed": "prisma db seed",
     "import:content": "tsx prisma/import-content.ts",
     "pull:daad": "tsx scripts/pull-daad.ts",
+    "import:daad": "tsx prisma/import-daad.ts",
     "db:reset": "prisma migrate reset --force && npm run seed"
   },
   "dependencies": {
@@ -30,6 +32,7 @@
     "@nestjs/platform-express": "^11.0.1",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "cheerio": "1.2.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "pg": "8.23.1",
