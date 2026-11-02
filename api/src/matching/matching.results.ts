@@ -1,6 +1,7 @@
 // Pure helpers around the engine (GM-26): which programs the student's preferences hide, and how
 // the results are grouped and ordered. No database, so the rules are tested with plain objects.
 import { LANGUAGE_FILTERS } from '../programs/dto/list-programs.query';
+import { needsUniversity, OpenItems } from './matching.open-items';
 import { Eligibility, FieldFit } from './matching.types';
 
 // The two preference answers of the profile that act as filters.
@@ -63,6 +64,7 @@ const FIT_ORDER: Record<FieldFit, number> = {
 export interface GroupableResult {
   status: Eligibility;
   fieldFit: FieldFit;
+  openItems: OpenItems;
   program: { id: string; name: string };
 }
 
@@ -108,8 +110,20 @@ export function pageOfGroups<T>(
   };
 }
 
+// How many "partially eligible" programs wait only for the student's own answers: nothing is open
+// that the program or the university has to settle. Counted on the full group, before paging.
+export function onlyOnYouCount(
+  partiallyEligible: { openItems: OpenItems }[],
+): number {
+  return partiallyEligible.filter(
+    ({ openItems }) => openItems.on_you > 0 && needsUniversity(openItems) === 0,
+  ).length;
+}
+
 // All three groups are always present, even when empty: the page explains an empty group
-// (for example "eligible") instead of silently dropping it.
+// (for example "eligible") instead of silently dropping it. Inside a group the order is: fewest
+// things only the university can settle, then fewest things on the student's side, then the
+// closest field, then name. None of it moves a program between groups.
 export function groupResults<T extends GroupableResult>(
   items: T[],
 ): Record<Eligibility, T[]> {
@@ -122,6 +136,8 @@ export function groupResults<T extends GroupableResult>(
   for (const list of Object.values(groups)) {
     list.sort(
       (a, b) =>
+        needsUniversity(a.openItems) - needsUniversity(b.openItems) ||
+        a.openItems.on_you - b.openItems.on_you ||
         FIT_ORDER[a.fieldFit] - FIT_ORDER[b.fieldFit] ||
         a.program.name.localeCompare(b.program.name) ||
         a.program.id.localeCompare(b.program.id),

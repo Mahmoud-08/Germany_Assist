@@ -379,9 +379,14 @@ export interface ProgramCheck {
   sources: string[];
 }
 
+// What is still open on a program, by who has to act (api/src/matching/matching.open-items.ts).
+export type OpenAction = 'on_you' | 'ask_university' | 'read_it';
+export type OpenItems = Record<OpenAction, number>;
+
 export interface MatchItem {
   status: Eligibility;
   fieldFit: FieldFit;
+  openItems: OpenItems;
   // null = the full requirement list was not read, so anything it doesn't state stays unknown.
   requirementsCheck: ProgramCheck | null;
   stepsCheck: ProgramCheck | null;
@@ -395,6 +400,8 @@ export interface MatchResponse {
   groups: Record<Eligibility, MatchItem[]>;
   // The full size of each group, whatever page was asked for.
   totals: Record<Eligibility, number>;
+  // How many "partially eligible" programs wait only for the student's own answers.
+  onlyOnYou: number;
   page: number;
   limit: number;
   hiddenByPreferences: number;

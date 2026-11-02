@@ -1,11 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import type { MatchReason } from '../api/client';
-import { orderReasons } from './matches';
+import { openItemsLine, orderReasons } from './matches';
 
 const reason = (
   rule: MatchReason['rule'],
   outcome: MatchReason['outcome'],
 ): MatchReason => ({ rule, outcome, code: 'x', message: rule });
+
+describe('openItemsLine', () => {
+  it('names each kind that is open, with its count', () => {
+    expect(
+      openItemsLine({ on_you: 1, ask_university: 2, read_it: 3 }),
+    ).toBe("1 on your side · 2 the program doesn't state · 3 to read yourself");
+  });
+
+  it('leaves out the kinds that are zero', () => {
+    expect(openItemsLine({ on_you: 0, ask_university: 4, read_it: 0 })).toBe(
+      "4 the program doesn't state",
+    );
+  });
+
+  it('is empty when nothing is open', () => {
+    expect(openItemsLine({ on_you: 0, ask_university: 0, read_it: 0 })).toBe(
+      '',
+    );
+  });
+});
 
 describe('orderReasons', () => {
   it('puts not met first, then unknown, then met', () => {

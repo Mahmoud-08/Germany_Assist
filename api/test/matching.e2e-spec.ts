@@ -22,6 +22,7 @@ interface Item {
   requirementsCheck: { checkedAt: string; sources: string[] } | null;
   stepsCheck: { checkedAt: string; sources: string[] } | null;
   openQuestions: string[];
+  openItems: { on_you: number; ask_university: number; read_it: number };
   reasons: Array<{
     rule: string;
     outcome: string;
@@ -40,6 +41,7 @@ interface MatchBody {
     partially_eligible: number;
     not_eligible: number;
   };
+  onlyOnYou: number;
   page: number;
   limit: number;
   hiddenByPreferences: number;
@@ -178,6 +180,28 @@ describe('Matching (e2e)', () => {
 
     expect(inGroup(fits, name)).toBe('partially_eligible');
     expect(inGroup(tooLow, name)).toBe('not_eligible');
+  });
+
+  it('says what is open on every program, fewest things for the university first', async () => {
+    const body = await match(BASE);
+    const middle = body.groups.partially_eligible;
+    const asks = (i: Item) => i.openItems.ask_university + i.openItems.read_it;
+
+    // Every open item matches an `unknown` reason, so nothing is counted that the card hides.
+    for (const item of middle) {
+      const unknown = item.reasons.filter(
+        (r) => r.outcome === 'unknown',
+      ).length;
+      const open = item.openItems;
+      expect(
+        open.on_you + open.ask_university + open.read_it,
+      ).toBeLessThanOrEqual(unknown);
+    }
+    // Sorted by the number of things only the university can settle.
+    for (let i = 1; i < middle.length; i++) {
+      expect(asks(middle[i - 1])).toBeLessThanOrEqual(asks(middle[i]));
+    }
+    expect(body.onlyOnYou).toBeLessThanOrEqual(body.totals.partially_eligible);
   });
 
   describe('paging', () => {
