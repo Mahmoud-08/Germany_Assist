@@ -363,7 +363,7 @@ export async function postChecklist(
 export type Eligibility = 'eligible' | 'partially_eligible' | 'not_eligible';
 export type FieldFit =
   'same_specialty' | 'same_category' | 'different' | 'unknown';
-export type Outcome = 'met' | 'not_met' | 'unknown';
+export type Outcome = 'met' | 'not_met' | 'unknown' | 'check_yourself';
 
 export interface MatchReason {
   rule: 'english' | 'german' | 'gpa' | 'gre' | 'degree_field' | 'degree_credits';
@@ -391,8 +391,19 @@ export interface MatchItem {
 }
 
 export interface MatchResponse {
+  // One page per group: the first page of each, or only the group (and page) that was asked for.
   groups: Record<Eligibility, MatchItem[]>;
+  // The full size of each group, whatever page was asked for.
+  totals: Record<Eligibility, number>;
+  page: number;
+  limit: number;
   hiddenByPreferences: number;
+}
+
+// Which page of which group to load. Without it the answer carries the first page of every group.
+export interface MatchPaging {
+  status: Eligibility;
+  page: number;
 }
 
 // A 400 throws a ValidationError (the saved profile is incomplete or no longer valid), so the
@@ -400,8 +411,12 @@ export interface MatchResponse {
 export async function postMatching(
   profile: Profile,
   signal?: AbortSignal,
+  paging?: MatchPaging,
 ): Promise<MatchResponse> {
-  const response = await fetch(`${API_URL}/matching`, {
+  const query = paging
+    ? `?status=${paging.status}&page=${paging.page}`
+    : '';
+  const response = await fetch(`${API_URL}/matching${query}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(profile),

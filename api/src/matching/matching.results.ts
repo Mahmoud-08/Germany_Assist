@@ -66,6 +66,48 @@ export interface GroupableResult {
   program: { id: string; name: string };
 }
 
+export interface PageQuery {
+  status?: Eligibility;
+  page: number;
+  limit: number;
+}
+
+// The sizes of the full groups, before paging (the page shows "Eligible (12)" even when it only
+// holds the first 20).
+export function totalsOf<T>(
+  groups: Record<Eligibility, T[]>,
+): Record<Eligibility, number> {
+  return {
+    eligible: groups.eligible.length,
+    partially_eligible: groups.partially_eligible.length,
+    not_eligible: groups.not_eligible.length,
+  };
+}
+
+// Cuts one page out of each group. With a status only that group is filled (the page asked for);
+// without one, every group gives its first page. A page past the end is empty, not an error.
+export function pageOfGroups<T>(
+  groups: Record<Eligibility, T[]>,
+  { status, page, limit }: PageQuery,
+): Record<Eligibility, T[]> {
+  const cut = (list: T[], at: number) =>
+    list.slice((at - 1) * limit, at * limit);
+  return {
+    eligible:
+      !status || status === 'eligible'
+        ? cut(groups.eligible, status ? page : 1)
+        : [],
+    partially_eligible:
+      !status || status === 'partially_eligible'
+        ? cut(groups.partially_eligible, status ? page : 1)
+        : [],
+    not_eligible:
+      !status || status === 'not_eligible'
+        ? cut(groups.not_eligible, status ? page : 1)
+        : [],
+  };
+}
+
 // All three groups are always present, even when empty: the page explains an empty group
 // (for example "eligible") instead of silently dropping it.
 export function groupResults<T extends GroupableResult>(

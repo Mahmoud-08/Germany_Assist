@@ -1,4 +1,9 @@
-import { fitsPreferences, groupResults } from './matching.results';
+import {
+  fitsPreferences,
+  groupResults,
+  pageOfGroups,
+  totalsOf,
+} from './matching.results';
 import { Eligibility, FieldFit } from './matching.types';
 
 const item = (
@@ -135,5 +140,68 @@ describe('fitsPreferences', () => {
         program(['winter'], []),
       ),
     ).toBe(true);
+  });
+});
+
+describe('paging the groups', () => {
+  // 5 partial, 2 not eligible, 0 eligible, already in the order groupResults gives.
+  const groups = groupResults([
+    ...['a', 'b', 'c', 'd', 'e'].map((n) => item(n, 'partially_eligible')),
+    item('x', 'not_eligible'),
+    item('y', 'not_eligible'),
+  ]);
+
+  it('counts the full groups, whatever page is shown', () => {
+    expect(totalsOf(groups)).toEqual({
+      eligible: 0,
+      partially_eligible: 5,
+      not_eligible: 2,
+    });
+  });
+
+  it('without a status gives the first page of every group', () => {
+    const paged = pageOfGroups(groups, { page: 1, limit: 2 });
+    expect(names(paged.partially_eligible)).toEqual(['a', 'b']);
+    expect(names(paged.not_eligible)).toEqual(['x', 'y']);
+    expect(paged.eligible).toEqual([]);
+  });
+
+  it('with a status gives only that group, at the requested page', () => {
+    const paged = pageOfGroups(groups, {
+      status: 'partially_eligible',
+      page: 2,
+      limit: 2,
+    });
+    expect(names(paged.partially_eligible)).toEqual(['c', 'd']);
+    expect(paged.not_eligible).toEqual([]);
+    expect(paged.eligible).toEqual([]);
+  });
+
+  it('the last page is short, and a page past the end is empty', () => {
+    const last = pageOfGroups(groups, {
+      status: 'partially_eligible',
+      page: 3,
+      limit: 2,
+    });
+    expect(names(last.partially_eligible)).toEqual(['e']);
+    const beyond = pageOfGroups(groups, {
+      status: 'partially_eligible',
+      page: 4,
+      limit: 2,
+    });
+    expect(beyond.partially_eligible).toEqual([]);
+  });
+
+  it('pages never repeat or skip a program', () => {
+    const seen: string[] = [];
+    for (const page of [1, 2, 3]) {
+      const paged = pageOfGroups(groups, {
+        status: 'partially_eligible',
+        page,
+        limit: 2,
+      });
+      seen.push(...names(paged.partially_eligible));
+    }
+    expect(seen).toEqual(['a', 'b', 'c', 'd', 'e']);
   });
 });

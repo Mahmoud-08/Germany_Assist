@@ -6,6 +6,7 @@
 //   any not_met  -> not_eligible
 //   all met      -> eligible
 //   anything else -> partially_eligible   (unknown stays unknown, it is never turned into met)
+// A check_yourself reason (degree credits) is shown, but counts for neither side.
 // The one exception (GM-26b): a requirement with no row is "not required" when the program's FULL
 // requirement list was read (`requirementsComplete`). An explicit unknown row stays unknown.
 import { z } from 'zod';
@@ -48,13 +49,31 @@ function notStated(rule: RuleName): Verdict {
   };
 }
 
+// The DAAD import (GM-28b) adds an `unknown` row, flagged `mentionedOnPage`, when the program's
+// page talks about a GRE or a grade but we have not read it. That is not "the program does not
+// state this": the student should go and read the sentence (it is the row's source quote).
+function mentionedOnPage(value: unknown): boolean {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (value as { mentionedOnPage?: unknown }).mentionedOnPage === true
+  );
+}
+
 // The shared table. Only a row that is `yes` and checkable reaches the rule's own `check`.
 function judgeRow(
   rule: RuleName,
   row: MatchRequirement,
   check: (row: MatchRequirement) => Verdict,
 ): Verdict {
-  if (row.status === 'unknown') return notStated(rule);
+  if (row.status === 'unknown') {
+    if (!mentionedOnPage(row.value)) return notStated(rule);
+    return {
+      outcome: 'unknown',
+      code: 'mentioned_on_page',
+      message: `${RULE_LABEL[rule]}: the program's page mentions this, but we have not read it closely yet. Read it on the program page.`,
+    };
+  }
   if (row.status === 'no') {
     return {
       outcome: 'met',
@@ -278,8 +297,10 @@ function fieldReasons(profile: MatchProfile, program: MatchProgram): Reason[] {
 
 // ---- Degree credits -------------------------------------------------------------------------
 
-// We do not ask for the student's credits (Egyptian bachelors count credit hours, not ECTS), so
-// a required minimum can only be shown. One reason per credits row; a program with no such row
+// A note for the student, not a rule we judge (GM-28c). Egyptian bachelors count credit hours, not
+// ECTS, and we hold no verified conversion, so only the student can compare their transcript with
+// the minimum. So a credits row can neither hold a program back nor fail it. Only a row that says
+// credits are not required is a plain Met. One reason per credits row; a program with no such row
 // gets none, so the other cards stay as they are.
 const creditsValue = z.object({
   minimumEcts: z.number(),
@@ -289,24 +310,29 @@ const creditsValue = z.object({
 function creditsReasons(program: MatchProgram): Reason[] {
   return program.requirements.filter(isCreditsRow).map((row): Reason => {
     const verdict: Verdict =
-      row.status === 'yes'
-        ? creditsVerdict(row.value)
-        : judgeRow('degree_credits', row, () => creditsVerdict(row.value));
+      row.status === 'no'
+        ? judgeRow('degree_credits', row, () => creditsVerdict(row.value))
+        : creditsVerdict(row.value);
     return { rule: 'degree_credits', ...verdict, source: row.source };
   });
 }
 
 function creditsVerdict(value: unknown): Verdict {
   const parsed = creditsValue.safeParse(value);
-  if (!parsed.success) return cannotCompare('degree_credits');
+  if (!parsed.success) {
+    return {
+      ...cannotCompare('degree_credits'),
+      outcome: 'check_yourself',
+    };
+  }
   const { minimumEcts, usualEcts } = parsed.data;
   return {
-    outcome: 'unknown',
+    outcome: 'check_yourself',
     code: 'credits_not_checked',
     values: usualEcts
       ? { minimum: minimumEcts, usual: usualEcts }
       : { minimum: minimumEcts },
-    message: `${RULE_LABEL.degree_credits}: needs at least ${minimumEcts} ECTS${usualEcts ? ` (${usualEcts} usually)` : ''}. We do not ask for your credits yet, so check your transcript.`,
+    message: `${RULE_LABEL.degree_credits}: needs at least ${minimumEcts} ECTS${usualEcts ? ` (${usualEcts} usually)` : ''}. We don't check this for you: compare it with your transcript, or ask the university.`,
   };
 }
 
@@ -339,8 +365,9 @@ function fieldFit(profile: MatchProfile, program: MatchProgram): FieldFit {
 // ---- Status ---------------------------------------------------------------------------------
 
 function statusOf(reasons: Reason[]): Eligibility {
-  if (reasons.some((r) => r.outcome === 'not_met')) return 'not_eligible';
-  if (reasons.every((r) => r.outcome === 'met')) return 'eligible';
+  const judged = reasons.filter((r) => r.outcome !== 'check_yourself');
+  if (judged.some((r) => r.outcome === 'not_met')) return 'not_eligible';
+  if (judged.every((r) => r.outcome === 'met')) return 'eligible';
   return 'partially_eligible';
 }
 

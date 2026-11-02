@@ -1,15 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
   postMatching,
   ValidationError,
+  type Eligibility,
   type MatchResponse,
+  type Profile,
 } from '../api/client';
 import { ChecklistLink } from '../components/ChecklistLink';
 import { MatchReasons } from '../components/MatchReasons';
 import { ProgramCard } from '../components/ProgramCard';
 import { ProgramChecks } from '../components/ProgramChecks';
 import { FIT_LABEL, MATCH_GROUPS } from '../labels';
+import {
+  moreLabel,
+  NO_MORE,
+  remaining,
+  visibleItems,
+  type MorePages,
+} from '../lib/matchPages';
 import { useProfile } from '../lib/profile';
 
 // The answer for ONE request. `key` says which request it belongs to (same idea as the other pages).
@@ -90,12 +99,61 @@ export function MatchesPage() {
         </div>
       )}
 
-      {current?.matches && <MatchesView matches={current.matches} />}
+      {/* key: a new answer (new profile, Retry) starts with no extra pages loaded */}
+      {current?.matches && (
+        <MatchesView key={key} matches={current.matches} profile={profile} />
+      )}
     </main>
   );
 }
 
-function MatchesView({ matches }: { matches: MatchResponse }) {
+function MatchesView({
+  matches,
+  profile,
+}: {
+  matches: MatchResponse;
+  profile: Profile;
+}) {
+  // Pages loaded by "Show more", per group, on top of the first page in `matches`.
+  const [more, setMore] = useState<Partial<Record<Eligibility, MorePages>>>({});
+  // Aborts a page that is still loading when the answer is replaced or the page is left.
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => {
+    controller.current = new AbortController();
+    return () => controller.current?.abort();
+  }, []);
+
+  function loadMore(status: Eligibility) {
+    const current = more[status] ?? NO_MORE;
+    const signal = controller.current?.signal;
+    setMore((m) => ({
+      ...m,
+      [status]: { ...current, loading: true, error: undefined },
+    }));
+    postMatching(profile, signal, { status, page: current.page + 1 })
+      .then((next) =>
+        setMore((m) => ({
+          ...m,
+          [status]: {
+            items: [...current.items, ...next.groups[status]],
+            page: current.page + 1,
+            loading: false,
+          },
+        })),
+      )
+      .catch((error: unknown) => {
+        if (signal?.aborted) return;
+        setMore((m) => ({
+          ...m,
+          [status]: {
+            ...current,
+            loading: false,
+            error: error instanceof Error ? error.message : String(error),
+          },
+        }));
+      });
+  }
+
   return (
     <>
       <p className="card-meta">
@@ -116,17 +174,23 @@ function MatchesView({ matches }: { matches: MatchResponse }) {
       )}
 
       {MATCH_GROUPS.map(({ status, title, meaning, empty }) => {
-        const items = matches.groups[status];
+        const total = matches.totals[status];
+        const items = visibleItems(matches.groups[status], more[status]);
+        const left = remaining(total, items.length);
         return (
           <section key={status} className="section">
             <h2>
-              {title} ({items.length})
+              {title} ({total})
             </h2>
             <p className="card-meta">{meaning}</p>
-            {items.length === 0 ? (
+            {total === 0 ? (
               <p>{empty}</p>
             ) : (
-              <ul className="results">
+              <>
+                <p className="card-meta" role="status">
+                  Showing {items.length} of {total}
+                </p>
+                <ul className="results">
                 {items.map((item) => (
                   <ProgramCard
                     key={item.program.id}
@@ -143,7 +207,27 @@ function MatchesView({ matches }: { matches: MatchResponse }) {
                     />
                   </ProgramCard>
                 ))}
-              </ul>
+                </ul>
+                {left > 0 && (
+                  <div>
+                    <button
+                      disabled={more[status]?.loading}
+                      onClick={() => loadMore(status)}
+                    >
+                      {more[status]?.loading
+                        ? 'Loading…'
+                        : more[status]?.error
+                          ? 'Retry'
+                          : moreLabel(left, matches.limit)}
+                    </button>
+                    {more[status]?.error && (
+                      <p role="alert" className="error">
+                        Could not load more programs: {more[status]?.error}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </>
             )}
           </section>
         );

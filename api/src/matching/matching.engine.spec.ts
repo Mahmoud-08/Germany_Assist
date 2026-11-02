@@ -96,6 +96,37 @@ describe('matchProgram', () => {
       expect(codes(result, 'gre')).toEqual(['check_manually']);
     });
 
+    it('says "the page mentions it" for an imported unknown row, never met or not met', () => {
+      const mentioned = { mentionedOnPage: true };
+      const result = matchProgram(
+        student,
+        program([
+          req('gre', 'unknown', { isCheckable: false, value: mentioned }),
+          req('gpa', 'unknown', { isCheckable: false, value: mentioned }),
+        ]),
+      );
+      for (const rule of ['gre', 'gpa'] as const) {
+        expect(reasons(result, rule)).toEqual([
+          expect.objectContaining({
+            outcome: 'unknown',
+            code: 'mentioned_on_page',
+            source,
+          }),
+        ]);
+      }
+      expect(reasons(result, 'gre')[0].message).toContain('page mentions');
+      // The mention alone never changes the group: unknown stays unknown.
+      expect(result.status).toBe('partially_eligible');
+    });
+
+    it('an unknown row WITHOUT the flag still says "not stated"', () => {
+      const result = matchProgram(
+        student,
+        program([req('gre', 'unknown', { isCheckable: false, value: {} })]),
+      );
+      expect(codes(result, 'gre')).toEqual(['not_stated']);
+    });
+
     it('carries the source of the row it judged', () => {
       const result = matchProgram(
         student,
@@ -512,15 +543,68 @@ describe('matchProgram', () => {
           (r) => r.rule === 'degree_credits',
         );
 
-      it('gives one unknown reason with the numbers and the row source', () => {
+      it('gives one check-yourself note with the numbers and the row source', () => {
         const [reason] = creditsOf(program([ects()]));
         expect(reason).toMatchObject({
-          outcome: 'unknown',
+          outcome: 'check_yourself',
           code: 'credits_not_checked',
           values: { minimum: 180, usual: 210 },
         });
         expect(reason.message).toContain('at least 180 ECTS (210 usually)');
         expect(reason.source).toBe(source);
+      });
+
+      // Every other requirement of this program is met for `student`.
+      const allMet = [
+        req('english_level', 'no'),
+        req('german_level', 'no'),
+        req('gpa', 'no'),
+        req('gre', 'no'),
+        req('academic_background', 'no'),
+      ];
+
+      it('never holds back an otherwise eligible program', () => {
+        expect(matchProgram(student, program(allMet)).status).toBe('eligible');
+        expect(matchProgram(student, program([...allMet, ects()])).status).toBe(
+          'eligible',
+        );
+      });
+
+      it('never rescues a program that fails, or settles one that is unknown', () => {
+        const failing = [
+          ...allMet.filter((r) => r.type !== 'gpa'),
+          req('gpa', 'yes', { value: { worstAllowedGermanGrade: 1.0 } }),
+          ects(),
+        ];
+        expect(matchProgram(student, program(failing)).status).toBe(
+          'not_eligible',
+        );
+        const unknown = [
+          ...allMet.filter((r) => r.type !== 'gre'),
+          req('gre', 'unknown'),
+          ects(),
+        ];
+        expect(matchProgram(student, program(unknown)).status).toBe(
+          'partially_eligible',
+        );
+      });
+
+      it('a row we cannot read, or with an unknown status, is still only a note', () => {
+        for (const row of [
+          ects({ value: { kind: 'ects' } }),
+          ects({ status: 'unknown' }),
+        ]) {
+          const result = matchProgram(student, program([...allMet, row]));
+          expect(result.status).toBe('eligible');
+          expect(
+            result.reasons.find((r) => r.rule === 'degree_credits')?.outcome,
+          ).toBe('check_yourself');
+        }
+      });
+
+      it('a row saying credits are not required is a plain met', () => {
+        const [reason] = creditsOf(program([ects({ status: 'no' })]));
+        expect(reason).toMatchObject({ outcome: 'met', code: 'not_required' });
       });
 
       it('gives nothing when the program has no credits row', () => {
@@ -557,7 +641,7 @@ describe('matchProgram', () => {
         });
       });
 
-      it('keeps the program from being eligible while credits are unknown', () => {
+      it('a student who meets every checkable row is eligible, with the credits as a note', () => {
         const result = matchProgram(
           student,
           program([
@@ -569,7 +653,7 @@ describe('matchProgram', () => {
             ects(),
           ]),
         );
-        expect(result.status).toBe('partially_eligible');
+        expect(result.status).toBe('eligible');
       });
     });
   });
@@ -684,10 +768,14 @@ describe('matchProgram on the seeded programs', () => {
     );
   });
 
-  it('IELTS 6.5: nobody can be fully eligible, because grade, GRE and field are never all checkable', () => {
-    expect(Object.values(statuses(base))).toEqual(
-      Array(5).fill('partially_eligible'),
-    );
+  it('IELTS 6.5: only OTH is eligible, because only OTH was read in full; the others have rows we cannot check', () => {
+    expect(statuses(base)).toEqual({
+      '8322': 'partially_eligible',
+      '11006': 'partially_eligible',
+      '6937': 'partially_eligible',
+      '8977': 'eligible',
+      '7124': 'partially_eligible',
+    });
   });
 
   it('IELTS 5.5: only HHU asks IELTS 6 with no way out, so only it is not eligible', () => {
@@ -737,7 +825,7 @@ describe('matchProgram on the seeded programs', () => {
     }
   });
 
-  it('OTH: a computer science student meets the degree field; only the credits stay unknown', () => {
+  it('OTH: a computer science student meets the degree field and is eligible, with the credits as a note', () => {
     const oth = run({
       ...base,
       fieldCategory: 'Computer Science',
@@ -747,14 +835,15 @@ describe('matchProgram on the seeded programs', () => {
       outcome: 'met',
       code: 'field_accepted',
     });
-    const unknown = oth.reasons.filter((r) => r.outcome === 'unknown');
-    expect(unknown.map((r) => r.rule)).toEqual(['degree_credits']);
-    expect(unknown[0]).toMatchObject({
+    expect(oth.reasons.filter((r) => r.outcome === 'unknown')).toEqual([]);
+    const notes = oth.reasons.filter((r) => r.outcome === 'check_yourself');
+    expect(notes.map((r) => r.rule)).toEqual(['degree_credits']);
+    expect(notes[0]).toMatchObject({
       code: 'credits_not_checked',
       values: { minimum: 180, usual: 210 },
     });
-    expect(unknown[0].source?.quote).toContain('at least 180 ECTS credits');
-    expect(oth.status).toBe('partially_eligible');
+    expect(notes[0].source?.quote).toContain('at least 180 ECTS credits');
+    expect(oth.status).toBe('eligible');
   });
 
   it('OTH: fields it does not name are "the board decides", never a no', () => {
@@ -870,9 +959,8 @@ describe('matchProgram on the seeded programs', () => {
     const german = oth.reasons.find((r) => r.rule === 'german')!;
     expect(german).toMatchObject({ outcome: 'met', code: 'can_submit_later' });
     expect(german.message).toContain('by the end of the first year');
-    // The German row no longer holds OTH back, but the GRE, the free-text degree row and the
-    // fact that the full requirements were not read still do.
-    expect(oth.status).toBe('partially_eligible');
+    // The German row does not hold OTH back, and the credits are only a note.
+    expect(oth.status).toBe('eligible');
   });
 });
 

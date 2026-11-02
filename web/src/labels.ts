@@ -51,6 +51,7 @@ export const OUTCOME_LABEL: Record<string, string> = {
   met: 'Met',
   not_met: 'Not met',
   unknown: 'Not known yet',
+  check_yourself: 'Check yourself',
 };
 
 export const FIT_LABEL: Record<string, string> = {
@@ -64,7 +65,8 @@ export const MATCH_GROUPS = [
   {
     status: 'eligible',
     title: 'Eligible',
-    meaning: 'Every requirement we checked is met.',
+    meaning:
+      'Every requirement we can check is met. Anything marked "Check yourself" is yours to confirm, and only the university decides.',
     empty:
       'None yet. A program only lands here when every requirement is stated and met, and many programs do not publish all of them.',
   },

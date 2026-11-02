@@ -35,6 +35,13 @@ interface MatchBody {
     partially_eligible: Item[];
     not_eligible: Item[];
   };
+  totals: {
+    eligible: number;
+    partially_eligible: number;
+    not_eligible: number;
+  };
+  page: number;
+  limit: number;
   hiddenByPreferences: number;
 }
 
@@ -125,7 +132,7 @@ describe('Matching (e2e)', () => {
     );
   });
 
-  it('OTH degree: an AI student meets the field and only the credits stay open; a civil engineer is "the board decides"', async () => {
+  it('OTH degree: an AI student is eligible with the credits as a note; a civil engineer is "the board decides"', async () => {
     const reasonsOf = async (profile: object) => {
       const body = await match(profile);
       return all(body).find((i) =>
@@ -141,13 +148,15 @@ describe('Matching (e2e)', () => {
       code: 'field_accepted',
     });
     expect(ai.find((r) => r.rule === 'degree_credits')).toMatchObject({
-      outcome: 'unknown',
+      outcome: 'check_yourself',
       code: 'credits_not_checked',
     });
-    // Only the credits row is unknown: every other OTH rule is met for this student.
-    expect(
-      ai.filter((r) => r.outcome === 'unknown').map((r) => r.rule),
-    ).toEqual(['degree_credits']);
+    // Nothing is unknown: every other OTH rule is met for this student, so OTH is eligible.
+    expect(ai.filter((r) => r.outcome === 'unknown')).toEqual([]);
+    const body = await match({ ...BASE, english: { test: 'ielts', score: 7 } });
+    expect(body.groups.eligible.map((i) => i.program.university.name)).toEqual([
+      expect.stringContaining('Amberg'),
+    ]);
 
     const civil = await reasonsOf({
       english: { test: 'ielts', score: 7 },
@@ -169,6 +178,48 @@ describe('Matching (e2e)', () => {
 
     expect(inGroup(fits, name)).toBe('partially_eligible');
     expect(inGroup(tooLow, name)).toBe('not_eligible');
+  });
+
+  describe('paging', () => {
+    const postPaged = (query: string) =>
+      request(app.getHttpServer()).post(`/matching?${query}`).send(BASE);
+
+    it('totals cover every program, and pages cut the lists', async () => {
+      const full = await match(BASE);
+      const total = Object.values(full.totals).reduce((a, b) => a + b, 0);
+      expect(total).toBe(all(full).length);
+
+      const paged = (await postPaged('limit=2').expect(200)).body as MatchBody;
+      expect(paged.totals).toEqual(full.totals);
+      for (const items of Object.values(paged.groups)) {
+        expect(items.length).toBeLessThanOrEqual(2);
+      }
+    });
+
+    it('a status and page give that group only, with no repeats across pages', async () => {
+      const first = (
+        await postPaged('status=partially_eligible&limit=2&page=1').expect(200)
+      ).body as MatchBody;
+      const second = (
+        await postPaged('status=partially_eligible&limit=2&page=2').expect(200)
+      ).body as MatchBody;
+      expect(first.groups.eligible).toEqual([]);
+      expect(first.groups.not_eligible).toEqual([]);
+      const ids = [
+        ...first.groups.partially_eligible,
+        ...second.groups.partially_eligible,
+      ].map((i) => i.program.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    });
+
+    it('rejects a bad status, page or limit, and a page with no status', async () => {
+      await postPaged('status=maybe').expect(400);
+      await postPaged('status=eligible&page=0').expect(400);
+      await postPaged('limit=51').expect(400);
+      await postPaged('limit=abc').expect(400);
+      await postPaged('page=2').expect(400);
+      await postPaged('colour=red').expect(400);
+    });
   });
 
   it('a preference that fits no program hides them and says how many', async () => {

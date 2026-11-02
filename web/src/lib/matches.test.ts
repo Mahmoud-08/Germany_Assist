@@ -17,6 +17,19 @@ describe('orderReasons', () => {
     expect(ordered.map((r) => r.outcome)).toEqual(['not_met', 'unknown', 'met']);
   });
 
+  it('puts a check-yourself note above the met rows, so it is not missed', () => {
+    const ordered = orderReasons([
+      reason('english', 'met'),
+      reason('degree_credits', 'check_yourself'),
+      reason('gre', 'unknown'),
+    ]);
+    expect(ordered.map((r) => r.outcome)).toEqual([
+      'unknown',
+      'check_yourself',
+      'met',
+    ]);
+  });
+
   it('keeps the engine order inside one outcome', () => {
     const ordered = orderReasons([
       reason('english', 'unknown'),
