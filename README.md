@@ -15,7 +15,9 @@ It is also my way of learning how to design and build a real system properly.
 
 ## Status
 
-Sprint 0: project setup and design. Nothing runs yet.
+Early stage. The API (`api/`) and web app (`web/`) run locally; `worker/` is the background-job skeleton (GM-29) and fetches nothing yet.
+
+Run the worker (Docker database up, `worker/.env` copied from `.env.example`): `cd worker && npm install && npm run dev`. It logs a heartbeat every minute.
 
 ## Tech stack
 

@@ -1,0 +1,50 @@
+import 'dotenv/config';
+import { loadConfig } from './config.js';
+import { jobs } from './jobs/index.js';
+import { createLogger } from './log.js';
+import { createBoss, registerJobs } from './queue.js';
+
+const log = createLogger();
+
+async function main() {
+  const config = loadConfig(process.env);
+  const boss = createBoss(config.DATABASE_URL);
+
+  // pg-boss reports its own problems (lost connection...) as "error" events. Without a listener
+  // Node would treat them as unhandled and kill the process.
+  boss.on('error', (error) => {
+    log.error('pg-boss error', { error: error.message });
+  });
+
+  await boss.start();
+  await registerJobs(boss, jobs, log);
+  log.info('worker ready');
+
+  // Ctrl+C or a stop signal: let a running job finish (up to 30 s), then close the connections.
+  // A job cut off anyway is retried on the next start, because its row is still in the database.
+  let stopping = false;
+  const shutdown = (signal: string) => {
+    if (stopping) return;
+    stopping = true;
+    log.info('worker stopping', { signal });
+    boss
+      .stop({ graceful: true, timeout: 30_000 })
+      .then(() => {
+        log.info('worker stopped');
+        process.exit(0);
+      })
+      .catch((error: unknown) => {
+        log.error('stop failed', { error: String(error) });
+        process.exit(1);
+      });
+  };
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+}
+
+main().catch((error: unknown) => {
+  log.error('worker could not start', {
+    error: error instanceof Error ? error.message : String(error),
+  });
+  process.exit(1);
+});
