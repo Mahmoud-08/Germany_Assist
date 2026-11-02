@@ -5,7 +5,8 @@ import type { MatchReason, Outcome } from '../api/client';
 const OUTCOME_ORDER: Record<Outcome, number> = {
   not_met: 0,
   unknown: 1,
-  met: 2,
+  check_yourself: 2,
+  met: 3,
 };
 
 export function orderReasons(reasons: MatchReason[]): MatchReason[] {

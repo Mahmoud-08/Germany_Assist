@@ -416,6 +416,10 @@ input[type='search'] {
   border-color: #c0392b;
   color: #c0392b;
 }
+.outcome-check_yourself {
+  border-color: #b7791f;
+  color: #b7791f;
+}
 
 /* Profile form */
 .profile-form input {

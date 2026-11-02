@@ -61,7 +61,9 @@ export type RuleName =
   'english' | 'german' | 'gpa' | 'gre' | 'degree_field' | 'degree_credits';
 
 // met = the student satisfies it, not_met = the student does not, unknown = we cannot tell.
-export type Outcome = 'met' | 'not_met' | 'unknown';
+// check_yourself = a real requirement that only the student can compare (degree credits): it is
+// shown on the card, but it never decides the program's group.
+export type Outcome = 'met' | 'not_met' | 'unknown' | 'check_yourself';
 
 // What tests assert on, and what the Arabic switch can translate from. The message is English.
 export type ReasonCode =
@@ -70,6 +72,7 @@ export type ReasonCode =
   | 'not_required' // the program says it is not required
   | 'not_listed' // the full requirement list does not mention it, so it is not required
   | 'check_manually' // required, but free text that we never evaluate
+  | 'mentioned_on_page' // the page talks about it (imported row), but nobody has read it closely
   | 'cannot_compare' // required, but the row is not in a form we can compare
   // language
   | 'no_certificate'
@@ -98,7 +101,7 @@ export type ReasonCode =
   | 'field_unknown'
   | 'field_board_decides' // the program names fields, and its board decides about the others
   // degree credits
-  | 'credits_not_checked'; // required credits we do not ask the student for yet
+  | 'credits_not_checked'; // required credits: the student compares them with their transcript
 
 // What one rule decides about one requirement row (before it gets a source).
 export interface Verdict {

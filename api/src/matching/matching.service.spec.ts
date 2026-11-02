@@ -1,5 +1,7 @@
+import { BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProfileBody } from '../profile/dto/profile.body';
+import { MatchingQuery } from './dto/matching.query';
 import { MatchingService } from './matching.service';
 
 const source = {
@@ -205,6 +207,57 @@ describe('MatchingService', () => {
     // The card never carries the raw JSON or the check columns.
     expect(stepsOnly.program).not.toHaveProperty('extra');
     expect(stepsOnly.program).not.toHaveProperty('stepsCheckedAt');
+  });
+
+  describe('paging', () => {
+    const query = (over: Partial<MatchingQuery> = {}) =>
+      Object.assign(new MatchingQuery(), over);
+
+    // 5 programs that stay partial, named so they sort in a known order.
+    beforeEach(() => {
+      rows = ['A', 'B', 'C', 'D', 'E'].map((n) => row(n));
+    });
+
+    it('sends the first page of every group and the full totals', async () => {
+      const result = await service.match(student, query({ limit: 2 }));
+      expect(
+        result.groups.partially_eligible.map((i) => i.program.name),
+      ).toEqual(['A', 'B']);
+      expect(result.totals).toEqual({
+        eligible: 0,
+        partially_eligible: 5,
+        not_eligible: 0,
+      });
+      expect(result).toMatchObject({ page: 1, limit: 2 });
+    });
+
+    it('sends one group at the requested page', async () => {
+      const result = await service.match(
+        student,
+        query({ status: 'partially_eligible', page: 3, limit: 2 }),
+      );
+      expect(
+        result.groups.partially_eligible.map((i) => i.program.name),
+      ).toEqual(['E']);
+      expect(result.groups.not_eligible).toEqual([]);
+      // The totals do not shrink with the page.
+      expect(result.totals.partially_eligible).toBe(5);
+    });
+
+    it('refuses a page number with no status', async () => {
+      await expect(service.match(student, query({ page: 2 }))).rejects.toThrow(
+        BadRequestException,
+      );
+    });
+
+    it('still counts programs the preferences hide, whatever the page', async () => {
+      const result = await service.match(
+        { ...student, preferences: { languageOfInstruction: 'german_only' } },
+        query({ limit: 2 }),
+      );
+      expect(result.hiddenByPreferences).toBe(5);
+      expect(result.totals.partially_eligible).toBe(0);
+    });
   });
 
   it('reports no hidden programs when there are no preferences', async () => {

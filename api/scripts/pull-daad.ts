@@ -4,6 +4,7 @@
 //
 //   npm run pull:daad             full pull
 //   npm run pull:daad -- --limit 5   trial on 5 programs
+//   npm run pull:daad -- --tags      which area, CS subject and institution type each id is in
 //
 // Re-running skips detail pages that are already saved. Delete a file to fetch it again.
 import { createHash } from 'node:crypto';
@@ -136,7 +137,111 @@ async function pullList(): Promise<{
   return { entries: [...byId.values()], raw };
 }
 
+// The detail pages do not say which area of study or which type of institution a program is in
+// (and the list's `subject` field is only one of several). DAAD's own filters do, so we ask once
+// per area, per CS subject and per institution type, and keep the program ids each one returns.
+// The area and subject ids and the counts to expect come from the filter tree saved by hand
+// (_inbox/daad_eng_cs_filter_tree.json, 2026-10-31).
+const TREE_FILE = join(
+  __dirname,
+  '..',
+  '..',
+  '_inbox',
+  'daad_eng_cs_filter_tree.json',
+);
+const INSTITUTION_TYPES = [
+  { name: 'university', value: 1 },
+  { name: 'applied_sciences', value: 2 },
+  { name: 'fine_arts', value: 3 },
+  { name: 'research_institute', value: 99 },
+];
+
+interface TreeNode {
+  level: number;
+  name: string;
+  parent: string | null;
+  count: number;
+  urlValue: string;
+}
+
+async function listIds(query: string, limit = 1000): Promise<number[]> {
+  const { status, body } = await get(
+    `${SEARCH}?degree[]=2&${query}&limit=${limit}`,
+  );
+  if (status !== 200) throw new Error(`${query}: HTTP ${status}`);
+  const json = JSON.parse(body) as {
+    courses: Array<{ id: number }>;
+    numResults: number;
+  };
+  if (json.courses.length !== json.numResults) {
+    throw new Error(
+      `${query}: DAAD says ${json.numResults}, got ${json.courses.length}`,
+    );
+  }
+  return json.courses.map((c) => c.id);
+}
+
+async function pullTags() {
+  if (!existsSync(TREE_FILE)) {
+    throw new Error(`Missing ${TREE_FILE} (the filter tree saved by hand)`);
+  }
+  const tree = JSON.parse(await readFile(TREE_FILE, 'utf8')) as TreeNode[];
+  // Level 2 = areas (24 engineering + Computer Science), level 3 under Computer Science = subjects.
+  const areas = tree.filter((n) => n.level === 2);
+  const csSubjects = tree.filter(
+    (n) => n.level === 3 && n.parent === 'Computer Science',
+  );
+
+  const out = {
+    fetchedAt: new Date().toISOString(),
+    areas: {} as Record<string, number[]>,
+    csSubjects: {} as Record<string, number[]>,
+    institutionTypes: {} as Record<string, number[]>,
+  };
+  const mismatches: string[] = [];
+
+  for (const [target, nodes] of [
+    [out.areas, areas],
+    [out.csSubjects, csSubjects],
+  ] as const) {
+    for (const node of nodes) {
+      const ids = await listIds(node.urlValue);
+      target[node.name] = ids;
+      // Same rule as the main pull: a changed filter must not silently give a different set.
+      if (ids.length !== node.count) {
+        mismatches.push(
+          `${node.name}: expected ${node.count}, got ${ids.length}`,
+        );
+      }
+      await sleep(DELAY_MS);
+    }
+  }
+  for (const type of INSTITUTION_TYPES) {
+    out.institutionTypes[type.name] = await listIds(
+      `tyi[]=${type.value}`,
+      3000,
+    );
+    await sleep(DELAY_MS);
+  }
+
+  await writeFile(join(OUT, 'tags.json'), JSON.stringify(out, null, 2));
+  console.log(
+    `Saved tags.json: ${areas.length} areas, ${csSubjects.length} CS subjects, ${INSTITUTION_TYPES.length} institution types.`,
+  );
+  if (mismatches.length > 0) {
+    throw new Error(
+      `Counts differ from the filter tree:\n${mismatches.join('\n')}`,
+    );
+  }
+}
+
 async function main() {
+  if (process.argv.includes('--tags')) {
+    await mkdir(OUT, { recursive: true });
+    await pullTags();
+    return;
+  }
+
   const limitArg = process.argv.indexOf('--limit');
   const limit = limitArg > -1 ? Number(process.argv[limitArg + 1]) : Infinity;
 

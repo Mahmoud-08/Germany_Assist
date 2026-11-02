@@ -1,11 +1,17 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProfileBody } from '../profile/dto/profile.body';
 import { openQuestionsOf } from '../programs/open-questions';
 import { listSelect, sourceSelect } from '../programs/programs.service';
 import { matchProgram } from './matching.engine';
-import { fitsPreferences, groupResults } from './matching.results';
+import { MatchingQuery } from './dto/matching.query';
+import {
+  fitsPreferences,
+  groupResults,
+  pageOfGroups,
+  totalsOf,
+} from './matching.results';
 
 // The list card's columns, plus every requirement row with its source: the engine needs the
 // rows to judge, the card only shows the confirmed admission test.
@@ -31,9 +37,17 @@ const matchSelect = {
 export class MatchingService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async match(profile: ProfileBody) {
-    // Every program, in a stable order. Fine for a handful of programs; with a bulk import this
-    // needs paging (the answer carries a source quote for every reason).
+  async match(
+    profile: ProfileBody,
+    query: MatchingQuery = new MatchingQuery(),
+  ) {
+    // A page number means "of this group": without a status there is nothing to page.
+    if (!query.status && query.page !== 1) {
+      throw new BadRequestException('page needs a status');
+    }
+
+    // Every program is matched on every request (one query, then plain code), in a stable order;
+    // only the answer is cut into pages, because it carries a source quote for every reason.
     const rows = await this.prisma.program.findMany({
       select: matchSelect,
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
@@ -82,8 +96,13 @@ export class MatchingService {
       };
     });
 
+    const groups = groupResults(items);
     return {
-      groups: groupResults(items),
+      groups: pageOfGroups(groups, query),
+      // The full size of each group, so the page can say "Eligible (12)" and offer "show more".
+      totals: totalsOf(groups),
+      page: query.page,
+      limit: query.limit,
       // The page says how many programs the profile's preferences left out, so a narrow
       // preference never looks like "the data has nothing".
       hiddenByPreferences: rows.length - shown.length,

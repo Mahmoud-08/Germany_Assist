@@ -38,6 +38,8 @@ Needs the local database running (`docker compose up -d` from the repo root) and
 
 | `POST /checklist` | Body `{ "profile": { "universityKind": "public" \| "private" }, "programIds": ["<uuid>", ...] }`. `profile` and `universityKind` are optional (left out = unknown, the stamp steps come back `conditional`); `programIds` is required (can be empty, max 20, no duplicates). Answer `200`: `{ programs, steps, documents, notes }`. `programs` shows what we derived per program (`route`, `requiresLanguageTest`). A program id that does not exist gives `404`. Steps and documents come from `api/content/*.yaml`, read once at startup (restart after editing). |
 
+| `POST /matching` | Body: the profile (same rules as `POST /profile/validate`). Query (all optional): `status` (`eligible`, `partially_eligible` or `not_eligible`), `page` (default 1, needs a `status`), `limit` (default 20, max 50). Answer: `{ groups, totals, page, limit, hiddenByPreferences }`. Every program is matched on every request; only the answer is cut into pages. Without `status` each group returns its first page; with it only that group, at that page. `totals` is the full size of each group. Each item carries its reasons, each with its source. |
+
 Errors: a bad filter, a bad paging value or an unknown query parameter gives `400` with a message that says what is wrong. A malformed `:id` gives `400`, an unknown one gives `404`.
 
 The API returns every row exactly as stored. Picking the Egyptian applicant's row (`non_eu`, else `all`) is not its job.
@@ -48,7 +50,9 @@ Amounts are strings (for example `"391.8"`), dates are ISO strings.
 # unit tests (no database needed)
 npm run test
 
-# end-to-end tests (real database, run `npm run seed` first)
+# end-to-end tests: they run on their own database, `<your database>_test`, seeded with the
+# 5 hand-entered programs. Create it once (and after a schema change) with:
+npm run test:db:setup
 npm run test:e2e
 ```
 
@@ -127,3 +131,18 @@ Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
 ## Content (Egypt steps and documents)
 
 The steps and documents of the Egypt process live in `api/content/steps.yaml` and `api/content/documents.yaml`, each with a source. After editing, run `npm run import:content` (database must be running and migrated). The import checks the files first and changes nothing if they are wrong. It matches entries by `key`, updates changed ones, and deletes entries that are no longer in the files. `npm run seed` and `npm run db:reset` run it too.
+
+## DAAD import (programs from the saved DAAD pages)
+
+Three steps, all local. The raw pages stay in `_inbox/daad/` (gitignored, copyrighted, never commit).
+
+```bash
+npm run pull:daad                 # save the list and every detail page (GM-28, skips pages already saved)
+npm run pull:daad -- --tags       # which area, CS subject and institution type each program is in (about 90 s)
+npm run import:daad -- --dry-run  # read and check every page, write nothing; look at _inbox/daad/import-report.json
+npm run import:daad               # load the programs into the database
+```
+
+The import is plain code (`src/daad/daad.parser.ts`, no AI). It can be run again: a program keeps its id and only its own fees, requirements and deadlines are replaced. Programs entered by hand (their source has `contentHash = 'manual-entry'`) are skipped. `npm run seed` wipes everything, so run `npm run import:daad` again after it.
+
+What it reads: language levels, tuition and semester fees, deadlines and the application route, and the degree text (kept as text). It does not read grade limits, GRE or degree fields: when the page mentions a GRE or a grade it adds an `unknown` row flagged `mentionedOnPage` with the sentence as the quote. Every quote is at most about 300 characters and the parser checks that it is on the page; a quote that is not is dropped and reported. Every imported program is `unverified`.
