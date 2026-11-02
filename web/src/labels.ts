@@ -54,6 +54,13 @@ export const OUTCOME_LABEL: Record<string, string> = {
   check_yourself: 'Check yourself',
 };
 
+// The three kinds of "still open" on a program, in the order the card shows them.
+export const OPEN_ITEM_LABEL = {
+  on_you: 'on your side',
+  ask_university: "the program doesn't state",
+  read_it: 'to read yourself',
+} as const;
+
 export const FIT_LABEL: Record<string, string> = {
   same_specialty: 'Same specialty as your degree',
   same_category: 'Related field',
@@ -74,7 +81,7 @@ export const MATCH_GROUPS = [
     status: 'partially_eligible',
     title: 'Partially eligible',
     meaning:
-      'Nothing is failed, but at least one requirement is not known yet or needs you to check it.',
+      'Nothing is failed, but at least one requirement is not known yet or needs you to check it. Programs that need the least from the university come first.',
     empty: 'No programs in this group.',
   },
   {

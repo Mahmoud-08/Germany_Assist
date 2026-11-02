@@ -6,9 +6,11 @@ import { openQuestionsOf } from '../programs/open-questions';
 import { listSelect, sourceSelect } from '../programs/programs.service';
 import { matchProgram } from './matching.engine';
 import { MatchingQuery } from './dto/matching.query';
+import { openItemsOf } from './matching.open-items';
 import {
   fitsPreferences,
   groupResults,
+  onlyOnYouCount,
   pageOfGroups,
   totalsOf,
 } from './matching.results';
@@ -82,6 +84,8 @@ export class MatchingService {
       return {
         status: result.status,
         fieldFit: result.fieldFit,
+        // What is still open, by who has to act (the page shows it on "Partially eligible").
+        openItems: openItemsOf(result.reasons),
         requirementsCheck,
         stepsCheck,
         openQuestions: openQuestionsOf(extra),
@@ -101,6 +105,8 @@ export class MatchingService {
       groups: pageOfGroups(groups, query),
       // The full size of each group, so the page can say "Eligible (12)" and offer "show more".
       totals: totalsOf(groups),
+      // How many of the partially eligible programs wait only for the student's own answers.
+      onlyOnYou: onlyOnYouCount(groups.partially_eligible),
       page: query.page,
       limit: query.limit,
       // The page says how many programs the profile's preferences left out, so a narrow

@@ -209,6 +209,65 @@ describe('MatchingService', () => {
     expect(stepsOnly.program).not.toHaveProperty('stepsCheckedAt');
   });
 
+  describe('open items', () => {
+    const day = new Date('2026-10-31');
+    const greRow = {
+      type: 'gre',
+      status: 'yes',
+      isCheckable: true,
+      value: null,
+      source,
+    };
+
+    it('counts what is open per program, by who has to act', async () => {
+      // No rows and not fully checked: five rules the program does not state.
+      rows = [row('Silent')];
+      const { groups } = await service.match(student);
+      expect(groups.partially_eligible[0].openItems).toEqual({
+        on_you: 0,
+        ask_university: 5,
+        read_it: 0,
+      });
+    });
+
+    it('sends programs that wait only for the student first, and counts them', async () => {
+      rows = [
+        // Fully checked, so every rule with no row is "not listed" (met); only the GRE asks you.
+        row('A waits for you', {
+          requirementsCheckedAt: day,
+          requirementsSources: ['https://example.org/spo'],
+          requirements: [greRow],
+        }),
+        row('Silent'),
+      ];
+      const result = await service.match(student);
+
+      expect(
+        result.groups.partially_eligible.map((i) => i.program.name),
+      ).toEqual(['A waits for you', 'Silent']);
+      expect(result.groups.partially_eligible[0].openItems).toEqual({
+        on_you: 1,
+        ask_university: 0,
+        read_it: 0,
+      });
+      expect(result.onlyOnYou).toBe(1);
+    });
+
+    it('answering the question removes the open item', async () => {
+      rows = [
+        row('A', {
+          requirementsCheckedAt: day,
+          requirementsSources: ['https://example.org/spo'],
+          requirements: [greRow],
+        }),
+      ];
+      const answered = await service.match({ ...student, greStatus: 'yes' });
+      expect(answered.groups.eligible).toHaveLength(1);
+      expect(answered.groups.eligible[0].openItems.on_you).toBe(0);
+      expect(answered.onlyOnYou).toBe(0);
+    });
+  });
+
   describe('paging', () => {
     const query = (over: Partial<MatchingQuery> = {}) =>
       Object.assign(new MatchingQuery(), over);
