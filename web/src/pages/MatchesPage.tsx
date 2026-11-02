@@ -19,6 +19,7 @@ import {
   visibleItems,
   type MorePages,
 } from '../lib/matchPages';
+import { openItemsLine } from '../lib/matches';
 import { useProfile } from '../lib/profile';
 
 // The answer for ONE request. `key` says which request it belongs to (same idea as the other pages).
@@ -183,6 +184,14 @@ function MatchesView({
               {title} ({total})
             </h2>
             <p className="card-meta">{meaning}</p>
+            {status === 'partially_eligible' && matches.onlyOnYou > 0 && (
+              <p className="note">
+                {matches.onlyOnYou}{' '}
+                {matches.onlyOnYou === 1 ? 'program only waits' : 'programs only wait'}{' '}
+                for your answers. Fill in your profile and{' '}
+                {matches.onlyOnYou === 1 ? 'it' : 'they'} could become Eligible.
+              </p>
+            )}
             {total === 0 ? (
               <p>{empty}</p>
             ) : (
@@ -198,6 +207,11 @@ function MatchesView({
                     titleLevel={3}
                   >
                     <p className="card-meta">{FIT_LABEL[item.fieldFit]}</p>
+                    {openItemsLine(item.openItems) && (
+                      <p className="card-meta">
+                        Still open: {openItemsLine(item.openItems)}
+                      </p>
+                    )}
                     <MatchReasons reasons={item.reasons} />
                     <ProgramChecks
                       compact
