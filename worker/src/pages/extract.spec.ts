@@ -49,6 +49,16 @@ describe('extractPage', () => {
       { href: 'https://y.de/z', label: 'Z' },
     ]);
   });
+
+  it('does not put an icon (svg style) into the link text', () => {
+    const { links } = extractPage(
+      page(
+        `<main><a href="/r.pdf"><svg><style>.st0{fill:currentColor;}</style></svg>pdf 205 KB Prüfungsordnung</a><p>${long}</p></main>`,
+      ),
+      'https://x.de/start',
+    );
+    expect(links[0].label).toBe('pdf 205 KB Prüfungsordnung');
+  });
 });
 
 describe('contentHash', () => {

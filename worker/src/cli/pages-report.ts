@@ -18,6 +18,16 @@ async function main() {
     for (const status of ['fetched', 'queued', 'failed']) {
       console.log(`  ${status.padEnd(8)} ${report.byStatus[status] ?? 0}`);
     }
+    console.log(`PDFs stored: ${report.pdfsStored}`);
+    console.log(
+      'by depth (0 = program website, 1 and 2 = found by following links):',
+    );
+    for (const [depth, counts] of Object.entries(report.byDepth)) {
+      const parts = ['fetched', 'queued', 'failed'].map(
+        (s) => `${s} ${counts[s] ?? 0}`,
+      );
+      console.log(`  depth ${depth}: ${parts.join(', ')}`);
+    }
 
     const byFailure = new Map<string, typeof report.stuck>();
     for (const row of report.stuck) {

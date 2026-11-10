@@ -9,9 +9,14 @@ export const FETCH_FAILURES = [
   'needs_browser',
   'unsupported_type',
   'too_large',
+  'pdf_no_text',
+  'pdf_unreadable',
 ] as const;
 
 export type FetchFailure = (typeof FETCH_FAILURES)[number];
+
+// The two kinds of document we read. Anything else is `unsupported_type`.
+export type PageKind = 'html' | 'pdf';
 
 // A failed fetch, described. `retryAfterMs` is what the site asked for (Retry-After), if anything.
 // `pauseHost` means the site is rate-limiting us, so its other pages should wait too.
@@ -28,6 +33,8 @@ export type FetchOutcome =
       finalUrl: string;
       status: number;
       contentType: string;
+      // What the bytes are, decided from the content type (or a .pdf address).
+      kind: PageKind;
       body: Buffer;
     }
   | ({ ok: false } & Failure);

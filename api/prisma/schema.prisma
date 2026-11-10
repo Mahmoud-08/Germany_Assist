@@ -121,6 +121,8 @@ enum FetchFailure {
   needs_browser
   unsupported_type
   too_large
+  pdf_no_text
+  pdf_unreadable
 }
 
 model Page {
@@ -134,9 +136,14 @@ model Page {
   lastAttemptAt DateTime?     @map("last_attempt_at")
   lastFetchedAt DateTime?     @map("last_fetched_at")
   finalUrl      String?       @map("final_url")
+  // 0 = a program website; 1 = linked from one; 2 = linked from a depth-1 page. Pages at depth 2
+  // are read but their links are not followed. The smallest depth any program website reaches it by.
+  depth         Int           @default(0)
   createdAt     DateTime      @default(now()) @map("created_at")
 
   versions PageVersion[]
+  linksOut PageLink[]    @relation("LinkFrom")
+  linksIn  PageLink[]    @relation("LinkTo")
 
   @@index([host])
   @@index([status])
@@ -161,6 +168,24 @@ model PageVersion {
 
   @@unique([pageId, contentHash])
   @@map("page_version")
+}
+
+// "This page linked to that page and we followed it." One row per pair, so the same university
+// regulation linked from many programs is one page with many edges. Lets GM-31 walk from a program
+// website to the admission page to the SPO and cite the right document.
+model PageLink {
+  id         String @id @default(uuid()) @db.Uuid
+  fromPageId String @map("from_page_id") @db.Uuid
+  from       Page   @relation("LinkFrom", fields: [fromPageId], references: [id], onDelete: Cascade)
+  toPageId   String @map("to_page_id") @db.Uuid
+  to         Page   @relation("LinkTo", fields: [toPageId], references: [id], onDelete: Cascade)
+  label      String
+  // How well the link text and address matched the requirement keywords (see worker/src/pages/links.ts).
+  score      Int
+
+  @@unique([fromPageId, toPageId])
+  @@index([toPageId])
+  @@map("page_link")
 }
 
 model University {
