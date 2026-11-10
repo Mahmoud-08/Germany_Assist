@@ -13,7 +13,12 @@ export const DEFAULT_QUEUE_SETTINGS: QueueSettings = {
   expireInSeconds: 600,
 };
 
-// The three pg-boss methods the runner uses. Naming them lets tests pass a fake instead of a database.
+// The settings a job's queue gets: the defaults, then the job's own overrides.
+export function queueSettings(def: JobDefinition): QueueSettings {
+  return { ...DEFAULT_QUEUE_SETTINGS, ...def.queue };
+}
+
+// The pg-boss methods the runner uses. Naming them lets tests pass a fake instead of a database.
 export type BossLike = Pick<
   PgBoss,
   'createQueue' | 'updateQueue' | 'work' | 'schedule'
@@ -53,10 +58,13 @@ export async function registerJobs(
   log: Logger,
 ): Promise<void> {
   for (const def of jobs) {
-    const settings = { ...DEFAULT_QUEUE_SETTINGS, ...def.queue };
+    const settings = queueSettings(def);
+    // A queue's policy is fixed at creation, so updateQueue gets everything except it.
+    const updatable = { ...settings };
+    delete updatable.policy;
     await boss.createQueue(def.name, settings);
-    await boss.updateQueue(def.name, settings);
-    await boss.work(def.name, runJob(def, log));
+    await boss.updateQueue(def.name, updatable);
+    await boss.work(def.name, def.work ?? {}, runJob(def, log));
     if (def.schedule) {
       await boss.schedule(def.name, def.schedule);
     }

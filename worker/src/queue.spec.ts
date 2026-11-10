@@ -17,7 +17,7 @@ function fakeBoss() {
     createQueue: vi.fn(() => Promise.resolve()),
     updateQueue: vi.fn(() => Promise.resolve()),
     schedule: vi.fn(() => Promise.resolve()),
-    work: vi.fn((name: string, handler: Handler) => {
+    work: vi.fn((name: string, _options: object, handler: Handler) => {
       handlers.set(name, handler);
       return Promise.resolve('worker-id');
     }),
@@ -65,6 +65,27 @@ describe('registerJobs', () => {
     );
     expect(boss.schedule).toHaveBeenCalledTimes(1);
     expect(boss.schedule).toHaveBeenCalledWith('timed', '* * * * *');
+  });
+
+  it('keeps the policy at creation only, and passes work options on', async () => {
+    const { boss } = fakeBoss();
+    const def: JobDefinition = {
+      name: 'a',
+      handler: () => Promise.resolve(),
+      queue: { policy: 'short' },
+      work: { localConcurrency: 5, localGroupConcurrency: 1 },
+    };
+    await registerJobs(boss, [def], silent);
+    expect(boss.createQueue).toHaveBeenCalledWith('a', {
+      ...DEFAULT_QUEUE_SETTINGS,
+      policy: 'short',
+    });
+    expect(boss.updateQueue).toHaveBeenCalledWith('a', DEFAULT_QUEUE_SETTINGS);
+    expect(boss.work).toHaveBeenCalledWith(
+      'a',
+      { localConcurrency: 5, localGroupConcurrency: 1 },
+      expect.any(Function),
+    );
   });
 
   it('retries with growing pauses by default', () => {
