@@ -53,7 +53,16 @@ function collectLinks($: cheerio.CheerioAPI, baseUrl: string): PageLink[] {
     seen.add(href);
     links.push({
       href,
-      label: $(el).text().replace(/\s+/g, ' ').trim().slice(0, 200),
+      // The label is the link's visible text; an icon inside it (svg with a <style>) is not text.
+      label: $(el)
+        .clone()
+        .find('svg, style, script')
+        .remove()
+        .end()
+        .text()
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 200),
     });
   });
   return links;

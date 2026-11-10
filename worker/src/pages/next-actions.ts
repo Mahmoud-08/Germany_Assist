@@ -18,6 +18,11 @@ export const NEXT_ACTION: Record<FetchFailure, string> = {
   needs_browser:
     'Almost no text came back: the page is probably built by JavaScript. Needs the headless-browser fallback.',
   unsupported_type:
-    'Not an HTML page (PDF or other file). Needs the PDF reader, or a manual drop.',
-  too_large: 'Larger than 10 MB. Look at it by hand.',
+    'Not an HTML page or a PDF (a Word file, an archive, an image). Read it by hand or save the text into _inbox/.',
+  too_large:
+    'Larger than the size limit (10 MB page, 25 MB PDF). Look at it by hand.',
+  pdf_no_text:
+    'A scanned PDF: it has no text layer. The file is kept; it needs reading as images (GM-31) or a manual drop of the text.',
+  pdf_unreadable:
+    'The PDF is encrypted or damaged and could not be opened. Download it by hand and check it, or ask the university for a clean copy.',
 };

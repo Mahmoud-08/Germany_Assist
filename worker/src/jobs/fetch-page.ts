@@ -1,9 +1,16 @@
 import type { Logger } from '../log.js';
 import { waitBeforeRetryMs } from '../pages/classify.js';
 import { FETCH_PAGE_QUEUE, type FetchPagePayload } from '../pages/enqueue.js';
-import { contentHash, extractPage, MIN_TEXT_CHARS } from '../pages/extract.js';
+import {
+  contentHash,
+  extractPage,
+  MIN_TEXT_CHARS,
+  type PageLink,
+} from '../pages/extract.js';
+import { followLinks } from '../pages/follow.js';
 import { fetchPage, type FetchLike } from '../pages/http.js';
 import { NEXT_ACTION } from '../pages/next-actions.js';
+import { extractPdf, pdfTextLength } from '../pages/pdf.js';
 import type { RobotsChecker } from '../pages/robots.js';
 import type { PageRow, PageStore } from '../pages/store.js';
 import {
@@ -18,6 +25,8 @@ export interface FetchPageDeps {
   robots: RobotsChecker;
   // Puts a page back on the queue, `delaySeconds` from now.
   requeue: (page: PageRow, delaySeconds: number) => Promise<void>;
+  // Puts a newly found page on the queue. Without it the job does not follow links at all.
+  enqueue?: (page: PageRow) => Promise<unknown>;
   fetchImpl?: FetchLike;
   timeoutMs?: number;
   // Pause after each request, while the job still holds its website's slot, so one site never
@@ -49,6 +58,7 @@ export function createFetchPage(deps: FetchPageDeps): JobDefinition {
     store,
     robots,
     requeue,
+    enqueue,
     fetchImpl,
     timeoutMs,
     gapMs = DEFAULT_GAP_MS,
@@ -114,6 +124,8 @@ export function createFetchPage(deps: FetchPageDeps): JobDefinition {
     }
     if (!outcome.ok) return fail(page, attempt, outcome, log);
 
+    if (outcome.kind === 'pdf') return storePdf(page, attempt, outcome, log);
+
     const html = decode(outcome.body, outcome.contentType);
     const extracted = extractPage(html, outcome.finalUrl);
     if (extracted.text.length < MIN_TEXT_CHARS) {
@@ -135,13 +147,78 @@ export function createFetchPage(deps: FetchPageDeps): JobDefinition {
       links: extracted.links,
       contentType: outcome.contentType,
       httpStatus: outcome.status,
-      rawHtml: outcome.body,
+      rawBody: outcome.body,
       finalUrl: outcome.finalUrl,
     });
     log.info(isNew ? 'page stored (new version)' : 'page unchanged', {
       url: page.url,
       chars: extracted.text.length,
     });
+    await follow(page, extracted.links, outcome.finalUrl, log);
+  }
+
+  // A PDF is read like a page: text out, stored as a version. It has no links to follow. A scan
+  // (no text layer) keeps the file but counts as failed, so it shows on the stuck list.
+  async function storePdf(
+    page: PageRow,
+    attempt: number,
+    outcome: Extract<FetchOutcome, { ok: true }>,
+    log: Logger,
+  ): Promise<void> {
+    const pdf = await extractPdf(outcome.body);
+    if (!pdf.ok) return fail(page, attempt, pdf, log);
+
+    const chars = pdfTextLength(pdf.text);
+    const scanned = chars < MIN_TEXT_CHARS;
+    const isNew = await store.saveVersion(
+      page.id,
+      {
+        contentHash: contentHash(pdf.text),
+        title: null,
+        text: pdf.text,
+        links: [],
+        // Some servers send PDFs as a generic download; what we hold is a PDF.
+        contentType: 'application/pdf',
+        httpStatus: outcome.status,
+        rawBody: outcome.body,
+        finalUrl: outcome.finalUrl,
+      },
+      scanned
+        ? {
+            failure: 'pdf_no_text',
+            detail: `${pdf.pages} pages, only ${chars} characters of text`,
+          }
+        : undefined,
+    );
+    if (scanned) {
+      log.warn('page failed', {
+        url: page.url,
+        failure: 'pdf_no_text',
+        detail: `${pdf.pages} pages, only ${chars} characters of text`,
+        nextAction: NEXT_ACTION.pdf_no_text,
+      });
+      return;
+    }
+    log.info(isNew ? 'pdf stored (new version)' : 'pdf unchanged', {
+      url: page.url,
+      pages: pdf.pages,
+      chars,
+    });
+  }
+
+  // After a good fetch: queue the requirement-looking links of this page (see follow.ts). Does
+  // nothing when the job was built without `enqueue` (tests of plain fetching).
+  async function follow(
+    page: PageRow,
+    links: PageLink[],
+    baseUrl: string,
+    log: Logger,
+  ): Promise<void> {
+    if (!enqueue) return;
+    const result = await followLinks({ store, enqueue }, page, links, baseUrl);
+    if (result.chosen > 0) {
+      log.info('links followed', { url: page.url, ...result });
+    }
   }
 
   return {

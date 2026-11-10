@@ -23,6 +23,7 @@ export function createJobs({ boss, pool }: JobContext): JobDefinition[] {
       requeue: async (page, delaySeconds) => {
         await enqueuePage(boss, page, delaySeconds);
       },
+      enqueue: (page) => enqueuePage(boss, page),
     }),
   ];
 }
