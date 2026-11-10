@@ -102,6 +102,67 @@ model Source {
   @@map("source")
 }
 
+// GM-30: raw pages fetched by the worker. Source stays one row per citation (url + quote);
+// a page keeps its whole text here, one PageVersion per distinct text.
+enum PageStatus {
+  queued
+  fetched
+  failed
+}
+
+// Why a page could not be fetched. Each one has a next action in worker/src/pages/next-actions.ts.
+enum FetchFailure {
+  temporary
+  blocked
+  robots_disallowed
+  bad_certificate
+  needs_login
+  not_found
+  needs_browser
+  unsupported_type
+  too_large
+}
+
+model Page {
+  id            String        @id @default(uuid()) @db.Uuid
+  url           String        @unique
+  host          String
+  status        PageStatus    @default(queued)
+  failure       FetchFailure?
+  failureDetail String?       @map("failure_detail")
+  attempts      Int           @default(0)
+  lastAttemptAt DateTime?     @map("last_attempt_at")
+  lastFetchedAt DateTime?     @map("last_fetched_at")
+  finalUrl      String?       @map("final_url")
+  createdAt     DateTime      @default(now()) @map("created_at")
+
+  versions PageVersion[]
+
+  @@index([host])
+  @@index([status])
+  @@map("page")
+}
+
+// One row per distinct extracted text of a page. The hash is of the extracted text (not the raw
+// HTML, which changes on every load), so fetching an unchanged page again only bumps lastSeenAt.
+model PageVersion {
+  id          String   @id @default(uuid()) @db.Uuid
+  pageId      String   @map("page_id") @db.Uuid
+  page        Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  contentHash String   @map("content_hash")
+  title       String?
+  text        String   @db.Text
+  links       Json     @default("[]")
+  contentType String   @map("content_type")
+  httpStatus  Int      @map("http_status")
+  rawGzip     Bytes    @map("raw_gzip")
+  fetchedAt   DateTime @map("fetched_at")
+  lastSeenAt  DateTime @map("last_seen_at")
+
+  @@unique([pageId, contentHash])
+  @@map("page_version")
+}
+
 model University {
   id      String         @id @default(uuid()) @db.Uuid
   name    String
