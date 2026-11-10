@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { loadConfig } from './config.js';
-import { jobs } from './jobs/index.js';
+import pg from 'pg';
+import { createJobs } from './jobs/index.js';
 import { createLogger } from './log.js';
 import { createBoss, registerJobs } from './queue.js';
 
@@ -9,6 +10,8 @@ const log = createLogger();
 async function main() {
   const config = loadConfig(process.env);
   const boss = createBoss(config.DATABASE_URL);
+  // A second connection pool for our own tables (the pages). pg-boss keeps its own.
+  const pool = new pg.Pool({ connectionString: config.DATABASE_URL });
 
   // pg-boss reports its own problems (lost connection...) as "error" events. Without a listener
   // Node would treat them as unhandled and kill the process.
@@ -17,7 +20,7 @@ async function main() {
   });
 
   await boss.start();
-  await registerJobs(boss, jobs, log);
+  await registerJobs(boss, createJobs({ boss, pool }), log);
   log.info('worker ready');
 
   // Ctrl+C or a stop signal: let a running job finish (up to 30 s), then close the connections.
@@ -29,6 +32,7 @@ async function main() {
     log.info('worker stopping', { signal });
     boss
       .stop({ graceful: true, timeout: 30_000 })
+      .then(() => pool.end())
       .then(() => {
         log.info('worker stopped');
         process.exit(0);
