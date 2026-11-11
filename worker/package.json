@@ -13,9 +13,14 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "pages:enqueue": "tsx src/cli/enqueue-pages.ts",
     "pages:follow": "tsx src/cli/follow-pages.ts",
-    "pages:report": "tsx src/cli/pages-report.ts"
+    "pages:report": "tsx src/cli/pages-report.ts",
+    "extract:enqueue": "tsx src/cli/extract-enqueue.ts",
+    "extract:report": "tsx src/cli/extract-report.ts",
+    "extract:export": "tsx src/cli/extract-export.ts",
+    "extract:import": "tsx src/cli/extract-import.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.7.0",
     "cheerio": "1.2.0",
     "dotenv": "18.0.9",
     "pg": "8.23.1",
