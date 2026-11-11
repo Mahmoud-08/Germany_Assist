@@ -83,6 +83,17 @@ function withoutFragment(raw: string): URL {
   return parsed;
 }
 
+// The address a page row has for this URL (no #fragment, normalized by the URL parser, e.g. a
+// bare host gets a trailing "/"). Null for something that is not a URL. Used to find a
+// program's website row from the address DAAD gives (GM-31).
+export function pageUrl(raw: string): string | null {
+  try {
+    return withoutFragment(raw).toString();
+  } catch {
+    return null;
+  }
+}
+
 export function createStore(pool: pg.Pool) {
   // Creates a row for each URL that has none yet, and lowers the depth of one that has (a page found
   // at depth 2 and later also found at depth 1 is a depth-1 page). Safe to repeat.

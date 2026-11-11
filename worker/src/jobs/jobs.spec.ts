@@ -29,6 +29,17 @@ describe('job registry', () => {
     expect(fetcher?.work?.localGroupConcurrency).toBe(1);
   });
 
+  it('leaves the extraction out without an API key, and adds it with one', () => {
+    expect(jobs.map((j) => j.name)).not.toContain('extract-program');
+    const withKey = createJobs({
+      boss: { send: vi.fn() },
+      pool: {} as pg.Pool,
+      extract: { client: { extract: vi.fn() }, model: 'claude-opus-5-5' },
+    });
+    const extractor = withKey.find((j) => j.name === 'extract-program');
+    expect(extractor?.queue?.policy).toBe('short');
+  });
+
   it('includes the heartbeat test job on a schedule', () => {
     expect(jobs).toContain(heartbeat);
     expect(heartbeat.schedule).toBeDefined();

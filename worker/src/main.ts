@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { loadConfig } from './config.js';
 import pg from 'pg';
+import { createClaudeClient } from './extract/claude.js';
 import { createJobs } from './jobs/index.js';
 import { createLogger } from './log.js';
 import { createBoss, registerJobs } from './queue.js';
@@ -20,7 +21,15 @@ async function main() {
   });
 
   await boss.start();
-  await registerJobs(boss, createJobs({ boss, pool }), log);
+  // The extraction (GM-31) runs only with an API key; fetching pages never needs one.
+  const extract = config.ANTHROPIC_API_KEY
+    ? {
+        client: createClaudeClient(config.ANTHROPIC_API_KEY),
+        model: config.EXTRACT_MODEL,
+      }
+    : undefined;
+  if (!extract) log.info('extraction off: no ANTHROPIC_API_KEY in worker/.env');
+  await registerJobs(boss, createJobs({ boss, pool, extract }), log);
   log.info('worker ready');
 
   // Ctrl+C or a stop signal: let a running job finish (up to 30 s), then close the connections.
