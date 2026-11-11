@@ -166,6 +166,8 @@ model PageVersion {
   fetchedAt   DateTime @map("fetched_at")
   lastSeenAt  DateTime @map("last_seen_at")
 
+  extractedFacts ExtractedFact[]
+
   @@unique([pageId, contentHash])
   @@map("page_version")
 }
@@ -186,6 +188,80 @@ model PageLink {
   @@unique([fromPageId, toPageId])
   @@index([toPageId])
   @@map("page_link")
+}
+
+// GM-31: what Claude read from a program's stored pages. Kept apart from the requirement rows on
+// purpose: nothing here reaches a student until GM-34 turns it into a reviewed candidate.
+enum ExtractionStatus {
+  succeeded
+  failed
+}
+
+enum ExtractedTopic {
+  english
+  german
+  grade
+  gre
+  degree_field
+  ects
+  application_route
+  document
+}
+
+// One run of the extraction for one program. The input hash (prompt version, model, the page
+// versions sent) is unique per program, so the same input is never paid for twice.
+model Extraction {
+  id              String           @id @default(uuid()) @db.Uuid
+  programId       String           @map("program_id") @db.Uuid
+  program         Program          @relation(fields: [programId], references: [id], onDelete: Cascade)
+  status          ExtractionStatus
+  inputHash       String           @map("input_hash")
+  promptVersion   Int              @map("prompt_version")
+  // The model that answered (from the response, so a fallback model is visible).
+  model           String
+  // The page versions that were sent, in the order they were sent.
+  pageVersionIds  String[]         @map("page_version_ids") @db.Uuid
+  // Pages left out, each with the reason (over the size cap).
+  pagesSkipped    Json             @default("[]") @map("pages_skipped")
+  inputTokens     Int              @default(0) @map("input_tokens")
+  outputTokens    Int              @default(0) @map("output_tokens")
+  cacheReadTokens Int              @default(0) @map("cache_read_tokens")
+  costUsd         Decimal          @default(0) @map("cost_usd") @db.Decimal(10, 4)
+  attempts        Int              @default(0)
+  // Why a run failed. Never the invalid answer itself: invalid output is not stored.
+  error           String?
+  // Facts thrown away, counted per reason (e.g. { "quote_not_found": 2 }). No content.
+  factsDropped    Json             @default("{}") @map("facts_dropped")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  finishedAt      DateTime?        @map("finished_at")
+
+  facts ExtractedFact[]
+
+  @@unique([programId, inputHash])
+  @@map("extraction")
+}
+
+// One fact that passed the schema and whose quote was found, letter by letter, in the stored
+// text of the page it cites. `value` uses the shapes the matching engine already reads.
+model ExtractedFact {
+  id            String         @id @default(uuid()) @db.Uuid
+  extractionId  String         @map("extraction_id") @db.Uuid
+  extraction    Extraction     @relation(fields: [extractionId], references: [id], onDelete: Cascade)
+  programId     String         @map("program_id") @db.Uuid
+  program       Program        @relation(fields: [programId], references: [id], onDelete: Cascade)
+  topic         ExtractedTopic
+  status        YesNoUnknown
+  value         Json?
+  quote         String         @db.Text
+  pageVersionId String         @map("page_version_id") @db.Uuid
+  pageVersion   PageVersion    @relation(fields: [pageVersionId], references: [id], onDelete: Cascade)
+  // Page number inside a PDF (1-based), from the form feeds between pages.
+  pdfPage       Int?           @map("pdf_page")
+  note          String?
+
+  @@index([programId, topic])
+  @@index([extractionId])
+  @@map("extracted_fact")
 }
 
 model University {
@@ -239,11 +315,13 @@ model Program {
   stepsSources          String[]           @default([]) @map("steps_sources")
   extra                 Json?
 
-  fees         Fee[]
-  requirements Requirement[]
-  deadlines    Deadline[]
-  documents    ProgramDocument[]
-  shortlists   Shortlist[]
+  fees           Fee[]
+  requirements   Requirement[]
+  deadlines      Deadline[]
+  documents      ProgramDocument[]
+  shortlists     Shortlist[]
+  extractions    Extraction[]
+  extractedFacts ExtractedFact[]
 
   @@index([universityId])
   @@index([sourceId])
