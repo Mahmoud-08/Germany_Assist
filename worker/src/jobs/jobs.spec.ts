@@ -40,9 +40,11 @@ describe('job registry', () => {
     expect(extractor?.queue?.policy).toBe('short');
   });
 
-  it('includes the heartbeat test job on a schedule', () => {
-    expect(jobs).toContain(heartbeat);
-    expect(heartbeat.schedule).toBeDefined();
+  it('the scheduled job is the DAAD sync check; the heartbeat is no longer registered', () => {
+    expect(
+      jobs.find((j) => j.name === 'daad-sync-due')?.schedule,
+    ).toBeDefined();
+    expect(jobs).not.toContain(heartbeat);
   });
 });
 
