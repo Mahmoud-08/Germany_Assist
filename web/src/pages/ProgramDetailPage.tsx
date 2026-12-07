@@ -9,7 +9,7 @@ import { ProgramChecks } from '../components/ProgramChecks';
 import { ChecklistLink } from '../components/ChecklistLink';
 import { ShortlistButton } from '../components/ShortlistButton';
 import { SourceNote } from '../components/SourceNote';
-import { MODE_LABEL, TERM_LABEL } from '../labels';
+import { delistedNote, MODE_LABEL, TERM_LABEL } from '../labels';
 
 // The answer for ONE request. `key` says which request it belongs to (same idea as the list page).
 interface Result {
@@ -92,6 +92,11 @@ function ProgramDetailView({ program }: { program: ProgramDetail }) {
           {program.verificationStatus === 'verified' ? 'Verified' : 'Unverified'}
         </span>
       </div>
+      {delistedNote(program.delistedAt) && (
+        <p className="note" role="note">
+          {delistedNote(program.delistedAt)}
+        </p>
+      )}
       <p>
         <ShortlistButton programId={program.id} />
       </p>

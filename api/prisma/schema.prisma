@@ -264,6 +264,75 @@ model ExtractedFact {
   @@map("extracted_fact")
 }
 
+// GM-28d: the repeatable DAAD sync. Every run is logged, also a refused one, so "when did we last
+// check DAAD" and "why was a run refused" are always answerable.
+enum DaadRunKind {
+  list // weekly: the two filter lists and the tags, plus pages of new programs
+  pages // monthly: every listed detail page read again
+}
+
+enum DaadRunStatus {
+  accepted
+  refused // a guard rule failed: nothing was written
+  failed // a crash or a network stop: nothing was written
+  dry_run
+}
+
+enum DaadChangeKind {
+  new
+  removed
+  returned
+  changed
+}
+
+enum DaadChangeStatus {
+  applied
+  pending // needs a person: a protected program, or a suspicious page
+  dismissed
+}
+
+model DaadSyncRun {
+  id          String        @id @default(uuid()) @db.Uuid
+  kind        DaadRunKind
+  status      DaadRunStatus
+  startedAt   DateTime      @map("started_at")
+  finishedAt  DateTime?     @map("finished_at")
+  // Per scope list counts, pages fetched, changes by kind... (see src/daad/daad.run.ts).
+  counts      Json          @default("{}")
+  // Why the run was refused, one sentence per failed rule.
+  refusals    String[]      @default([])
+  // Folder under _inbox/daad/runs/ with what this run fetched.
+  snapshotDir String        @map("snapshot_dir")
+
+  changes DaadChange[]
+
+  @@index([kind, status, startedAt])
+  @@map("daad_sync_run")
+}
+
+// One change found by a run: applied automatically, or pending for a person. Kept after the
+// program is deleted (programId becomes null, daadRef stays), so the history is never lost.
+model DaadChange {
+  id        String           @id @default(uuid()) @db.Uuid
+  runId     String           @map("run_id") @db.Uuid
+  run       DaadSyncRun      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  daadRef   String           @map("daad_ref")
+  programId String?          @map("program_id") @db.Uuid
+  program   Program?         @relation(fields: [programId], references: [id], onDelete: SetNull)
+  kind      DaadChangeKind
+  status    DaadChangeStatus
+  // [{ field, before, after }] for `changed`; the program name for the other kinds.
+  changes   Json             @default("[]")
+  // Why it is pending (protected program, suspicious page...). Null when applied.
+  reason    String?
+  createdAt DateTime         @default(now()) @map("created_at")
+  decidedAt DateTime?        @map("decided_at")
+
+  @@index([status])
+  @@index([daadRef])
+  @@map("daad_change")
+}
+
 model University {
   id      String         @id @default(uuid()) @db.Uuid
   name    String
@@ -314,6 +383,9 @@ model Program {
   stepsCheckedAt        DateTime?          @map("steps_checked_at")
   stepsSources          String[]           @default([]) @map("steps_sources")
   extra                 Json?
+  // GM-28d: set when an accepted DAAD list check no longer has this program. Hidden from the list
+  // and matching, never deleted; cleared again if the program comes back.
+  delistedAt            DateTime?          @map("delisted_at")
 
   fees           Fee[]
   requirements   Requirement[]
@@ -322,6 +394,7 @@ model Program {
   shortlists     Shortlist[]
   extractions    Extraction[]
   extractedFacts ExtractedFact[]
+  daadChanges    DaadChange[]
 
   @@index([universityId])
   @@index([sourceId])

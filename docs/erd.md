@@ -1,6 +1,6 @@
-# Germany_Assist: data model (ERD v0.14)
+# Germany_Assist: data model (ERD v0.15)
 
-Status: November 2026. Changes from v0.13 (GM-31): two new tables, `EXTRACTION` (one run of the LLM extraction for one program, unique on program plus input hash) and `EXTRACTED_FACT` (one quote-checked fact of that run, pointing at the `PAGE_VERSION` it quotes); see Rules. Changes from v0.12 (GM-30b): new table `PAGE_LINK` (one row per "this page linked to that page and we followed it", unique per pair), `PAGE.depth` (0 = program website, 1 and 2 = found by following links), and two new `failure` values, `pdf_no_text` and `pdf_unreadable` (see Rules). Changes from v0.11 (GM-30): two new tables, `PAGE` (one row per fetched web address, with its fetch status and failure class) and `PAGE_VERSION` (one row per distinct page text, unique on page plus content hash); `SOURCE` is unchanged (see Rules). Changes from v0.10 (GM-26d): no table change; the profile's field of study has two levels (`fieldCategory`, then the optional `field`), and the `academic_background` value gets `boardDecides` and `kind: 'ects'` (see Rules). Changes from v0.9 (GM-26c): `Program.steps_checked_at` and `Program.steps_sources`, the second of two checks (see Rules). Changes from v0.8 (GM-26b): `Program.requirements_checked_at` and `Program.requirements_sources` (see Rules). Changes from v0.7 (GM-22): no table change, only the agreed shape of `UserProfile.certificates` and `grading_system` (see Rules). Changes from v0.6 (GM-18b): `Step.where_ar` (Egyptian place in Arabic) and `Document.details` (JSONB). Arabic text lives in `details.ar` on both. Changes from v0.5 (GM-17): `Step.key` and `Document.key`, stable unique names (e.g. `s4_foreign_ministry`) so the content importer can match a file entry to its row. Changes from v0.4 (found by entering 4 real DAAD pages): `Fee.applicant_group` (OTH charges non-EU applicants only), `Fee.is_approximate` ("about 350 EUR"), `Deadline.closes_month/closes_day` optional (some pages only link to a deadline page, the row then carries the apply link), `Program.area_of_study` (DAAD level between subject group and subject), `University.type` gets `research_institute`. Changes from v0.3: `University.type` (university or applied_sciences), `Step` cost range (`cost_min`, `cost_max`, `cost_currency`), and `UserProfile` gets `university`, `graduation_status`, `graduation_date`. Also: `Program.daad_ref` is unique and `edition` is the yearly DAAD release the row came from. Changes from v0.2: DAAD subject taxonomy (`subject_group` + `subjects`), and application route and link moved onto `Deadline` because many programs use a different route for EU and non-EU applicants.
+Status: December 2026. Changes from v0.14 (GM-28d): `PROGRAM.delisted_at` (DAAD no longer lists the program: hidden, never deleted) and two new tables, `DAAD_SYNC_RUN` (one row per DAAD sync run, also refused and failed ones) and `DAAD_CHANGE` (one row per change a run found, applied or pending for a person); see Rules. Changes from v0.13 (GM-31): two new tables, `EXTRACTION` (one run of the LLM extraction for one program, unique on program plus input hash) and `EXTRACTED_FACT` (one quote-checked fact of that run, pointing at the `PAGE_VERSION` it quotes); see Rules. Changes from v0.12 (GM-30b): new table `PAGE_LINK` (one row per "this page linked to that page and we followed it", unique per pair), `PAGE.depth` (0 = program website, 1 and 2 = found by following links), and two new `failure` values, `pdf_no_text` and `pdf_unreadable` (see Rules). Changes from v0.11 (GM-30): two new tables, `PAGE` (one row per fetched web address, with its fetch status and failure class) and `PAGE_VERSION` (one row per distinct page text, unique on page plus content hash); `SOURCE` is unchanged (see Rules). Changes from v0.10 (GM-26d): no table change; the profile's field of study has two levels (`fieldCategory`, then the optional `field`), and the `academic_background` value gets `boardDecides` and `kind: 'ects'` (see Rules). Changes from v0.9 (GM-26c): `Program.steps_checked_at` and `Program.steps_sources`, the second of two checks (see Rules). Changes from v0.8 (GM-26b): `Program.requirements_checked_at` and `Program.requirements_sources` (see Rules). Changes from v0.7 (GM-22): no table change, only the agreed shape of `UserProfile.certificates` and `grading_system` (see Rules). Changes from v0.6 (GM-18b): `Step.where_ar` (Egyptian place in Arabic) and `Document.details` (JSONB). Arabic text lives in `details.ar` on both. Changes from v0.5 (GM-17): `Step.key` and `Document.key`, stable unique names (e.g. `s4_foreign_ministry`) so the content importer can match a file entry to its row. Changes from v0.4 (found by entering 4 real DAAD pages): `Fee.applicant_group` (OTH charges non-EU applicants only), `Fee.is_approximate` ("about 350 EUR"), `Deadline.closes_month/closes_day` optional (some pages only link to a deadline page, the row then carries the apply link), `Program.area_of_study` (DAAD level between subject group and subject), `University.type` gets `research_institute`. Changes from v0.3: `University.type` (university or applied_sciences), `Step` cost range (`cost_min`, `cost_max`, `cost_currency`), and `UserProfile` gets `university`, `graduation_status`, `graduation_date`. Also: `Program.daad_ref` is unique and `edition` is the yearly DAAD release the row came from. Changes from v0.2: DAAD subject taxonomy (`subject_group` + `subjects`), and application route and link moved onto `Deadline` because many programs use a different route for EU and non-EU applicants.
 
 ```mermaid
 erDiagram
@@ -22,6 +22,8 @@ erDiagram
   PROGRAM ||--o{ EXTRACTION : "was read in"
   EXTRACTION ||--o{ EXTRACTED_FACT : holds
   PAGE_VERSION ||--o{ EXTRACTED_FACT : "is quoted by"
+  DAAD_SYNC_RUN ||--o{ DAAD_CHANGE : finds
+  PROGRAM ||--o{ DAAD_CHANGE : "changed by"
   USER_PROFILE ||--o{ SHORTLIST : saves
   PROGRAM ||--o{ SHORTLIST : "saved in"
   USER_PROFILE ||--o{ PROGRESS : tracks
@@ -56,6 +58,7 @@ erDiagram
     string[] requirements_sources
     datetime steps_checked_at
     string[] steps_sources
+    datetime delisted_at "null = listed on DAAD"
     jsonb extra
   }
   FEE {
@@ -167,6 +170,28 @@ erDiagram
     int pdf_page "nullable"
     string note
   }
+  DAAD_SYNC_RUN {
+    uuid id PK
+    enum kind "list, pages"
+    enum status "accepted, refused, failed, dry_run"
+    datetime started_at
+    datetime finished_at
+    jsonb counts
+    string[] refusals
+    string snapshot_dir "folder under _inbox/daad/runs"
+  }
+  DAAD_CHANGE {
+    uuid id PK
+    uuid run_id FK
+    string daad_ref
+    uuid program_id FK "nullable: kept when the program is deleted"
+    enum kind "new, removed, returned, changed"
+    enum status "applied, pending, dismissed"
+    jsonb changes "field, before, after"
+    string reason "why it is pending"
+    datetime created_at
+    datetime decided_at
+  }
   DOCUMENT {
     uuid id PK
     string key UK
@@ -241,6 +266,7 @@ erDiagram
 ## Rules
 
 - **Pages (GM-30).** `Page` is one web address, `PageVersion` one distinct text of it. The hash is of the extracted text, not the raw HTML (which changes on every load), and `(page_id, content_hash)` is unique: fetching an unchanged page again only moves `last_seen_at`. `Source` stays one row per citation (url + quote) and does not hold page text. GM-31 will link a `Source` to the `PageVersion` it quoted. A `#fragment` is dropped from the URL. `failure` is one of temporary, blocked, robots_disallowed, bad_certificate, needs_login, not_found, needs_browser, unsupported_type, too_large, pdf_no_text, pdf_unreadable. **Following links (GM-30b):** a page is a web page or a PDF (`content_type`; for a PDF `text` holds the text layer with a form feed between pages, `raw_gzip` the file). `PAGE_LINK` records which page linked to which, so one regulation linked from many programs is one `PAGE` with many links in; `PAGE.depth` is the smallest depth any program website reaches it by. A scanned PDF has a version (the file is kept, empty text) and the page is `failed` with `pdf_no_text`. The worker writes these tables with plain SQL; the schema and migrations stay in the api.
+- **DAAD sync (GM-28d).** Every run takes a snapshot (`_inbox/daad/runs/`), diffs it against the ACCEPTED state (`_inbox/daad/list.json`, `tags.json`, `manifest.json`, `detail/`; what the database cites), checks guard rules, then applies. A failed guard means `refused` and nothing is written. Programs are never deleted by a sync: one that leaves DAAD gets `delisted_at` (hidden from the list and matching, its page still opens) and is shown again if it returns. A **protected** program (hand-entered, `verified`, or a check date set) is never changed by a sync; each change becomes a `pending` `DAAD_CHANGE`. A changed fact on a protected program can only be dismissed, never applied from DAAD (update it by hand). A difference that a person dismissed is not reported again. Deleting a program for good is a separate command (`daad:delete`) that needs `--confirm`, refuses ids that are in DAAD's filters right now and protected programs, and keeps its change history (`program_id` becomes null).
 - **Extraction (GM-31).** `EXTRACTION` is one run for one program: the pages sent (`page_version_ids`, in order, with the ones left out under `pages_skipped`), the model that answered, tokens and dollar cost, and `attempts`. `(program_id, input_hash)` is unique, and the hash covers the instructions, the model and the exact page versions, so the same input is never paid for twice. An invalid answer (not JSON, wrong shape, cut off) is asked again once, then stored as `failed` with the reason and **no facts**; the invalid text itself is never stored. `EXTRACTED_FACT` holds only facts whose schema rules passed and whose quote was found, letter by letter, in the stored text of the page it names (a hyphen plus line break from a PDF is ignored). `value` uses the shapes the matching engine reads (`cefr`/`accepted` for languages, `worstAllowedGermanGrade`, `acceptedFields` and `boardDecides`, `kind: 'ects'`) plus `listIsExhaustive` for language and degree-field lists. **Nothing here reaches a student:** no screen or matching code reads these tables until the review queue (GM-34) turns them into candidates. Applying them needs rules this version does not have: merge the facts of one page and topic, prefer the newest binding regulation, never read an open list as "Not met" (treat it like "the board decides"), and ignore a number that is for German applicants only. `SOURCE` is still not linked to `PAGE_VERSION`; that link comes with GM-34.
 - A program has two checks, each a date plus the pages read (the sources are never empty when the date is set; null date = not done). **Matching check** (`requirements_checked_at`, `requirements_sources`), about what the student HAS: every source that can hold the matching requirements (English, German, grade, GRE, degree field) was read in full, not only the DAAD summary. Null: a requirement with no `Requirement` row is **unknown**. With a date: it is **not required** (matching code `not_listed`), because a requirement list names what you need. A row with status `unknown` stays unknown either way. **Steps check** (`steps_checked_at`, `steps_sources`), about what the student DOES: the same for the application steps (documents, tests, essay, interview, VPD, deadlines). It never affects matching. **"Fully checked" is both dates set** and is derived, never stored. Things still unsettled about the steps live in `Program.extra.openQuestions` (a list of sentences) and never block matching. The seed only sets a check from hand-entered research.
 - Grade requirements are always stored as German grades (1.0 is best, a higher number is worse): `Requirement.value` for `gpa` is `{ "worstAllowedGermanGrade": 2.5 }`. The student grade is converted to the German scale at intake (GM-24), so matching compares one scale only. A German-to-Egyptian conversion is not needed for matching and may come later for display.

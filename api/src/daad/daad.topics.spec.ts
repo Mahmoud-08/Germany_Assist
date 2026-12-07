@@ -16,12 +16,8 @@ const tags: DaadTags = {
   },
 };
 const index = buildTagIndex(tags);
-const topics = (
-  id: number,
-  name: string,
-  mainSubject?: string,
-  isExtra = false,
-) => topicsFor({ id, name, mainSubject, tags: index, isExtra });
+const topics = (id: number, name: string, mainSubject?: string) =>
+  topicsFor({ id, name, mainSubject, tags: index });
 
 describe('topicsFor', () => {
   it('Computer Science only: category, group, area and specialties from the CS subjects', () => {
@@ -66,21 +62,7 @@ describe('topicsFor', () => {
     }
   });
 
-  it('an extra program is Computer Science with no area; the name rules or "Other" give the specialty', () => {
-    expect(
-      topics(5, 'Natural Language Processing', undefined, true),
-    ).toMatchObject({
-      category: 'Computer Science',
-      subjectGroup: null,
-      areaOfStudy: null,
-      specialties: ['Other'],
-    });
-    expect(
-      topics(5, 'Data Science for Linguists', undefined, true).specialties,
-    ).toEqual(['Data Science']);
-  });
-
-  it('a program with no area and not an extra has no category and says why', () => {
+  it('a program with no area has no category and says why', () => {
     const t = topics(6, 'Sound Design');
     expect(t.category).toBeNull();
     expect(t.unmapped.join()).toContain('no area of study');

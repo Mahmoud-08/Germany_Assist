@@ -6,6 +6,7 @@
   ],
   "rootDir": ".",
   "testEnvironment": "node",
+  "maxWorkers": 1,
   "setupFiles": ["<rootDir>/test-env.ts"],
   "testRegex": ".e2e-spec.ts$",
   "transform": {

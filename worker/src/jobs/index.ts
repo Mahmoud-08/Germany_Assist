@@ -6,8 +6,12 @@ import { enqueuePage } from '../pages/enqueue.js';
 import { createRobotsChecker } from '../pages/robots.js';
 import { createStore } from '../pages/store.js';
 import { createExtractProgram } from './extract-program.js';
+import {
+  createDaadSyncDue,
+  readLastRuns,
+  runApiScript,
+} from './daad-sync-due.js';
 import { createFetchPage } from './fetch-page.js';
-import { heartbeat } from './heartbeat.js';
 import type { JobDefinition } from './types.js';
 
 export interface JobContext {
@@ -26,7 +30,11 @@ export function createJobs({
 }: JobContext): JobDefinition[] {
   const store = createStore(pool);
   const jobs: JobDefinition[] = [
-    heartbeat,
+    // GM-28d: replaces the heartbeat test job as the scheduled job.
+    createDaadSyncDue({
+      lastRuns: () => readLastRuns(pool),
+      runScript: runApiScript,
+    }),
     createFetchPage({
       store,
       robots: createRobotsChecker(),

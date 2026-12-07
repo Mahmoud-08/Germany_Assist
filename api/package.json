@@ -21,8 +21,11 @@
     "test:db:setup": "tsx scripts/setup-test-db.ts",
     "seed": "prisma db seed",
     "import:content": "tsx prisma/import-content.ts",
-    "pull:daad": "tsx scripts/pull-daad.ts",
     "import:daad": "tsx prisma/import-daad.ts",
+    "daad:check": "tsx scripts/daad-check.ts",
+    "daad:reread": "tsx scripts/daad-reread.ts",
+    "daad:changes": "tsx scripts/daad-changes.ts",
+    "daad:delete": "tsx scripts/daad-delete.ts",
     "db:reset": "prisma migrate reset --force && npm run seed"
   },
   "dependencies": {

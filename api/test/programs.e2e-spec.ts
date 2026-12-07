@@ -4,6 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { configureApp } from './../src/app.setup';
+import { PrismaService } from './../src/prisma/prisma.service';
 
 // End-to-end: the real app, the real validation rules (configureApp) and the real local
 // database. Run `npm run seed` first: these tests rely on the 5 seeded DAAD programs.
@@ -272,6 +273,63 @@ describe('Programs (e2e)', () => {
 
     it('returns 404 for a valid UUID that does not exist', async () => {
       await get('/programs/11111111-1111-4111-8111-111111111111').expect(404);
+    });
+  });
+  // GM-28d: a program DAAD no longer lists is hidden from the list, the filter counts and
+  // matching, but its page still opens (a saved shortlist may point at it) and says so.
+  describe('a program DAAD no longer lists', () => {
+    let prisma: PrismaService;
+    let hiddenId: string;
+
+    beforeAll(async () => {
+      prisma = app.get(PrismaService);
+      hiddenId = await idOf('Ostbayerische');
+      await prisma.program.update({
+        where: { id: hiddenId },
+        data: { delistedAt: new Date('2026-12-07T00:00:00Z') },
+      });
+    });
+
+    afterAll(async () => {
+      await prisma.program.update({
+        where: { id: hiddenId },
+        data: { delistedAt: null },
+      });
+    });
+
+    it('is not in the list, the filter counts or matching', async () => {
+      const list = (await get('/programs?limit=100').expect(200))
+        .body as ListBody;
+      expect(list.meta.total).toBe(4);
+      expect(list.data.map((p) => p.id)).not.toContain(hiddenId);
+
+      const filters = (await get('/programs/filters').expect(200)).body as {
+        categories: Array<{ count: number }>;
+      };
+      expect(filters.categories.reduce((n, c) => n + c.count, 0)).toBe(4);
+
+      const matching = (
+        await request(app.getHttpServer())
+          .post('/matching')
+          .send({
+            degree: 'Bachelor of Science (BSc)',
+            fieldCategory: 'Computer Science',
+            field: 'Artificial Intelligence',
+            university: 'cairo_university',
+            graduationStatus: 'graduated',
+            gradingSystem: 'german',
+            gpa: 2.5,
+          })
+          .expect(200)
+      ).body as { totals: Record<string, number> };
+      expect(Object.values(matching.totals).reduce((n, v) => n + v, 0)).toBe(4);
+    });
+
+    it('still opens, with the date DAAD stopped listing it', async () => {
+      const res = await get(`/programs/${hiddenId}`).expect(200);
+      expect((res.body as { delistedAt: string }).delistedAt).toBe(
+        '2026-12-07T00:00:00.000Z',
+      );
     });
   });
 });

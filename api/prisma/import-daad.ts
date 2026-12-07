@@ -4,9 +4,11 @@
 //   npm run import:daad -- --dry-run    read and check every page, write nothing to the database
 //   npm run import:daad -- --limit 20   only the first 20 pages (a trial)
 //
-// Needs, in _inbox/daad/: manifest.json and detail/*.html (`npm run pull:daad`) and tags.json
-// (`npm run pull:daad -- --tags`). Writes _inbox/daad/import-report.json. One page that cannot be
-// read never stops the run: it is skipped and listed in the report.
+// Needs, in _inbox/daad/: the ACCEPTED state the daad:* commands keep (manifest.json,
+// detail/*.html, list.json, tags.json). Use it to rebuild after a database reset; the weekly and
+// monthly sync is `daad:check` and `daad:reread`. A saved page whose id is not in the accepted
+// list (a program DAAD dropped) is skipped. Writes _inbox/daad/import-report.json. One page that
+// cannot be read never stops the run: it is skipped and listed in the report.
 import 'dotenv/config';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -31,7 +33,6 @@ interface ListFile {
   scopes: Record<string, unknown> & {
     engineering: Array<{ id: number; subject: string }>;
     computer_science: Array<{ id: number; subject: string }>;
-    extra_ids: number[];
   };
 }
 
@@ -47,7 +48,6 @@ async function main() {
   }
   const list = readJson<ListFile>('list.json');
   const tags = buildTagIndex(readJson<DaadTags>('tags.json'));
-  const extraIds = new Set(list.scopes.extra_ids);
   const mainSubject = new Map<number, string>();
   for (const entry of [
     ...list.scopes.engineering,
@@ -66,16 +66,21 @@ async function main() {
   const outcomes: Record<SyncOutcome | 'failed', number> = {
     created: 0,
     updated: 0,
-    skipped_manual: 0,
+    skipped_protected: 0,
     failed: 0,
   };
   const failed: Array<{ id: number; reason: string }> = [];
   const problems: string[] = [];
   const unmapped: string[] = [];
   const counts = { fees: 0, requirements: 0, deadlines: 0 };
+  const notInList: number[] = [];
 
   try {
     for (const row of [...manifest.values()].slice(0, limit)) {
+      if (!mainSubject.has(row.id)) {
+        notInList.push(row.id);
+        continue;
+      }
       try {
         const html = readFileSync(
           join(DIR, 'detail', `${row.id}.html`),
@@ -97,7 +102,6 @@ async function main() {
           name: parsed.name,
           mainSubject: mainSubject.get(row.id),
           tags,
-          isExtra: extraIds.has(row.id),
         });
         if (topics.category === null)
           throw new Error(topics.unmapped.join('; '));
@@ -155,6 +159,7 @@ async function main() {
       failed,
       problems,
       unmapped,
+      notInList,
       missingFromPull,
     };
     writeFileSync(
