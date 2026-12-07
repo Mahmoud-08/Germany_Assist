@@ -125,6 +125,13 @@ export function formatDate(iso: string): string {
   });
 }
 
+// GM-28d: a program DAAD stopped listing is hidden from the list and matching, but its page still
+// opens (a saved shortlist can point at it). null = still listed, no note.
+export function delistedNote(delistedAt: string | null): string | null {
+  if (!delistedAt) return null;
+  return `DAAD no longer lists this program (since ${formatDate(delistedAt)}). It may have closed or changed: check the university's website before you apply.`;
+}
+
 // "EUR 31 to 36", "EUR 75", or a plain "Cost not known". Amounts are plain numbers from the
 // content files; we never add costs up, because many are unknown.
 export function formatCost(

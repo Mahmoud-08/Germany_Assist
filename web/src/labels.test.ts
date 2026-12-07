@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { formatCost, formatDate, formatDays, formatDayMonth } from './labels';
+import {
+  delistedNote,
+  formatCost,
+  formatDate,
+  formatDays,
+  formatDayMonth,
+} from './labels';
 
 describe('formatDayMonth', () => {
   it('writes day and month name', () => {
@@ -36,5 +42,17 @@ describe('formatDays', () => {
     expect(formatDays(14)).toBe('up to 14 days');
     expect(formatDays(1)).toBe('up to 1 day');
     expect(formatDays(undefined)).toBe('Time not known');
+  });
+});
+
+describe('delistedNote', () => {
+  it('says nothing for a program DAAD still lists', () => {
+    expect(delistedNote(null)).toBeNull();
+  });
+
+  it('gives the date DAAD stopped listing it and what to do', () => {
+    const note = delistedNote('2026-12-07T13:44:44Z');
+    expect(note).toContain('since 7 Dec 2026');
+    expect(note).toContain("check the university's website");
   });
 });

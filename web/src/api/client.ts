@@ -145,6 +145,8 @@ export interface Deadline {
 export interface ProgramDetail {
   id: string;
   daadRef: string | null;
+  // GM-28d: when DAAD stopped listing the program; null = still listed.
+  delistedAt: string | null;
   edition: string | null;
   name: string;
   degreeType: string;
