@@ -39,6 +39,9 @@ export const listSelect = {
 const detailSelect = {
   id: true,
   daadRef: true,
+  // GM-28d: set when DAAD no longer lists the program. The page still opens (a saved shortlist
+  // may point here) and says so.
+  delistedAt: true,
   edition: true,
   name: true,
   degreeType: true,
@@ -131,6 +134,8 @@ export class ProgramsService {
 
     // Only the filters the caller sent become conditions. Several filters mean AND.
     const where: Prisma.ProgramWhereInput = {
+      // Programs DAAD no longer lists are hidden, never deleted (GM-28d).
+      delistedAt: null,
       ...(category && { category }),
       ...(specialty && { specialties: { hasSome: specialty } }),
       ...(language && LANGUAGE_CONDITION[language]),
@@ -172,7 +177,7 @@ export class ProgramsService {
   // ALL programs (not the current selection), so they do not jump around while filtering.
   async findFilters() {
     const programs = await this.prisma.program.findMany({
-      where: { category: { not: null } },
+      where: { category: { not: null }, delistedAt: null },
       select: {
         category: true,
         specialties: true,

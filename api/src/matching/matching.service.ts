@@ -51,6 +51,8 @@ export class MatchingService {
     // Every program is matched on every request (one query, then plain code), in a stable order;
     // only the answer is cut into pages, because it carries a source quote for every reason.
     const rows = await this.prisma.program.findMany({
+      // Programs DAAD no longer lists are not matched (GM-28d).
+      where: { delistedAt: null },
       select: matchSelect,
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
     });

@@ -2,8 +2,8 @@
 // wipe. The program is matched by `daadRef`, so a re-run keeps its id (saved shortlists point at
 // it) and replaces only that program's own fees, requirements and deadlines.
 //
-// A program that was entered by hand (its source has contentHash 'manual-entry') is never touched:
-// its facts were researched from more pages than the DAAD summary.
+// A PROTECTED program is never touched (GM-28d): a person put work into it, and the DAAD summary
+// must not silently replace that work. The caller turns 'skipped_protected' into a pending change.
 import { Prisma, PrismaClient } from '../generated/prisma/client';
 import { ParsedProgram } from './daad.parser';
 import { ProgramTopics } from './daad.topics';
@@ -18,9 +18,35 @@ export interface DaadProgramInput {
   topics: ProgramTopics;
 }
 
-export type SyncOutcome = 'created' | 'updated' | 'skipped_manual';
+export type SyncOutcome = 'created' | 'updated' | 'skipped_protected';
 
 const MANUAL = 'manual-entry';
+
+// The fields that decide whether a program is protected. Select these, then ask protectedBecause.
+export const PROTECTION_SELECT = {
+  verificationStatus: true,
+  requirementsCheckedAt: true,
+  stepsCheckedAt: true,
+  source: { select: { contentHash: true } },
+} as const;
+
+export interface ProtectionFields {
+  verificationStatus: string;
+  requirementsCheckedAt: Date | null;
+  stepsCheckedAt: Date | null;
+  source: { contentHash: string };
+}
+
+// Why a program must not be changed by the DAAD sync, one reason per rule that applies. An empty
+// list means "not protected". Reasons, not a yes or no, so a pending change can say why it waits.
+export function protectedBecause(program: ProtectionFields): string[] {
+  const reasons: string[] = [];
+  if (program.source.contentHash === MANUAL) reasons.push('entered by hand');
+  if (program.verificationStatus === 'verified') reasons.push('verified');
+  if (program.requirementsCheckedAt) reasons.push('requirements checked');
+  if (program.stepsCheckedAt) reasons.push('steps checked');
+  return reasons;
+}
 
 // Universities are looked up by name and city. The same name in two cities is two rows, which
 // keeps the city on each program card right. `cache` saves a query per program.
@@ -77,13 +103,16 @@ export async function syncDaadProgram(
       where: { daadRef },
       select: {
         id: true,
-        source: { select: { contentHash: true } },
+        ...PROTECTION_SELECT,
         fees: { select: { sourceId: true } },
         requirements: { select: { sourceId: true } },
         deadlines: { select: { sourceId: true } },
       },
     });
-    if (existing?.source.contentHash === MANUAL) return 'skipped_manual';
+    // Checked inside the transaction, so a program marked checked a moment ago is still safe.
+    if (existing && protectedBecause(existing).length > 0) {
+      return 'skipped_protected';
+    }
 
     const fields = {
       edition: parsed.edition,

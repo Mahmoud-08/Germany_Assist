@@ -1,5 +1,5 @@
 // Which category, specialties and institution type a DAAD program has (GM-28b). The detail pages do
-// not say, so the pull asks DAAD's own filters (`pull-daad.ts --tags`, saved as tags.json) and this
+// not say, so the pull asks DAAD's own filters (the tag queries in daad.fetch.ts, saved as tags.json) and this
 // file turns the answers into our topic tree with the existing `deriveTopics`. Plain code.
 import {
   CATEGORY_CS,
@@ -74,8 +74,6 @@ export function topicsFor(input: {
   // is in both Computer Science and Engineering.
   mainSubject?: string;
   tags: TagIndex;
-  // One of the CS-like programs filed under other DAAD subjects (EXTRA_IDS in pull-daad.ts).
-  isExtra: boolean;
 }): ProgramTopics {
   const entry = input.tags.get(input.id);
   const universityType = TYPE_MAP[entry?.institutionType ?? ''] ?? 'unknown';
@@ -85,8 +83,7 @@ export function topicsFor(input: {
   const engineeringAreas = (entry?.areas ?? [])
     .filter((a) => (ENGINEERING_AREAS as readonly string[]).includes(a))
     .sort();
-  const inCs =
-    (entry?.areas ?? []).includes('Computer Science') || input.isExtra;
+  const inCs = (entry?.areas ?? []).includes('Computer Science');
 
   // Specialties from each side that applies. deriveTopics is the one place that knows the rules.
   const specialties = new Set<string>();
@@ -141,15 +138,9 @@ export function topicsFor(input: {
   return {
     category,
     specialties: [...specialties].sort(),
-    // Extras are filed by DAAD under other subjects, so they have no group or area of their own.
-    subjectGroup: input.isExtra
-      ? null
-      : category === CATEGORY_CS
-        ? CS_GROUP
-        : ENGINEERING_GROUP,
-    areaOfStudy: input.isExtra
-      ? null
-      : category === CATEGORY_CS
+    subjectGroup: category === CATEGORY_CS ? CS_GROUP : ENGINEERING_GROUP,
+    areaOfStudy:
+      category === CATEGORY_CS
         ? 'Computer Science'
         : (engineeringAreas[0] ?? null),
     subjects,
