@@ -3,7 +3,7 @@ import type { ProfileForm } from '../../lib/profile';
 import { INTAKE_OPTIONS, LANGUAGE_OPTIONS } from '../filterOptions';
 
 // The answers the intake form offers, and the words shown for each field. Test names and
-// levels mirror api/src/profile/profile.rules.ts; score RANGES are not copied here, because
+// levels mirror app/api/src/profile/profile.rules.ts; score RANGES are not copied here, because
 // the API is the only judge of whether a score is valid.
 export interface Option {
   value: string;

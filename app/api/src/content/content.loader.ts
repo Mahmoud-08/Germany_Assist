@@ -1,4 +1,4 @@
-// Reads api/content/*.yaml and validates it. No database here, so it is easy to test.
+// Reads app/api/content/*.yaml and validates it. No database here, so it is easy to test.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
@@ -51,7 +51,7 @@ export function parseContent(
   return content;
 }
 
-// `dir` is api/content when run from the api/ folder (npm scripts always are).
+// `dir` is app/api/content when run from the api/ folder (npm scripts always are).
 export function loadContent(dir = join(process.cwd(), 'content')): Content {
   return parseContent(
     readFileSync(join(dir, 'steps.yaml'), 'utf8'),

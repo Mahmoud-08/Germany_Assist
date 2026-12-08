@@ -12,7 +12,7 @@ import { databaseName, testDatabaseUrl } from '../test/test-db';
 
 async function main() {
   const devUrl = process.env.DATABASE_URL;
-  if (!devUrl) throw new Error('DATABASE_URL is not set (api/.env)');
+  if (!devUrl) throw new Error('DATABASE_URL is not set (app/api/.env)');
   const testUrl = testDatabaseUrl(devUrl);
   const name = databaseName(testUrl);
   // Guard 1: only ever a test database. Guard 2: a plain name, so it is safe inside CREATE DATABASE.

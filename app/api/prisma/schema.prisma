@@ -110,7 +110,7 @@ enum PageStatus {
   failed
 }
 
-// Why a page could not be fetched. Each one has a next action in worker/src/pages/next-actions.ts.
+// Why a page could not be fetched. Each one has a next action in scraper/src/pages/next-actions.ts.
 enum FetchFailure {
   temporary
   blocked
@@ -182,7 +182,7 @@ model PageLink {
   toPageId   String @map("to_page_id") @db.Uuid
   to         Page   @relation("LinkTo", fields: [toPageId], references: [id], onDelete: Cascade)
   label      String
-  // How well the link text and address matched the requirement keywords (see worker/src/pages/links.ts).
+  // How well the link text and address matched the requirement keywords (see scraper/src/pages/links.ts).
   score      Int
 
   @@unique([fromPageId, toPageId])

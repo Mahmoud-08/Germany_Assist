@@ -21,7 +21,7 @@ const LABEL: Record<Language, string> = {
   german: 'German',
 };
 
-// The shape of a language `Requirement.value` (see api/prisma/seed/programs.ts). Anything that
+// The shape of a language `Requirement.value` (see app/api/prisma/seed/programs.ts). Anything that
 // does not fit is not a crash: the row just cannot be compared.
 const acceptedTest = z.object({
   test: z.string(),

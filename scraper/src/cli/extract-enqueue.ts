@@ -1,5 +1,5 @@
 // Puts programs on the extraction queue (GM-31). The worker (`npm run dev`, with ANTHROPIC_API_KEY
-// in worker/.env) then asks Claude to read each program's stored pages.
+// in scraper/.env) then asks Claude to read each program's stored pages.
 //
 //   npm run extract:enqueue -- --program 9179 --dry-run   what WOULD be sent for one program (DAAD
 //                                                          number or program id), with an estimate
@@ -198,7 +198,7 @@ async function main() {
       );
       if (!config.ANTHROPIC_API_KEY) {
         console.log(
-          'note: no ANTHROPIC_API_KEY in worker/.env, so the worker will not run them until you add one.',
+          'note: no ANTHROPIC_API_KEY in scraper/.env, so the worker will not run them until you add one.',
         );
       }
     } finally {

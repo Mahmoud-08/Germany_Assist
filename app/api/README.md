@@ -27,7 +27,7 @@
 
 ## API
 
-Needs the local database running (`docker compose up -d` from the repo root) and seeded (`npm run seed`), and `api/.env` copied from `.env.example`. After any schema change run `npx prisma generate`.
+Needs the local database running (`docker compose up -d` from the repo root) and seeded (`npm run seed`), and `app/api/.env` copied from `.env.example`. After any schema change run `npx prisma generate`.
 
 | Endpoint | What it does |
 |---|---|
@@ -36,7 +36,7 @@ Needs the local database running (`docker compose up -d` from the repo root) and
 | `GET /programs/filters` | Options for the filter controls with counts over all programs: `{ categories: [{ value, count, specialties: [{ value, count }] }], types: [{ value, count }] }`. |
 | `GET /programs/:id` | One program with university, fees, requirements and deadlines. Every fact carries its source (`url`, `quote`, `fetchedAt`). |
 
-| `POST /checklist` | Body `{ "profile": { "universityKind": "public" \| "private" }, "programIds": ["<uuid>", ...] }`. `profile` and `universityKind` are optional (left out = unknown, the stamp steps come back `conditional`); `programIds` is required (can be empty, max 20, no duplicates). Answer `200`: `{ programs, steps, documents, notes }`. `programs` shows what we derived per program (`route`, `requiresLanguageTest`). A program id that does not exist gives `404`. Steps and documents come from `api/content/*.yaml`, read once at startup (restart after editing). |
+| `POST /checklist` | Body `{ "profile": { "universityKind": "public" \| "private" }, "programIds": ["<uuid>", ...] }`. `profile` and `universityKind` are optional (left out = unknown, the stamp steps come back `conditional`); `programIds` is required (can be empty, max 20, no duplicates). Answer `200`: `{ programs, steps, documents, notes }`. `programs` shows what we derived per program (`route`, `requiresLanguageTest`). A program id that does not exist gives `404`. Steps and documents come from `app/api/content/*.yaml`, read once at startup (restart after editing). |
 
 | `POST /matching` | Body: the profile (same rules as `POST /profile/validate`). Query (all optional): `status` (`eligible`, `partially_eligible` or `not_eligible`), `page` (default 1, needs a `status`), `limit` (default 20, max 50). Answer: `{ groups, totals, page, limit, hiddenByPreferences }`. Every program is matched on every request; only the answer is cut into pages. Without `status` each group returns its first page; with it only that group, at that page. `totals` is the full size of each group. Each item carries its reasons, each with its source. |
 
@@ -130,7 +130,7 @@ Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
 
 ## Content (Egypt steps and documents)
 
-The steps and documents of the Egypt process live in `api/content/steps.yaml` and `api/content/documents.yaml`, each with a source. After editing, run `npm run import:content` (database must be running and migrated). The import checks the files first and changes nothing if they are wrong. It matches entries by `key`, updates changed ones, and deletes entries that are no longer in the files. `npm run seed` and `npm run db:reset` run it too.
+The steps and documents of the Egypt process live in `app/api/content/steps.yaml` and `app/api/content/documents.yaml`, each with a source. After editing, run `npm run import:content` (database must be running and migrated). The import checks the files first and changes nothing if they are wrong. It matches entries by `key`, updates changed ones, and deletes entries that are no longer in the files. `npm run seed` and `npm run db:reset` run it too.
 
 ## DAAD import (programs from the saved DAAD pages)
 

@@ -72,12 +72,14 @@ export async function readLastRuns(pool: pg.Pool): Promise<LastRuns> {
   return last;
 }
 
-// worker/src/jobs (or worker/dist/jobs) -> the repo -> api
-const API_DIR = path.resolve(
+// scraper/src/jobs (or scraper/dist/jobs) -> the repo -> app/api. Exported so a test catches a
+// folder move: a wrong path here would only show up as a failed run once an hour.
+export const API_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '..',
   '..',
   '..',
+  'app',
   'api',
 );
 

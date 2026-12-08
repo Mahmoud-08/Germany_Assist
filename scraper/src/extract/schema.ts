@@ -181,7 +181,7 @@ export const TOPICS = Object.keys(AnswerSchema.shape) as Topic[];
 
 // ---------------------------------------------------------------------------------------------
 // Fact rules. Each returns the value we store (the shapes the matching engine reads, see
-// api/src/matching/language-rule.ts and matching.engine.ts), or the reason it is dropped.
+// app/api/src/matching/language-rule.ts and matching.engine.ts), or the reason it is dropped.
 
 export const MIN_QUOTE_LENGTH = 15;
 export const MAX_QUOTE_LENGTH = 1000;

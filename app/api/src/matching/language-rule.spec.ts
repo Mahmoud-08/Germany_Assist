@@ -1,6 +1,6 @@
 import { checkLanguage } from './language-rule';
 
-// Rows shaped like the real ones in api/prisma/seed/programs.ts.
+// Rows shaped like the real ones in app/api/prisma/seed/programs.ts.
 const ielts6 = {
   cefr: 'B2',
   accepted: [{ test: 'IELTS Academic', overall: 6 }],

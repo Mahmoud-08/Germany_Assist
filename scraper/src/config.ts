@@ -34,7 +34,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
 export function requireApiKey(config: Config): string {
   if (!config.ANTHROPIC_API_KEY) {
     throw new Error(
-      'ANTHROPIC_API_KEY is not set: create a key at console.anthropic.com and add it to worker/.env',
+      'ANTHROPIC_API_KEY is not set: create a key at console.anthropic.com and add it to scraper/.env',
     );
   }
   return config.ANTHROPIC_API_KEY;

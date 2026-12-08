@@ -123,7 +123,7 @@ async function main() {
 
   console.log(`Seeded ${programs.length} program(s).`);
 
-  // Egypt steps and documents live in api/content/*.yaml; `npm run import:content` does the same alone.
+  // Egypt steps and documents live in app/api/content/*.yaml; `npm run import:content` does the same alone.
   const content = await syncContent(prisma, loadContent());
   console.log(
     `Imported ${content.steps} step(s) and ${content.documents} document(s).`,

@@ -1,4 +1,4 @@
-// The ways a fetch can fail. Same words as the FetchFailure enum in api/prisma/schema.prisma.
+// The ways a fetch can fail. Same words as the FetchFailure enum in app/api/prisma/schema.prisma.
 export const FETCH_FAILURES = [
   'temporary',
   'blocked',

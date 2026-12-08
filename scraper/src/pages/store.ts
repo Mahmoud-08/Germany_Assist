@@ -4,7 +4,7 @@ import type pg from 'pg';
 import type { PageLink } from './extract.js';
 import type { FetchFailure } from './types.js';
 
-// All SQL for the page tables lives here. The tables are defined in api/prisma/schema.prisma (the
+// All SQL for the page tables lives here. The tables are defined in app/api/prisma/schema.prisma (the
 // api owns the schema and the migrations); the worker only reads and writes them with plain SQL,
 // so it needs no Prisma client. If a column is renamed in the schema, the integration tests fail.
 //

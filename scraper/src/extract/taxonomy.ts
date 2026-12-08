@@ -1,5 +1,5 @@
-// The names the matching engine knows for a field of study (copied from api/src/programs/taxonomy.ts
-// and api/src/profile/profile.rules.ts). The worker is a separate package, so it keeps a copy;
+// The names the matching engine knows for a field of study (copied from app/api/src/programs/taxonomy.ts
+// and app/api/src/profile/profile.rules.ts). The worker is a separate package, so it keeps a copy;
 // taxonomy.spec.ts fails if the copy drifts from the api's lists.
 
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;

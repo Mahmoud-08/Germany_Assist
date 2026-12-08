@@ -8,7 +8,7 @@ import { CEFR_LEVELS, CS_SPECIALTIES, ENGINEERING_AREAS } from './taxonomy.js';
 // only if it imports nothing from node_modules (taxonomy.ts does not). profile.rules.ts pulls in
 // the content loader and its packages, so for that one we read the text of one line instead.
 const apiPath = (relative: string) =>
-  fileURLToPath(new URL(`../../../api/src/${relative}`, import.meta.url));
+  fileURLToPath(new URL(`../../../app/api/src/${relative}`, import.meta.url));
 
 describe('the worker copy of the field names', () => {
   it('matches the api taxonomy exactly', async () => {

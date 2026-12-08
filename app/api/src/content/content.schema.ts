@@ -1,4 +1,4 @@
-// Shape of the content files in api/content/ (steps.yaml, documents.yaml).
+// Shape of the content files in app/api/content/ (steps.yaml, documents.yaml).
 // Plain validation, no database: a bad file stops the import with a message that names
 // the item, so a typo never reaches the database.
 import { z } from 'zod';

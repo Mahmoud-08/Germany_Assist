@@ -1,7 +1,27 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import type { Job } from 'pg-boss';
 import { describe, expect, it, vi } from 'vitest';
 import { createLogger } from '../log.js';
-import { createDaadSyncDue, dueRuns, type LastRuns } from './daad-sync-due.js';
+import {
+  API_DIR,
+  createDaadSyncDue,
+  dueRuns,
+  type LastRuns,
+} from './daad-sync-due.js';
+
+// GM-63 moved the folders. The job starts `npm run daad:*` in API_DIR; if that folder is wrong the
+// job only fails at run time, once an hour, so this test checks the path itself.
+describe('API_DIR', () => {
+  it('points at the api package (app/api)', () => {
+    const pkg = JSON.parse(
+      readFileSync(path.join(API_DIR, 'package.json'), 'utf8'),
+    ) as { name: string; scripts: Record<string, string> };
+    expect(pkg.name).toBe('api');
+    expect(pkg.scripts['daad:check']).toBeDefined();
+    expect(pkg.scripts['daad:reread']).toBeDefined();
+  });
+});
 
 const NOW = new Date('2026-12-07T12:00:00Z');
 const daysAgo = (days: number) =>

@@ -16,7 +16,7 @@ export interface PageCandidate {
   url: string;
   // 0 = the program website, 1 and 2 = reached by following links (the shortest way).
   level: number;
-  // The best link score that led here (worker/src/pages/links.ts); the website itself has none.
+  // The best link score that led here (scraper/src/pages/links.ts); the website itself has none.
   score: number;
   isPdf: boolean;
   text: string;

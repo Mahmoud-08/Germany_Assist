@@ -25,7 +25,8 @@ import {
 import { syncDaadProgram, SyncOutcome } from '../src/daad/daad.sync';
 import { buildTagIndex, DaadTags, topicsFor } from '../src/daad/daad.topics';
 
-const DIR = join(__dirname, '..', '..', '_inbox', 'daad');
+// app/api/prisma -> the repo root, where _inbox/ lives
+const DIR = join(__dirname, '..', '..', '..', '_inbox', 'daad');
 const readJson = <T>(file: string): T =>
   JSON.parse(readFileSync(join(DIR, file), 'utf8')) as T;
 

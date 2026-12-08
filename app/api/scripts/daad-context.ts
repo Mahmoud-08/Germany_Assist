@@ -7,11 +7,12 @@ import { PrismaClient } from '../src/generated/prisma/client';
 import { createDaadClient } from '../src/daad/daad.fetch';
 import { SyncContext } from '../src/daad/daad.run';
 
-const INBOX = join(__dirname, '..', '..', '_inbox');
+// app/api/scripts -> the repo root, where _inbox/ lives
+const INBOX = join(__dirname, '..', '..', '..', '_inbox');
 
 export function makeContext(): SyncContext {
   if (!process.env.DATABASE_URL)
-    throw new Error('DATABASE_URL is not set (api/.env)');
+    throw new Error('DATABASE_URL is not set (app/api/.env)');
   return {
     prisma: new PrismaClient({
       adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),

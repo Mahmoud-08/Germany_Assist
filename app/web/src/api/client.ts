@@ -12,7 +12,7 @@ export async function getHealth(): Promise<HealthResponse> {
   return response.json();
 }
 
-// These types mirror `listSelect` in api/src/programs/programs.service.ts.
+// These types mirror `listSelect` in app/api/src/programs/programs.service.ts.
 // If the API changes what a list card gets, change them together.
 export type VerificationStatus = 'unverified' | 'verified';
 
@@ -87,7 +87,7 @@ export async function getFilterOptions(
   return response.json();
 }
 
-// These types mirror `detailSelect` in api/src/programs/programs.service.ts.
+// These types mirror `detailSelect` in app/api/src/programs/programs.service.ts.
 // JSON has no Decimal or Date type, so `amount` and the dates arrive as strings.
 export interface SourceInfo {
   url: string;
@@ -213,8 +213,8 @@ export async function getPrograms(
   if (!response.ok) throw await readError(response);
   return response.json();
 }
-// These types mirror the answer of POST /checklist (api/src/checklist/checklist.types.ts).
-// Steps and documents are the content files' own shape (api/src/content/content.schema.ts),
+// These types mirror the answer of POST /checklist (app/api/src/checklist/checklist.types.ts).
+// Steps and documents are the content files' own shape (app/api/src/content/content.schema.ts),
 // so their keys are snake_case, exactly as in the YAML. Only the fields the page reads are listed.
 export type ChecklistRoute = 'uni_assist' | 'direct' | 'unknown';
 
@@ -279,7 +279,7 @@ export interface ChecklistResponse {
   notes: ChecklistNote[];
 }
 
-// Mirrors `ProfileBody` (api/src/profile/dto/profile.body.ts). Every field is optional:
+// Mirrors `ProfileBody` (app/api/src/profile/dto/profile.body.ts). Every field is optional:
 // a missing fact is unknown, never a guess. The API checks the values (score ranges, dates).
 export interface LanguageCertificate {
   test: string;
@@ -305,7 +305,7 @@ export interface Profile {
   preferences?: { languageOfInstruction?: string };
 }
 
-// The two fixed lists the form offers (api/src/profile/profile.rules.ts). Fetched, not copied,
+// The two fixed lists the form offers (app/api/src/profile/profile.rules.ts). Fetched, not copied,
 // so the form can never offer a value the API refuses.
 export interface ProfileOptions {
   degrees: string[];
@@ -360,7 +360,7 @@ export async function postChecklist(
   return response.json();
 }
 
-// These types mirror the answer of POST /matching (api/src/matching/matching.service.ts and
+// These types mirror the answer of POST /matching (app/api/src/matching/matching.service.ts and
 // matching.types.ts). The reason `code` is for tests and the Arabic switch; the page shows `message`.
 export type Eligibility = 'eligible' | 'partially_eligible' | 'not_eligible';
 export type FieldFit =
@@ -381,7 +381,7 @@ export interface ProgramCheck {
   sources: string[];
 }
 
-// What is still open on a program, by who has to act (api/src/matching/matching.open-items.ts).
+// What is still open on a program, by who has to act (app/api/src/matching/matching.open-items.ts).
 export type OpenAction = 'on_you' | 'ask_university' | 'read_it';
 export type OpenItems = Record<OpenAction, number>;
 
@@ -435,7 +435,7 @@ export async function postMatching(
   return response.json();
 }
 
-// The grade on the German scale (api/src/profile/grade-conversion.ts). A grade below the pass
+// The grade on the German scale (app/api/src/profile/grade-conversion.ts). A grade below the pass
 // mark is a normal answer with germanGrade null and a reason, not an error.
 export type GermanGrade =
   | {
