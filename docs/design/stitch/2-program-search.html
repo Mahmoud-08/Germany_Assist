@@ -1,0 +1,612 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Program Search — Germany_Assist</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ubahn-gold': '#F5C400',
+        'ubahn-red': '#EF2D3A',
+        'ubahn-blue': '#2563EB',
+        'ubahn-green': '#009E60',
+        'ubahn-amber': '#F59E0B',
+        'energy-cyan': '#22D3EE',
+        'light-success': '#008451',
+        'light-warning': '#A2651B',
+        'light-energy': '#0E7490',
+        'light-primary': '#745B00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#F5C400',
+        'light-on-primary-container': '#3D2F00',
+        'light-secondary': '#C81E2B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EF2D3A',
+        'light-on-secondary-container': '#131313',
+        'light-tertiary': '#0891B2',
+        'light-on-tertiary': '#1E1E1E',
+        'light-tertiary-container': '#CFFAFE',
+        'light-on-tertiary-container': '#155E75',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#FAFAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FAFAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F5F8',
+        'light-surface-container': '#ECEEF3',
+        'light-surface-container-high': '#E4E7EE',
+        'light-surface-container-highest': '#DCE0E8',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#12141A',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#F5C400',
+        'dark-success': '#34D399',
+        'dark-warning': '#FBBF24',
+        'dark-energy': '#22D3EE',
+        'dark-primary': '#FFE49C',
+        'dark-on-primary': '#12141A',
+        'dark-primary-container': '#F5C400',
+        'dark-on-primary-container': '#12141A',
+        'dark-secondary': '#FF8A93',
+        'dark-on-secondary': '#450A0F',
+        'dark-secondary-container': '#EF2D3A',
+        'dark-on-secondary-container': '#131313',
+        'dark-tertiary': '#67E8F9',
+        'dark-on-tertiary': '#083344',
+        'dark-tertiary-container': '#0E7490',
+        'dark-on-tertiary-container': '#ECFEFF',
+        'dark-error': '#FCA5A5',
+        'dark-on-error': '#450A0A',
+        'dark-error-container': '#991B1B',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-background': '#0B0C10',
+        'dark-on-background': '#F8FAFC',
+        'dark-surface': '#0B0C10',
+        'dark-surface-dim': '#0B0C10',
+        'dark-surface-bright': '#262B36',
+        'dark-surface-container-lowest': '#07080B',
+        'dark-surface-container-low': '#12141A',
+        'dark-surface-container': '#171A21',
+        'dark-surface-container-high': '#1E222B',
+        'dark-surface-container-highest': '#262B36',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-variant': '#262B36',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#2D3340',
+        'dark-inverse-surface': '#F8FAFC',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#745B00',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '160ms',
+        'stamp-press': '260ms',
+        'ubahn-glide': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'stamp-press': '0ms',
+        'ubahn-glide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+        'stamp-press': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'ubahn-glide': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-ubahn-gold selection:text-dark-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared App Shell Header -->
+    <header class="sticky top-0 z-30 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+      <div class="max-w-6xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="../landing/LandingPage.html" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-ubahn-gold rounded-sm">
+          <span class="flex flex-col gap-0.5 w-4" aria-hidden="true">
+            <span class="h-0.5 w-full bg-light-on-surface dark:bg-dark-on-surface"></span>
+            <span class="h-0.5 w-full bg-ubahn-red"></span>
+            <span class="h-0.5 w-full bg-ubahn-gold"></span>
+          </span>
+          <span class="font-headline text-title-lg tracking-tight">Germany_Assist</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-md sm:gap-gutter-lg">
+          <a href="ProgramSearch.html" aria-current="page" class="font-label text-label-lg text-light-primary dark:text-dark-primary border-b-2 border-ubahn-gold pb-gutter-xs">Programs</a>
+          <a href="../document-checklist/DocumentChecklist.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">Checklist</a>
+          <a href="../application-timeline/ApplicationTimeline.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">Timeline</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button id="rtl-toggle" type="button" aria-label="Toggle RTL layout preview" class="px-gutter-sm py-gutter-xs min-h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface hover:border-ubahn-gold transition-colors duration-state-change">RTL</button>
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle color theme" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Page Header -->
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">DAAD-INDEXED · CS &amp; ENGINEERING</span>
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface dark:text-dark-on-surface">Find your Master&#39;s program</h1>
+        </div>
+        <span id="results-count" class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Showing 6 of 6 programs</span>
+      </section>
+
+      <!-- Search & 6-Facet Filter Bar -->
+      <section aria-label="Program filters" class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Subject</span>
+            <select id="filter-subject" class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-ubahn-gold focus:ring-ubahn-gold">
+              <option value="all">All subjects</option>
+              <option value="cs">Computer Science</option>
+              <option value="ai">AI &amp; Data Science</option>
+              <option value="eng">Engineering</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">City</span>
+            <select id="filter-city" class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-ubahn-gold focus:ring-ubahn-gold">
+              <option value="all">All cities</option>
+              <option value="Munich">Munich</option>
+              <option value="Aachen">Aachen</option>
+              <option value="Berlin">Berlin</option>
+              <option value="Karlsruhe">Karlsruhe</option>
+              <option value="Stuttgart">Stuttgart</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Language</span>
+            <select id="filter-language" class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-ubahn-gold focus:ring-ubahn-gold">
+              <option value="all">Any language</option>
+              <option value="English">English only</option>
+              <option value="Bilingual">English + German</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Duration</span>
+            <select id="filter-duration" class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-ubahn-gold focus:ring-ubahn-gold">
+              <option value="all">Any duration</option>
+              <option value="4">4 Semesters</option>
+              <option value="3">3 Semesters</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Tuition Fees</span>
+            <select id="filter-tuition" class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-ubahn-gold focus:ring-ubahn-gold">
+              <option value="all">All fees</option>
+              <option value="free">€0 Tuition</option>
+              <option value="paid">Non-EU Tuition</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Start Semester</span>
+            <select id="filter-semester" class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-ubahn-gold focus:ring-ubahn-gold">
+              <option value="all">Winter &amp; Summer</option>
+              <option value="Winter">Winter Intake</option>
+              <option value="Summer">Summer Intake</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Quick Filter Chips -->
+        <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+          <!-- COMPONENT: chip-filter -->
+          <button type="button" data-quick-filter="free" aria-pressed="false" class="quick-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:border-ubahn-gold transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">€0 Tuition Only</span>
+          </button>
+
+          <button type="button" data-quick-filter="english" aria-pressed="false" class="quick-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:border-ubahn-gold transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">100% English</span>
+          </button>
+
+          <button type="button" id="reset-filters" class="ms-auto font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface underline">Reset filters</button>
+        </div>
+      </section>
+
+      <!-- Program Ticket Grid -->
+      <section aria-label="Program results" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch" id="program-grid">
+
+        <!-- Program 1: RWTH Aachen -->
+        <article data-subject="cs" data-city="Aachen" data-language="English" data-duration="4" data-tuition="free" data-semester="Winter" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="program-card h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col justify-between gap-gutter-md hover:-translate-y-0.5 hover:border-ubahn-gold transition-transform duration-state-change">
+          <div class="flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">RWTH AACHEN UNIVERSITY</span>
+                <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
+                  <a href="../program-detail/ProgramDetail.html" class="hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ubahn-gold">M.Sc. Software Systems Engineering</a>
+                </h2>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-ubahn-gold text-dark-on-primary font-mono text-mono-sm">€0</span>
+            </header>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm border-y border-dashed border-light-outline-variant dark:border-dark-outline-variant py-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">CITY</span>
+                <span class="font-label text-label-md">Aachen</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">LANGUAGE</span>
+                <span class="font-label text-label-md">English</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">DURATION</span>
+                <span class="font-label text-label-md tabular-nums">4 Semesters</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">NON-EU DUE</span>
+                <span class="font-label text-label-md tabular-nums text-light-secondary dark:text-dark-secondary">01 Mar</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Source: DAAD · Verified 2026-11-28</span>
+            <a href="../program-detail/ProgramDetail.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+              <span>Inspect</span>
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+            </a>
+          </footer>
+        </article>
+
+        <!-- Program 2: TU Berlin -->
+        <article data-subject="cs" data-city="Berlin" data-language="Bilingual" data-duration="4" data-tuition="free" data-semester="Winter" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="program-card h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col justify-between gap-gutter-md hover:-translate-y-0.5 hover:border-ubahn-gold transition-transform duration-state-change">
+          <div class="flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">TU BERLIN</span>
+                <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
+                  <a href="../program-detail/ProgramDetail.html" class="hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ubahn-gold">M.Sc. Computer Science (Informatik)</a>
+                </h2>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-ubahn-gold text-dark-on-primary font-mono text-mono-sm">€0</span>
+            </header>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm border-y border-dashed border-light-outline-variant dark:border-dark-outline-variant py-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">CITY</span>
+                <span class="font-label text-label-md">Berlin</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">LANGUAGE</span>
+                <span class="font-label text-label-md">EN / DE</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">DURATION</span>
+                <span class="font-label text-label-md tabular-nums">4 Semesters</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">NON-EU DUE</span>
+                <span class="font-label text-label-md tabular-nums text-light-secondary dark:text-dark-secondary">15 May</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Source: TU Berlin · Verified 2026-11-24</span>
+            <a href="../program-detail/ProgramDetail.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+              <span>Inspect</span>
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+            </a>
+          </footer>
+        </article>
+
+        <!-- Program 3: TU Munich -->
+        <article data-subject="ai" data-city="Munich" data-language="English" data-duration="4" data-tuition="paid" data-semester="Winter" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="program-card h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col justify-between gap-gutter-md hover:-translate-y-0.5 hover:border-ubahn-gold transition-transform duration-state-change">
+          <div class="flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">TECHNICAL UNIVERSITY OF MUNICH</span>
+                <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
+                  <a href="../program-detail/ProgramDetail.html" class="hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ubahn-gold">M.Sc. Data Engineering &amp; Analytics</a>
+                </h2>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-ubahn-blue text-dark-on-surface font-mono text-mono-sm tabular-nums">€6k/sem</span>
+            </header>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm border-y border-dashed border-light-outline-variant dark:border-dark-outline-variant py-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">CITY</span>
+                <span class="font-label text-label-md">Munich</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">LANGUAGE</span>
+                <span class="font-label text-label-md">English</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">DURATION</span>
+                <span class="font-label text-label-md tabular-nums">4 Semesters</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">NON-EU DUE</span>
+                <span class="font-label text-label-md tabular-nums text-light-secondary dark:text-dark-secondary">31 May</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Source: TUM Portal · Verified 2026-11-30</span>
+            <a href="../program-detail/ProgramDetail.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+              <span>Inspect</span>
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+            </a>
+          </footer>
+        </article>
+
+        <!-- Program 4: KIT Karlsruhe -->
+        <article data-subject="eng" data-city="Karlsruhe" data-language="English" data-duration="4" data-tuition="paid" data-semester="Summer" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="program-card h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col justify-between gap-gutter-md hover:-translate-y-0.5 hover:border-ubahn-gold transition-transform duration-state-change">
+          <div class="flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">KIT KARLSRUHE</span>
+                <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
+                  <a href="../program-detail/ProgramDetail.html" class="hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ubahn-gold">M.Sc. Mechatronics &amp; Information Tech</a>
+                </h2>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-ubahn-blue text-dark-on-surface font-mono text-mono-sm tabular-nums">€1.5k/sem</span>
+            </header>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm border-y border-dashed border-light-outline-variant dark:border-dark-outline-variant py-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">CITY</span>
+                <span class="font-label text-label-md">Karlsruhe</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">LANGUAGE</span>
+                <span class="font-label text-label-md">English</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">DURATION</span>
+                <span class="font-label text-label-md tabular-nums">4 Semesters</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">NON-EU DUE</span>
+                <span class="font-label text-label-md tabular-nums text-light-secondary dark:text-dark-secondary">15 Jan</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Source: DAAD · Verified 2026-11-22</span>
+            <a href="../program-detail/ProgramDetail.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+              <span>Inspect</span>
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+            </a>
+          </footer>
+        </article>
+
+        <!-- Program 5: Uni Stuttgart -->
+        <article data-subject="eng" data-city="Stuttgart" data-language="English" data-duration="4" data-tuition="paid" data-semester="Winter" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="program-card h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col justify-between gap-gutter-md hover:-translate-y-0.5 hover:border-ubahn-gold transition-transform duration-state-change">
+          <div class="flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">UNIVERSITY OF STUTTGART</span>
+                <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
+                  <a href="../program-detail/ProgramDetail.html" class="hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ubahn-gold">M.Sc. Electrical Engineering (INFOTECH)</a>
+                </h2>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-ubahn-blue text-dark-on-surface font-mono text-mono-sm tabular-nums">€1.5k/sem</span>
+            </header>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm border-y border-dashed border-light-outline-variant dark:border-dark-outline-variant py-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">CITY</span>
+                <span class="font-label text-label-md">Stuttgart</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">LANGUAGE</span>
+                <span class="font-label text-label-md">English</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">DURATION</span>
+                <span class="font-label text-label-md tabular-nums">4 Semesters</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">NON-EU DUE</span>
+                <span class="font-label text-label-md tabular-nums text-light-secondary dark:text-dark-secondary">15 Feb</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Source: C@MPUS · Verified 2026-11-29</span>
+            <a href="../program-detail/ProgramDetail.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+              <span>Inspect</span>
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+            </a>
+          </footer>
+        </article>
+
+        <!-- Program 6: FU Berlin -->
+        <article data-subject="ai" data-city="Berlin" data-language="English" data-duration="3" data-tuition="free" data-semester="Summer" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="program-card h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col justify-between gap-gutter-md hover:-translate-y-0.5 hover:border-ubahn-gold transition-transform duration-state-change">
+          <div class="flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">FREIE UNIVERSITÄT BERLIN</span>
+                <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
+                  <a href="../program-detail/ProgramDetail.html" class="hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ubahn-gold">M.Sc. Data Science</a>
+                </h2>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-ubahn-gold text-dark-on-primary font-mono text-mono-sm">€0</span>
+            </header>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm border-y border-dashed border-light-outline-variant dark:border-dark-outline-variant py-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">CITY</span>
+                <span class="font-label text-label-md">Berlin</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">LANGUAGE</span>
+                <span class="font-label text-label-md">English</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">DURATION</span>
+                <span class="font-label text-label-md tabular-nums">3 Semesters</span>
+              </div>
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">NON-EU DUE</span>
+                <span class="font-label text-label-md tabular-nums text-light-secondary dark:text-dark-secondary">30 Nov</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Source: Uni-Assist · Verified 2026-11-20</span>
+            <a href="../program-detail/ProgramDetail.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+              <span>Inspect</span>
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+            </a>
+          </footer>
+        </article>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function() {
+      var html = document.documentElement;
+      document.getElementById('theme-toggle').addEventListener('click', function() { html.classList.toggle('dark'); });
+      document.getElementById('rtl-toggle').addEventListener('click', function() {
+        var isRtl = html.getAttribute('dir') === 'rtl';
+        html.setAttribute('dir', isRtl ? 'ltr' : 'rtl');
+        this.textContent = isRtl ? 'RTL' : 'LTR';
+      });
+
+      var selects = ['subject', 'city', 'language', 'duration', 'tuition', 'semester'];
+      var cards = document.querySelectorAll('.program-card');
+      var countEl = document.getElementById('results-count');
+
+      function applyFilters() {
+        var vals = {};
+        selects.forEach(function(k) { vals[k] = document.getElementById('filter-' + k).value; });
+        var visible = 0;
+        cards.forEach(function(card) {
+          var match = selects.every(function(k) {
+            return vals[k] === 'all' || card.dataset[k] === vals[k];
+          });
+          card.style.display = match ? '' : 'none';
+          if (match) visible++;
+        });
+        countEl.textContent = 'Showing ' + visible + ' of ' + cards.length + ' programs';
+      }
+
+      selects.forEach(function(k) {
+        document.getElementById('filter-' + k).addEventListener('change', applyFilters);
+      });
+
+      document.querySelectorAll('.quick-chip').forEach(function(chip) {
+        chip.addEventListener('click', function() {
+          var pressed = this.getAttribute('aria-pressed') === 'true';
+          this.setAttribute('aria-pressed', String(!pressed));
+          this.classList.toggle('bg-ubahn-gold', !pressed);
+          this.classList.toggle('text-dark-on-primary', !pressed);
+          this.classList.toggle('border-ubahn-gold', !pressed);
+          if (this.dataset.quickFilter === 'free') {
+            document.getElementById('filter-tuition').value = !pressed ? 'free' : 'all';
+          }
+          if (this.dataset.quickFilter === 'english') {
+            document.getElementById('filter-language').value = !pressed ? 'English' : 'all';
+          }
+          applyFilters();
+        });
+      });
+
+      document.getElementById('reset-filters').addEventListener('click', function() {
+        selects.forEach(function(k) { document.getElementById('filter-' + k).value = 'all'; });
+        document.querySelectorAll('.quick-chip').forEach(function(c) {
+          c.setAttribute('aria-pressed', 'false');
+          c.classList.remove('bg-ubahn-gold', 'text-dark-on-primary', 'border-ubahn-gold');
+        });
+        applyFilters();
+      });
+    })();
+  </script>
+
+
+</body></html>
