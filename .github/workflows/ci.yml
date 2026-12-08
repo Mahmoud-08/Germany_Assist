@@ -10,14 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: api
+        working-directory: app/api
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: api/package-lock.json
+          cache-dependency-path: app/api/package-lock.json
       - run: npm ci
       # The Prisma client is generated code and gitignored, so CI has to create it
       - run: npx prisma generate
@@ -30,31 +30,31 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: web
+        working-directory: app/web
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: app/web/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm run build
       - run: npm test
 
-  worker:
+  scraper:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: worker
+        working-directory: scraper
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: worker/package-lock.json
+          cache-dependency-path: scraper/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm run build
