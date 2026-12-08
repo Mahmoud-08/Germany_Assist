@@ -41,13 +41,19 @@ describe('ProgramsService', () => {
   });
 
   describe('findAll', () => {
-    it('adds no conditions when no filter is sent', async () => {
+    it('only hides programs DAAD no longer lists when no filter is sent', async () => {
       await service.findAll(query());
 
       expect(prisma.program.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ where: {}, skip: 0, take: 20 }),
+        expect.objectContaining({
+          where: { delistedAt: null },
+          skip: 0,
+          take: 20,
+        }),
       );
-      expect(prisma.program.count).toHaveBeenCalledWith({ where: {} });
+      expect(prisma.program.count).toHaveBeenCalledWith({
+        where: { delistedAt: null },
+      });
     });
 
     it('filters category exactly, and several specialties mean any of them', async () => {
@@ -61,6 +67,7 @@ describe('ProgramsService', () => {
       expect(prisma.program.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: {
+            delistedAt: null,
             category: 'Computer Science',
             specialties: {
               hasSome: ['Artificial Intelligence', 'Cybersecurity'],
@@ -74,7 +81,10 @@ describe('ProgramsService', () => {
       await service.findAll(query({ type: ['applied_sciences'] }));
 
       expect(prisma.program.count).toHaveBeenCalledWith({
-        where: { university: { type: { in: ['applied_sciences'] } } },
+        where: {
+          delistedAt: null,
+          university: { type: { in: ['applied_sciences'] } },
+        },
       });
     });
 
@@ -83,6 +93,7 @@ describe('ProgramsService', () => {
 
       expect(prisma.program.count).toHaveBeenCalledWith({
         where: {
+          delistedAt: null,
           OR: [
             { name: { contains: 'bonn', mode: 'insensitive' } },
             { university: { name: { contains: 'bonn', mode: 'insensitive' } } },
@@ -97,6 +108,7 @@ describe('ProgramsService', () => {
       expect(prisma.program.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: {
+            delistedAt: null,
             teachingLanguages: { has: 'English' },
             NOT: { teachingLanguages: { has: 'German' } },
           },
@@ -108,6 +120,7 @@ describe('ProgramsService', () => {
       await service.findAll(query({ language: 'german_only' }));
       expect(prisma.program.count).toHaveBeenLastCalledWith({
         where: {
+          delistedAt: null,
           teachingLanguages: { has: 'German' },
           NOT: { teachingLanguages: { has: 'English' } },
         },
@@ -115,7 +128,10 @@ describe('ProgramsService', () => {
 
       await service.findAll(query({ language: 'both' }));
       expect(prisma.program.count).toHaveBeenLastCalledWith({
-        where: { teachingLanguages: { hasEvery: ['English', 'German'] } },
+        where: {
+          delistedAt: null,
+          teachingLanguages: { hasEvery: ['English', 'German'] },
+        },
       });
     });
 
@@ -127,6 +143,7 @@ describe('ProgramsService', () => {
       expect(prisma.program.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: {
+            delistedAt: null,
             teachingLanguages: { hasEvery: ['English', 'German'] },
             startTerms: { hasSome: ['winter', 'summer'] },
           },
@@ -137,7 +154,7 @@ describe('ProgramsService', () => {
     it('uses the same conditions for the count and for the page', async () => {
       await service.findAll(query({ intake: ['winter'] }));
 
-      const where = { startTerms: { hasSome: ['winter'] } };
+      const where = { delistedAt: null, startTerms: { hasSome: ['winter'] } };
       expect(prisma.program.count).toHaveBeenCalledWith({ where });
       expect(prisma.program.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ where }),
