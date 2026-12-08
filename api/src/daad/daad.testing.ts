@@ -48,6 +48,7 @@ export const parsedProgram = (
       quote: 'until 15 July',
     },
   ],
+  admissionText: null,
   problems: [],
   ...change,
 });

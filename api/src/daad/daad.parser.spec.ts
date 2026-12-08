@@ -397,6 +397,15 @@ describe('free text the engine must not read', () => {
     });
   });
 
+  it('keeps the whole admission text as plain text, for a reading (GM-28e)', () => {
+    const p = parse({
+      'Academic admission requirements':
+        "A Bachelor's degree<br>in physics.   Grade 2.5.",
+    });
+    expect(p.admissionText).toBe("A Bachelor's degree in physics. Grade 2.5.");
+    expect(parse({}).admissionText).toBeNull();
+  });
+
   it('adds nothing when neither is mentioned', () => {
     const p = parse({
       'Academic admission requirements': "A Bachelor's degree is needed.",

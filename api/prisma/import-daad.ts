@@ -8,7 +8,8 @@
 // detail/*.html, list.json, tags.json). Use it to rebuild after a database reset; the weekly and
 // monthly sync is `daad:check` and `daad:reread`. A saved page whose id is not in the accepted
 // list (a program DAAD dropped) is skipped. Writes _inbox/daad/import-report.json. One page that
-// cannot be read never stops the run: it is skipped and listed in the report.
+// cannot be read never stops the run: it is skipped and listed in the report. The readings of the
+// admission texts (_inbox/daad/readings/, GM-28e) are applied as in every sync.
 import 'dotenv/config';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -16,6 +17,11 @@ import { join } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { parseDaadPage } from '../src/daad/daad.parser';
+import {
+  applyReading,
+  loadReadings,
+  ReadingState,
+} from '../src/daad/daad.reading';
 import { syncDaadProgram, SyncOutcome } from '../src/daad/daad.sync';
 import { buildTagIndex, DaadTags, topicsFor } from '../src/daad/daad.topics';
 
@@ -48,6 +54,14 @@ async function main() {
   }
   const list = readJson<ListFile>('list.json');
   const tags = buildTagIndex(readJson<DaadTags>('tags.json'));
+  const readings = loadReadings(join(DIR, 'readings'));
+  const readingStates: Record<ReadingState, number> = {
+    none: 0,
+    applied: 0,
+    stale: 0,
+    invalid: 0,
+  };
+  const readingProblems: string[] = [];
   const mainSubject = new Map<number, string>();
   for (const entry of [
     ...list.scopes.engineering,
@@ -107,6 +121,12 @@ async function main() {
           throw new Error(topics.unmapped.join('; '));
         unmapped.push(...topics.unmapped.map((u) => `${row.id}: ${u}`));
 
+        const reading = readings.get(row.id);
+        const read = applyReading(parsed, reading);
+        readingStates[read.state]++;
+        if (read.errors.length > 0)
+          readingProblems.push(`${row.id}: ${read.errors.join('; ')}`);
+
         counts.fees += parsed.fees.length;
         counts.requirements += parsed.requirements.length;
         counts.deadlines += parsed.deadlines.length;
@@ -120,6 +140,7 @@ async function main() {
               contentHash,
               parsed,
               topics,
+              reading,
             },
             universityCache,
           );
@@ -156,6 +177,8 @@ async function main() {
       pages: manifest.size,
       outcomes,
       factsParsed: counts,
+      readings: readingStates,
+      readingProblems,
       failed,
       problems,
       unmapped,
@@ -168,6 +191,7 @@ async function main() {
     );
     console.log(
       `${dryRun ? 'Dry run' : 'Import'}: ${JSON.stringify(outcomes)}; facts parsed ${JSON.stringify(counts)}; ` +
+        `readings ${JSON.stringify(readingStates)}; ` +
         `${problems.length} problem(s), ${failed.length} failed page(s), ${missingFromPull.length} missing from the pull. ` +
         `Report: _inbox/daad/import-report.json`,
     );

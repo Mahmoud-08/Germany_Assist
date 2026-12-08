@@ -1,6 +1,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { ParsedProgram } from '../src/daad/daad.parser';
+import { hashAdmissionText, Reading } from '../src/daad/daad.reading';
 import { syncDaadProgram } from '../src/daad/daad.sync';
 import { ProgramTopics } from '../src/daad/daad.topics';
 
@@ -8,7 +9,8 @@ import { ProgramTopics } from '../src/daad/daad.topics';
 // them afterwards, so the other e2e files still see exactly the 5 seeded programs.
 const REF_PLAIN = 9900001;
 const REF_PROTECTED = 9900002;
-const REFS = [String(REF_PLAIN), String(REF_PROTECTED)];
+const REF_READ = 9900003;
+const REFS = [String(REF_PLAIN), String(REF_PROTECTED), String(REF_READ)];
 
 const topics: ProgramTopics = {
   category: 'Engineering',
@@ -47,6 +49,7 @@ const parsed = (tuitionAmount: string): ParsedProgram => ({
   ],
   requirements: [],
   deadlines: [],
+  admissionText: null,
   problems: [],
 });
 
@@ -77,10 +80,12 @@ describe('syncDaadProgram (e2e, test database)', () => {
         sourceId: true,
         universityId: true,
         fees: { select: { sourceId: true } },
+        requirements: { select: { sourceId: true } },
       },
     });
     const ids = programs.map((p) => p.id);
     await prisma.fee.deleteMany({ where: { programId: { in: ids } } });
+    await prisma.requirement.deleteMany({ where: { programId: { in: ids } } });
     await prisma.program.deleteMany({ where: { id: { in: ids } } });
     await prisma.source.deleteMany({
       where: {
@@ -88,6 +93,7 @@ describe('syncDaadProgram (e2e, test database)', () => {
           in: programs.flatMap((p) => [
             p.sourceId,
             ...p.fees.map((f) => f.sourceId),
+            ...p.requirements.map((r) => r.sourceId),
           ]),
         },
       },
@@ -139,5 +145,116 @@ describe('syncDaadProgram (e2e, test database)', () => {
       'skipped_protected',
     );
     expect(await tuitionOf(REF_PROTECTED)).toBe('1500');
+  });
+
+  // GM-28e: a reading of the admission text is applied on every sync, and dropped when DAAD changes
+  // the text.
+  describe('with a reading of the admission text', () => {
+    const TEXT =
+      "Bachelor's degree in electrical engineering or a related field. Final grade 2.3 or better (German grading system). GRE recommended.";
+    const withText = (text: string): ParsedProgram => ({
+      ...parsed('1500'),
+      admissionText: text,
+      requirements: [
+        {
+          type: 'academic_background',
+          status: 'yes',
+          isCheckable: false,
+          quote: text.slice(0, 60),
+        },
+        {
+          type: 'gpa',
+          status: 'unknown',
+          isCheckable: false,
+          value: { mentionedOnPage: true },
+          quote: 'Final grade 2.3 or better (German grading system).',
+        },
+      ],
+    });
+    const reading: Reading = {
+      daadRef: REF_READ,
+      admissionTextHash: hashAdmissionText(TEXT),
+      readBy: 'test',
+      readAt: '2026-12-07',
+      grade: {
+        status: 'yes',
+        quote: 'Final grade 2.3 or better',
+        asWritten: '2.3 or better',
+        worstAllowedGermanGrade: 2.3,
+      },
+      gre: { status: 'no', quote: 'GRE recommended.', strength: 'recommended' },
+      degreeField: {
+        quote:
+          "Bachelor's degree in electrical engineering or a related field.",
+        fieldsAsWritten: ['electrical engineering'],
+        acceptedFields: ['Electrical Engineering'],
+        listIsExhaustive: false,
+        boardDecides: false,
+      },
+      ects: null,
+      admissionTests: [],
+      note: null,
+    };
+    const sync = (text: string) =>
+      syncDaadProgram(prisma, {
+        ...input(REF_READ, '1500'),
+        parsed: withText(text),
+        reading,
+      });
+    const rows = () =>
+      prisma.requirement.findMany({
+        where: { program: { daadRef: String(REF_READ) } },
+        orderBy: { type: 'asc' },
+        select: {
+          type: true,
+          status: true,
+          isCheckable: true,
+          value: true,
+          source: { select: { quote: true } },
+        },
+      });
+
+    it('stores the rows the reading gives, each with its own quote', async () => {
+      await sync(TEXT);
+      expect(await rows()).toEqual([
+        {
+          type: 'academic_background',
+          status: 'yes',
+          isCheckable: true,
+          value: {
+            fieldsAsWritten: ['electrical engineering'],
+            acceptedFields: ['Electrical Engineering'],
+            listIsExhaustive: false,
+            boardDecides: true,
+          },
+          source: {
+            quote:
+              "Bachelor's degree in electrical engineering or a related field.",
+          },
+        },
+        {
+          type: 'gpa',
+          status: 'yes',
+          isCheckable: true,
+          value: { worstAllowedGermanGrade: 2.3, asWritten: '2.3 or better' },
+          source: { quote: 'Final grade 2.3 or better' },
+        },
+        {
+          type: 'gre',
+          status: 'no',
+          isCheckable: false,
+          value: { strength: 'recommended' },
+          source: { quote: 'GRE recommended.' },
+        },
+      ]);
+    });
+
+    it('falls back to the parser rows when DAAD changed the text', async () => {
+      await sync(TEXT + ' New rule.');
+      expect((await rows()).map((r) => [r.type, r.status])).toEqual([
+        ['academic_background', 'yes'],
+        ['gpa', 'unknown'],
+      ]);
+    });
   });
 });

@@ -6,6 +6,7 @@
 // must not silently replace that work. The caller turns 'skipped_protected' into a pending change.
 import { Prisma, PrismaClient } from '../generated/prisma/client';
 import { ParsedProgram } from './daad.parser';
+import { applyReading, Reading } from './daad.reading';
 import { ProgramTopics } from './daad.topics';
 
 export interface DaadProgramInput {
@@ -16,6 +17,10 @@ export interface DaadProgramInput {
   contentHash: string;
   parsed: ParsedProgram;
   topics: ProgramTopics;
+  // GM-28e: the reading of this program's admission text, if there is one. Applied here, on every
+  // sync, so a page change never loses it. A stale or broken reading is ignored (the parser's own
+  // rows are stored); the callers report it.
+  reading?: Reading;
 }
 
 export type SyncOutcome = 'created' | 'updated' | 'skipped_protected';
@@ -80,7 +85,8 @@ export async function syncDaadProgram(
   input: DaadProgramInput,
   universityCache: Map<string, string> = new Map(),
 ): Promise<SyncOutcome> {
-  const { parsed, topics } = input;
+  const { topics } = input;
+  const { parsed } = applyReading(input.parsed, input.reading);
   const daadRef = String(input.id);
   const programQuote = parsed.quote;
   if (programQuote === null) {

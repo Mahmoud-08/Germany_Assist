@@ -49,6 +49,7 @@ import {
   lostBlocks,
 } from './daad.guard';
 import { parseDaadPage, ParsedProgram } from './daad.parser';
+import { applyReading, loadReadings, ReadingIndex } from './daad.reading';
 import {
   PROTECTION_SELECT,
   protectedBecause,
@@ -100,13 +101,17 @@ const readJson = <T>(file: string): T =>
   JSON.parse(readFileSync(file, 'utf8')) as T;
 const writeJson = (file: string, value: unknown) =>
   writeFileSync(file, JSON.stringify(value, null, 2));
-const sha256 = (text: string) =>
+export const sha256 = (text: string) =>
   createHash('sha256').update(text).digest('hex');
 // The address we cite is always DAAD's public one, also when a test serves the page.
-const publicUrl = (id: number) => DEFAULT_BASE_URL + detailPath(id);
+export const publicUrl = (id: number) => DEFAULT_BASE_URL + detailPath(id);
 const stamp = (d: Date) => d.toISOString().replace(/[:.]/g, '-');
+// GM-28e: the readings of the admission texts, applied on every sync (daad.reading.ts).
+export const readingsDir = (dir: string) => join(dir, 'readings');
+const readingsOf = (dir: string): ReadingIndex =>
+  loadReadings(readingsDir(dir));
 
-function tryParse(html: string, id: number): ParsedProgram | null {
+export function tryParse(html: string, id: number): ParsedProgram | null {
   try {
     return parseDaadPage(html, `${id}.html`);
   } catch {
@@ -123,7 +128,7 @@ function mainSubjects(list: ListFile): Map<number, string> {
   return out;
 }
 
-function readManifest(dir: string): Map<number, ManifestRow> {
+export function readManifest(dir: string): Map<number, ManifestRow> {
   const file = join(dir, 'manifest.json');
   const map = new Map<number, ManifestRow>();
   if (existsSync(file)) {
@@ -508,7 +513,7 @@ export async function runListCheck(
 
 // ---- monthly: the page re-read ---------------------------------------------------------------
 
-function acceptedTopicsSource(dir: string): {
+export function acceptedTopicsSource(dir: string): {
   tagIndex: TagIndex;
   subjects: Map<number, string>;
 } {
@@ -552,6 +557,7 @@ export async function runPageReread(
 
   try {
     const { tagIndex, subjects } = acceptedTopicsSource(ctx.dir);
+    const readings = readingsOf(ctx.dir);
     const programs = (
       await ctx.prisma.program.findMany({
         where: { daadRef: { not: null }, delistedAt: null },
@@ -639,6 +645,16 @@ export async function runPageReread(
       }
     }
 
+    // A changed admission text makes its reading stale: the program falls back to the parser's rows
+    // until someone reads the new text. Listed so that reading can be done.
+    const readingsStale = changed
+      .filter((c) =>
+        ['stale', 'invalid'].includes(
+          applyReading(c.parsed, readings.get(c.id)).state,
+        ),
+      )
+      .map((c) => `${c.id} ${c.program.name}`);
+
     const refusals = checkPageRun({
       total: programs.length,
       changed: changed.length,
@@ -651,6 +667,7 @@ export async function runPageReread(
       wordingOnly: changed.filter((c) => c.changes.every((x) => x.wordingOnly))
         .length,
       unreadable: unreadable.length,
+      readingsStale: readingsStale.length,
       fromRun: options.fromRunId ?? null,
     };
     const report = {
@@ -662,6 +679,7 @@ export async function runPageReread(
         ),
       })),
       unreadable,
+      readingsStale,
     };
 
     if (refusals.length > 0) {
@@ -699,6 +717,7 @@ export async function runPageReread(
           contentHash: sha256(c.html),
           parsed: c.parsed,
           topics: c.topics,
+          reading: readings.get(c.id),
         });
         // Someone marked it checked while we were reading: it waits after all.
         if (outcome === 'skipped_protected')
@@ -829,6 +848,7 @@ export async function applyChange(
       contentHash: sha256(html),
       parsed,
       topics,
+      reading: readingsOf(ctx.dir).get(id),
     });
     const manifest = readManifest(ctx.dir);
     acceptPage(ctx.dir, manifest, id, html, now);

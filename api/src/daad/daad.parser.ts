@@ -28,7 +28,13 @@ export interface ParsedFee {
 
 export interface ParsedRequirement {
   type:
-    'english_level' | 'german_level' | 'academic_background' | 'gpa' | 'gre';
+    | 'english_level'
+    | 'german_level'
+    | 'academic_background'
+    | 'gpa'
+    | 'gre'
+    // Only from a reading of the admission text (GM-28e), never from the parser itself.
+    | 'admission_test';
   status: Status;
   isCheckable: boolean;
   value?: Record<string, unknown>;
@@ -65,6 +71,9 @@ export interface ParsedProgram {
   fees: ParsedFee[];
   requirements: ParsedRequirement[];
   deadlines: ParsedDeadline[];
+  // The "Academic admission requirements" text as plain text, or null if the page has none. A
+  // reading of it (GM-28e, daad.reading.ts) is tied to this exact text by its hash.
+  admissionText: string | null;
   // Things the parser could not read or had to drop. The importer writes them to the report.
   problems: string[];
 }
@@ -633,6 +642,7 @@ export function parseDaadPage(html: string, pageUrl: string): ParsedProgram {
     fees,
     requirements,
     deadlines,
+    admissionText: admission?.text || null,
     problems: problems.map((p) => `${pageUrl}: ${p}`),
   };
 }
