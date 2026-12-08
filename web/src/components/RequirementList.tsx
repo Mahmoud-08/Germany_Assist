@@ -7,8 +7,19 @@ import { SourceNote } from './SourceNote';
 function describe(r: Requirement): string | null {
   const v = r.value ?? {};
   if (typeof v.cefr === 'string') return `Level ${v.cefr}`;
-  if (typeof v.worstAllowedGermanGrade === 'number')
-    return `German grade ${v.worstAllowedGermanGrade} or better (1.0 is best)`;
+  if (typeof v.worstAllowedGermanGrade === 'number') {
+    // German grades are written with one decimal: 2 is "2.0".
+    const g = v.worstAllowedGermanGrade;
+    return `German grade ${Number.isInteger(g) ? g.toFixed(1) : g} or better (1.0 is best)`;
+  }
+  // The shapes a reading of the DAAD admission text adds (GM-28e).
+  if (v.kind === 'ects' && typeof v.minimumEcts === 'number')
+    return `At least ${v.minimumEcts} ECTS credits${typeof v.usualEcts === 'number' ? ` (${v.usualEcts} usually)` : ''}`;
+  if (Array.isArray(v.fieldsAsWritten))
+    return `Degree in: ${v.fieldsAsWritten.join('; ')}${v.listIsExhaustive === false ? ', or a related field' : ''}`;
+  if (typeof v.asWritten === 'string') return `As written: ${v.asWritten}`;
+  if (v.strength === 'recommended' || v.strength === 'optional')
+    return `${v.strength === 'recommended' ? 'Recommended' : 'Optional'}, not required`;
   if (typeof v.summary === 'string') return v.summary;
   if (typeof v.body === 'string') return v.body;
   return null;
