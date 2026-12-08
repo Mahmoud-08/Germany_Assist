@@ -443,3 +443,11 @@
 - **"Shortlisted applicants are invited" to a test or interview is `yes` with a note; "may be invited" is unknown.** Reason: the first is a step of the process, the second only a possibility.
 - **A page that only links to the rules gets a note and no values; no field is stored when no degree name is written.** Reason: nothing to quote means nothing to store.
 - **Readings were written in a short form in the session scratchpad and expanded to the full files; the short form is not kept.** Reason: the full files in `_inbox/daad/readings/` are the source of truth and pass `--check`; the short form was only a typing aid.
+
+## GM-63 Split the repo into app/ and scraper/
+- **`app/` (api + web) and `scraper/` instead of `api/`, `web/`, `worker/` side by side.** Reason: the repo has two halves with different jobs, the product students use and the data collection behind it, and the folders now say so. This reverses the 2026-10-21 choice against an extra folder level: back then there were three small parts, now the scraper is a big part of its own.
+- **The move is one commit with no content changes (all renames), the fixes come after.** Reason: git keeps the file history, and a reviewer can trust the big commit without reading 260 files.
+- **One schema owner: `app/api/prisma/schema.prisma`.** Reason: both halves use one database; two schemas would drift apart. The scraper keeps writing raw SQL against the tables the api's migrations create.
+- **The DAAD code stays in `app/api` for now (owner).** Reason: it is built on the api's Prisma, Jest and CommonJS setup and shares the taxonomy, so moving it means rewriting its setup, not moving files. Its own ticket.
+- **A test for the path the scraper uses to start the api's DAAD commands.** Reason: a wrong path would only show as a failed run once an hour.
+- **No `npm config set strict-ssl false` on the university Wi-Fi.** Reason: it would turn off the check that stops a network from swapping packages. Install on another network instead, or trust the university's certificate only if the owner decides to.

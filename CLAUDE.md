@@ -3,8 +3,8 @@
 Guide app for Egyptian students applying to Master's programs in Germany: find programs, see exactly which documents and stamps are needed and how to get them in Egypt, follow the application route (uni-assist or direct), know the deadlines. Every fact shows its source and when it was last verified.
 
 - v1 scope: Master's only, students in Egypt, CS and engineering programs (DAAD subject group "Engineering Sciences" plus the "Computer Science" subject). Goal is to cover all of them, shown as unverified until a human has checked them.
-- Stack: NestJS (`api/`), React + Vite + TypeScript (`web/`), worker (`worker/`, later), PostgreSQL + pgvector, Prisma, Claude API.
-- Repo: monorepo `api/`, `web/`, `worker/`, `docs/`. Windows, PowerShell, Node 24. Docker Desktop is installed; the database runs from `compose.yaml` on port 15433 (native Windows Postgres uses 5432, and Windows reserves 5433 to 5532 at times).
+- Stack: NestJS (`app/api/`), React + Vite + TypeScript (`app/web/`), scraper (`scraper/`, background jobs: page fetching, PDFs, LLM extraction, the DAAD sync schedule), PostgreSQL + pgvector, Prisma, Claude API.
+- Repo: monorepo with two halves (GM-63): `app/` is the product (`app/api/`, `app/web/`), `scraper/` collects the data; plus `docs/`. `app/api/prisma/schema.prisma` is the only schema and migration owner; the scraper uses the same database. The DAAD code still lives in `app/api/src/daad/` until it moves into `scraper/` (later ticket). Windows, PowerShell, Node 24. Docker Desktop is installed; the database runs from `compose.yaml` on port 15433 (native Windows Postgres uses 5432, and Windows reserves 5433 to 5532 at times).
 - Read first: `docs/progress.md` (where we are), `docs/decisions.md` (why), `docs/erd.md` (data model), the sprint board PDF in `docs/` (tickets GM-xx), `docs/spec.md`.
 
 ## How to work with me (most important)
@@ -22,7 +22,7 @@ My goal is to LEARN to build this, not to get code written for me. I used to vib
 - If I'm stuck, explain it a different way. Never make me feel dumb.
 - Never invent facts. If something may have changed (library versions, official requirements, grade formulas, DAAD or uni-assist rules), say so and tell me to verify it.
 - Don't push, merge, or delete branches for me. Show me the commands.
-- Saved DAAD pages for data entry go in `_inbox/` (gitignored, copyrighted, never commit). The seed data lives in `api/prisma/seed/programs.ts`, the seed logic in `api/prisma/seed.ts`.
+- Saved DAAD pages for data entry go in `_inbox/` (gitignored, copyrighted, never commit). The seed data lives in `app/api/prisma/seed/programs.ts`, the seed logic in `app/api/prisma/seed.ts`.
 
 ## Workflow
 
@@ -40,6 +40,6 @@ My goal is to LEARN to build this, not to get code written for me. I used to vib
 
 ## Conventions already in the code
 
-- `api/`: env is validated at startup (`src/config/env.validation.ts`), `ConfigModule` is global, read settings with `ConfigService.getOrThrow`, global `ValidationPipe` with `whitelist`, `forbidNonWhitelisted` and `transform` all on, CORS allows only `WEB_ORIGIN`.
-- `web/`: the API address comes from `VITE_API_URL`. Anything with the `VITE_` prefix is public in the browser, so never put secrets there.
+- `app/api/`: env is validated at startup (`src/config/env.validation.ts`), `ConfigModule` is global, read settings with `ConfigService.getOrThrow`, global `ValidationPipe` with `whitelist`, `forbidNonWhitelisted` and `transform` all on, CORS allows only `WEB_ORIGIN`.
+- `app/web/`: the API address comes from `VITE_API_URL`. Anything with the `VITE_` prefix is public in the browser, so never put secrets there.
 - Dev servers don't re-read `.env`; restart them after changing it. Stop dev servers before deleting folders on Windows. LF/CRLF warnings from git are harmless noise.
