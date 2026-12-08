@@ -121,6 +121,7 @@ export function ProgramFilters({
       )}
       <button
         type="button"
+        className="self-end justify-self-start"
         onClick={() => {
           setText('');
           onClear();

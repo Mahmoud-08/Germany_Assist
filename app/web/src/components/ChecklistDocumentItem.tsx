@@ -12,8 +12,8 @@ export function ChecklistDocumentItem({ item, stepTitles }: Props) {
   const steps = item.stepKeys.map((k) => stepTitles.get(k) ?? k);
 
   return (
-    <li>
-      <strong>{document.name}</strong>
+    <li className="flex h-full flex-col gap-3 rounded-lg border border-outline-variant bg-surface-container p-6">
+      <h3 className="text-headline-sm">{document.name}</h3>
       <dl className="facts">
         {/* Same words as everywhere else: Required / Not required / Not known yet. */}
         <dt>Translation</dt>

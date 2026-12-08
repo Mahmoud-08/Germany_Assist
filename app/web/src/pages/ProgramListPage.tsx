@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import {
   getFilterOptions,
   getPrograms,
@@ -8,10 +8,10 @@ import {
   type ProgramsPage,
 } from '../api/client';
 import { ActiveFilters } from '../components/ActiveFilters';
-import { ChecklistLink } from '../components/ChecklistLink';
 import { Pagination } from '../components/Pagination';
 import { ProgramCard } from '../components/ProgramCard';
 import { ProgramFilters } from '../components/ProgramFilters';
+import { PageHeader } from '../components/ui/PageHeader';
 
 // The answer for ONE request. `key` says which request it belongs to, so we can tell
 // "still waiting for the current request" from "this is the answer we asked for".
@@ -97,28 +97,34 @@ export function ProgramListPage() {
   }
 
   return (
-    <main>
-      <h1>Master&apos;s programs in Germany</h1>
-      <p>
-        <ChecklistLink /> · <Link to="/profile">Your profile</Link> ·{' '}
-        <Link to="/matches">Your matches</Link>
-      </p>
-      {/* key: when the search text changes in the URL (a chip was removed), start the box fresh */}
-      <ProgramFilters
-        key={filters.q ?? ''}
-        filters={filters}
-        options={options}
-        onSet={setParam}
-        onToggle={toggleParam}
-        onClear={() => setSearchParams({})}
+    <main className="flex flex-col gap-6">
+      <PageHeader
+        eyebrow="DAAD-listed · CS & Engineering"
+        title="Find your Master's program"
+        aside={
+          <p aria-live="polite" className="font-mono text-mono-md text-on-surface-variant tabular-nums">
+            {loading
+              ? 'Loading…'
+              : result?.page && `${result.page.meta.total} programs`}
+          </p>
+        }
       />
-      <ActiveFilters filters={filters} onSet={setParam} onToggle={toggleParam} />
 
-      <p aria-live="polite" className="count">
-        {loading
-          ? 'Loading…'
-          : result?.page && `${result.page.meta.total} programs`}
-      </p>
+      <section
+        aria-label="Program filters"
+        className="flex flex-col gap-4 rounded-lg border border-outline-variant bg-surface-low p-6"
+      >
+        {/* key: when the search text changes in the URL (a chip was removed), start the box fresh */}
+        <ProgramFilters
+          key={filters.q ?? ''}
+          filters={filters}
+          options={options}
+          onSet={setParam}
+          onToggle={toggleParam}
+          onClear={() => setSearchParams({})}
+        />
+        <ActiveFilters filters={filters} onSet={setParam} onToggle={toggleParam} />
+      </section>
 
       {!loading && result?.error && (
         <div role="alert" className="error">
@@ -136,7 +142,7 @@ export function ProgramListPage() {
 
       {!loading && result?.page && result.page.data.length > 0 && (
         <>
-          <ul className="grid">
+          <ul className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
             {result.page.data.map((p) => (
               <ProgramCard key={p.id} program={p} />
             ))}

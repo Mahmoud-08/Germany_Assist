@@ -7,10 +7,10 @@ import {
   type MatchResponse,
   type Profile,
 } from '../api/client';
-import { ChecklistLink } from '../components/ChecklistLink';
 import { MatchReasons } from '../components/MatchReasons';
 import { ProgramCard } from '../components/ProgramCard';
 import { ProgramChecks } from '../components/ProgramChecks';
+import { PageHeader } from '../components/ui/PageHeader';
 import { FIT_LABEL, MATCH_GROUPS } from '../labels';
 import {
   moreLabel,
@@ -66,12 +66,12 @@ export function MatchesPage() {
   const current = hasProfile && !loading ? result : null;
 
   return (
-    <main className="detail">
-      <p>
-        <Link to="/">← All programs</Link> · <ChecklistLink /> ·{' '}
-        <Link to="/profile">Your profile</Link>
-      </p>
-      <h1>Your matches</h1>
+    <main className="flex flex-col gap-8">
+      <PageHeader
+        eyebrow="Eligibility · from your profile"
+        title="Your matches"
+        aside={<Link to="/profile">Edit your profile</Link>}
+      />
 
       {!hasProfile && (
         <p>
@@ -179,9 +179,9 @@ function MatchesView({
         const items = visibleItems(matches.groups[status], more[status]);
         const left = remaining(total, items.length);
         return (
-          <section key={status} className="section">
-            <h2>
-              {title} ({total})
+          <section key={status} className="flex flex-col gap-3">
+            <h2 className="text-headline-md">
+              {title} <span className="font-mono text-mono-md text-on-surface-variant">({total})</span>
             </h2>
             <p className="card-meta">{meaning}</p>
             {status === 'partially_eligible' && matches.onlyOnYou > 0 && (
@@ -199,7 +199,8 @@ function MatchesView({
                 <p className="card-meta" role="status">
                   Showing {items.length} of {total}
                 </p>
-                <ul className="results">
+                {/* One card per row: the reasons are long. */}
+                <ul className="flex flex-col gap-6">
                 {items.map((item) => (
                   <ProgramCard
                     key={item.program.id}
@@ -223,7 +224,7 @@ function MatchesView({
                 ))}
                 </ul>
                 {left > 0 && (
-                  <div>
+                  <div className="flex flex-col items-start gap-2">
                     <button
                       disabled={more[status]?.loading}
                       onClick={() => loadMore(status)}
