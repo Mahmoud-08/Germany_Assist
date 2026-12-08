@@ -1,475 +1,387 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+/* GM-64: the Stitch design (docs/design/stitch/) as Tailwind tokens.
+   Fonts are self-hosted (@fontsource), so no request goes to Google. Only the weights Stitch uses. */
+@import 'tailwindcss';
+@import '@fontsource/space-grotesk/600.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
+@import '@fontsource/spline-sans-mono/500.css';
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+/* `dark:` follows the `dark` class on <html> (set by lib/theme.ts), not the system setting. */
+@custom-variant dark (&:where(.dark, .dark *));
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* Colors are SEMANTIC: `bg-surface` means "the page background" in both themes. The light values
+   are here; `.dark` below swaps them. Stitch wrote every color twice (light-x and dark-x); with
+   one name per role a page writes each class once.
+   Stitch spacing maps to Tailwind's default scale: gutter-xs 1, sm 2, md 4, lg 6, xl 8,
+   section 12, page-margin 5. */
+@theme {
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-headline: 'Space Grotesk', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'Spline Sans Mono', monospace;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+  /* The U-Bahn line colors: the same in both themes. */
+  --color-ubahn-gold: #f5c400;
+  --color-ubahn-red: #ef2d3a;
+  --color-ubahn-blue: #2563eb;
+  --color-ubahn-green: #009e60;
+  --color-ubahn-amber: #f59e0b;
+  --color-energy-cyan: #22d3ee;
+  /* Text on a gold (or other bright line color) background. */
+  --color-on-gold: #12141a;
+
+  /* Light theme. */
+  --color-surface: #fafafc;
+  --color-surface-lowest: #ffffff;
+  --color-surface-low: #f4f5f8;
+  --color-surface-container: #eceef3;
+  --color-surface-high: #e4e7ee;
+  --color-surface-highest: #dce0e8;
+  --color-on-surface: #0f172a;
+  --color-on-surface-variant: #475569;
+  --color-outline: #64748b;
+  --color-outline-variant: #cbd5e1;
+  --color-primary: #745b00;
+  --color-secondary: #c81e2b;
+  --color-success: #008451;
+  --color-warning: #a2651b;
+  --color-energy: #0e7490;
+  --color-error: #dc2626;
+
+  /* Stitch's radius names shifted one step, because Tailwind's `rounded` has no "default" slot:
+     Stitch rounded-sm 4px = rounded-sm, rounded 8px = rounded-md, rounded-md 12px = rounded-lg,
+     rounded-lg 16px = rounded-xl, rounded-xl 24px = rounded-2xl. */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+
+  /* Type scale from Stitch: size, line height, letter spacing, weight. */
+  --text-display-lg: 56px;
+  --text-display-lg--line-height: 62px;
+  --text-display-lg--letter-spacing: -1.5px;
+  --text-display-lg--font-weight: 700;
+  --text-display-md: 40px;
+  --text-display-md--line-height: 46px;
+  --text-display-md--letter-spacing: -1px;
+  --text-display-md--font-weight: 700;
+  --text-display-sm: 32px;
+  --text-display-sm--line-height: 38px;
+  --text-display-sm--letter-spacing: -0.75px;
+  --text-display-sm--font-weight: 700;
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 42px;
+  --text-headline-lg--letter-spacing: -0.75px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 30px;
+  --text-headline-md--letter-spacing: -0.25px;
+  --text-headline-md--font-weight: 700;
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 26px;
+  --text-headline-sm--letter-spacing: -0.2px;
+  --text-headline-sm--font-weight: 700;
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 24px;
+  --text-title-lg--font-weight: 700;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 14px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--letter-spacing: 0.1px;
+  --text-label-md--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.25px;
+  --text-label-sm--font-weight: 600;
+  --text-mono-md: 13px;
+  --text-mono-md--line-height: 18px;
+  --text-mono-md--font-weight: 500;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--letter-spacing: 0.2px;
+  --text-mono-sm--font-weight: 500;
+
+  --ease-state: cubic-bezier(0.2, 0, 0, 1);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dark theme (the default, see lib/theme.ts): the same names, the Stitch dark values. */
+.dark {
+  --color-surface: #0b0c10;
+  --color-surface-lowest: #07080b;
+  --color-surface-low: #12141a;
+  --color-surface-container: #171a21;
+  --color-surface-high: #1e222b;
+  --color-surface-highest: #262b36;
+  --color-on-surface: #f8fafc;
+  --color-on-surface-variant: #cbd5e1;
+  --color-outline: #94a3b8;
+  --color-outline-variant: #2d3340;
+  --color-primary: #ffe49c;
+  --color-secondary: #ff8a93;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-energy: #22d3ee;
+  --color-error: #fca5a5;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-surface font-body text-body-md text-on-surface antialiased;
+  }
+  ::selection {
+    @apply bg-ubahn-gold text-on-gold;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-headline text-on-surface;
+  }
+  a {
+    @apply text-primary underline-offset-2 hover:underline;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ubahn-gold;
+  }
+
+  /* Form controls in Stitch's style. Every button is the secondary style unless it has
+     `btn-primary` (one main action per screen). */
+  button {
+    @apply inline-flex min-h-9 cursor-pointer items-center justify-center gap-1 rounded-md border border-outline-variant bg-surface-high px-4 py-1.5 font-body text-label-md text-on-surface transition-colors duration-150 ease-state hover:border-ubahn-gold disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-outline-variant;
+  }
+  select,
+  input:not([type='checkbox']):not([type='radio']) {
+    @apply min-h-9 rounded-md border border-outline-variant bg-surface-container px-3 py-1.5 font-body text-body-md text-on-surface focus:border-ubahn-gold disabled:opacity-50;
+  }
+  input[type='checkbox'] {
+    @apply size-4 accent-ubahn-gold;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+@layer components {
+  .btn-primary {
+    @apply border-ubahn-gold bg-ubahn-gold text-on-gold hover:opacity-90 active:scale-95;
   }
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+  /* A panel: Stitch's card (border, container background, 24px padding). */
+  .section {
+    @apply flex flex-col gap-3 rounded-lg border border-outline-variant bg-surface-container p-6;
+  }
+  .section > h2 {
+    @apply text-headline-md;
+  }
+  .section > h3,
+  .section h3 {
+    @apply text-title-lg;
+  }
+
+  /* Small grey text under a heading or on a card. */
+  .card-meta {
+    @apply text-body-sm text-on-surface-variant;
+  }
+  /* The mono "eyebrow" label Stitch puts above titles and facts. */
+  .eyebrow {
+    @apply font-mono text-mono-sm text-on-surface-variant uppercase;
+  }
+
+  .note {
+    @apply rounded-md border-s-4 border-ubahn-gold bg-surface-high px-4 py-3 text-body-sm;
+  }
+  .note ul,
+  .warnings,
+  .tips {
+    @apply list-disc space-y-1 ps-5;
+  }
+  .warnings li::marker {
+    @apply text-warning;
+  }
+  .error {
+    @apply flex flex-wrap items-center gap-4 rounded-md border border-error px-4 py-3 text-body-sm;
+  }
+
+  /* A list of separate items (deadlines, fees, requirements, documents). */
+  .rows {
+    @apply flex flex-col gap-3;
+  }
+  .rows > li,
+  .rows > div {
+    @apply flex flex-col gap-1 rounded-md border border-outline-variant bg-surface-low px-4 py-3;
+  }
+
+  /* Label and value pairs. */
+  .facts {
+    @apply grid grid-cols-[max-content_1fr] items-baseline gap-x-6 gap-y-1.5;
+  }
+  .facts dt {
+    @apply font-mono text-mono-sm text-on-surface-variant uppercase;
+  }
+  .facts dd {
+    @apply text-body-md;
+  }
+
+  /* Trust rule: the quote and link behind a fact, one click away. */
+  .source {
+    @apply mt-1 text-body-sm text-on-surface-variant;
+  }
+  .source summary {
+    @apply cursor-pointer font-mono text-mono-sm underline decoration-dotted underline-offset-4 hover:text-ubahn-gold;
+  }
+  .source blockquote {
+    @apply my-2 border-s-2 border-outline-variant ps-3 italic;
+  }
+  .source a {
+    @apply break-all;
+  }
+
+  .badges {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-sm border border-outline-variant px-2 py-0.5 font-mono text-mono-sm text-on-surface-variant;
+  }
+  .badge-unverified {
+    @apply bg-surface-high;
+  }
+  /* The "stamp": Stitch's tilted success badge, kept for what the API calls verified. */
+  .badge-verified {
+    @apply -rotate-2 border-2 border-success text-success uppercase;
+  }
+  .badge-test,
+  .badge-conditional {
+    @apply border-warning text-warning;
+  }
+
+  /* Active filter chips. */
+  .chips {
+    @apply flex flex-wrap gap-2;
+  }
+  .chips button {
+    @apply rounded-full border-ubahn-gold bg-ubahn-gold px-3 text-on-gold;
+  }
+
+  /* Rows of labelled form controls (program filters, profile questions). */
+  .filters {
+    @apply grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3;
+  }
+  .filters label {
+    @apply flex flex-col gap-1 font-body text-label-sm text-on-surface-variant;
+  }
+  .filters fieldset {
+    @apply col-span-full flex flex-wrap items-center gap-x-4 gap-y-2 text-body-sm;
+  }
+  .filters legend {
+    @apply float-left me-3 font-mono text-mono-sm text-on-surface-variant uppercase;
+  }
+  .filters label.check {
+    @apply flex-row items-center gap-2 text-body-sm text-on-surface;
+  }
+  .hint {
+    @apply font-normal opacity-70;
+  }
+
+  .pagination {
+    @apply mt-6 flex items-center justify-center gap-4 font-mono text-mono-md;
+  }
+
+  /* Checklist steps: a card that opens. */
+  .steps {
+    @apply flex flex-col gap-3;
+  }
+  .step {
+    @apply flex flex-col gap-3 rounded-lg border border-outline-variant bg-surface-low px-5 py-4 open:border-ubahn-gold/60;
+  }
+  .step summary {
+    @apply flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-2;
+  }
+  .step-title {
+    @apply font-headline text-title-lg;
+  }
+
+  /* Match reasons: one row per requirement, the outcome as a word. */
+  .reasons {
+    @apply flex flex-col gap-2 self-stretch;
+  }
+  .reasons > li {
+    @apply border-t border-dashed border-outline-variant pt-2 text-body-sm;
+  }
+  .outcome {
+    @apply me-1 inline-flex rounded-sm border border-outline-variant px-2 py-0.5 font-mono text-mono-sm;
+  }
+  .outcome-met {
+    @apply border-success text-success;
+  }
+  .outcome-not_met {
+    @apply border-error text-error;
+  }
+  .outcome-check_yourself {
+    @apply border-warning text-warning;
+  }
+
+  .checks {
+    @apply flex flex-col gap-2;
+  }
+
+  /* Profile form. */
+  .step-indicator {
+    @apply flex flex-wrap gap-2;
+  }
+  .step-indicator [aria-current='step'] button {
+    @apply border-ubahn-gold bg-ubahn-gold text-on-gold;
+  }
+  .form-actions {
+    @apply mt-2 flex flex-wrap gap-3;
   }
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: left;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 40px;
-  letter-spacing: -1px;
-  margin: 32px 0 16px;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+/* Motion from Stitch, only for people who have not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ticket-float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-1.5deg);
+    }
+    50% {
+      transform: translateY(-8px) rotate(0.5deg);
+    }
   }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+  .ticket-float {
+    animation: ticket-float 5s ease-in-out infinite;
   }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
-}
-
-main {
-  padding: 0 24px 48px;
-}
-
-a {
-  color: var(--accent);
-}
-
-/* Filters */
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: flex-end;
-  margin-bottom: 16px;
-}
-.filters label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
-}
-select,
-button {
-  font: inherit;
-  font-size: 15px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text-h);
-}
-button {
-  cursor: pointer;
-}
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-select:focus-visible,
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Results */
-.count {
-  font-size: 14px;
-  margin-bottom: 12px;
-}
-.grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-}
-.card {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: flex-start;
-}
-.card h2 a,
-.card h3 a {
-  text-decoration: none;
-}
-.card h3 {
-  font-size: 20px;
-  font-weight: 500;
-  margin: 0 0 8px;
-  color: var(--text-h);
-}
-.card-meta {
-  font-size: 14px;
-}
-.badge {
-  margin-top: auto;
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-}
-.badge-unverified {
-  background: var(--code-bg);
-}
-.badge-verified {
-  background: var(--accent-bg);
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
-.error {
-  border: 1px solid #c0392b;
-  border-radius: 8px;
-  padding: 12px 16px;
-  display: flex;
-  gap: 16px;
-  align-items: center;
-}
-.pagination {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  justify-content: center;
-  margin-top: 24px;
-}
-
-/* Intake checkboxes */
-fieldset {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  font-size: 14px;
-}
-legend {
-  float: left;
-  padding: 0;
-  margin-right: 12px;
-}
-.check {
-  flex-direction: row !important;
-  align-items: center;
-  gap: 6px !important;
-}
-
-/* Active filter chips */
-.chips {
-  list-style: none;
-  margin: 0 0 16px;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.chips button {
-  border-radius: 999px;
-  background: var(--accent-bg);
-  border-color: var(--accent-border);
-  font-size: 13px;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-/* Search box and specialty list */
-input[type='search'] {
-  font: inherit;
-  font-size: 15px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text-h);
-}
-.specialties {
-  flex-wrap: wrap;
-  flex-basis: 100%;
-}
-.badges {
-  margin-top: auto;
-  display: flex;
-  gap: 8px;
-}
-.badge-test {
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
-
-/* Detail page */
-.detail .section {
-  margin-top: 32px;
-}
-.facts {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 6px 24px;
-  margin: 0 0 12px;
-}
-.facts dt {
-  font-size: 14px;
-}
-.facts dd {
-  margin: 0;
-  color: var(--text-h);
-}
-.rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.rows li {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px 16px;
-}
-.source {
-  margin-top: 6px;
-  font-size: 14px;
-}
-.source summary {
-  cursor: pointer;
-}
-.source blockquote {
-  margin: 6px 0;
-  padding-left: 12px;
-  border-left: 3px solid var(--border);
-}
-
-/* Checklist page */
-.steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.step {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 16px;
-}
-.step summary {
-  cursor: pointer;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-.step-title {
-  color: var(--text-h);
-  font-weight: 500;
-}
-.step .badges {
-  margin-top: 0;
-  flex-wrap: wrap;
-}
-.badge-conditional {
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
-.warnings,
-.tips {
-  margin: 8px 0;
-  padding-left: 20px;
-}
-.note {
-  border-left: 3px solid var(--accent-border);
-  padding-left: 12px;
-}
-
-/* Matches page: one card per row, because the reasons are long */
-.results {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.reasons {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.reasons li {
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-radius: 0;
-  padding: 8px 0 0;
-}
-.outcome {
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  color: var(--text-h);
-}
-.outcome-met {
-  background: var(--accent-bg);
-  border-color: var(--accent-border);
-}
-.outcome-not_met {
-  border-color: #c0392b;
-  color: #c0392b;
-}
-.outcome-check_yourself {
-  border-color: #b7791f;
-  color: #b7791f;
-}
-
-/* Profile form */
-.profile-form input {
-  font: inherit;
-  font-size: 15px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text-h);
-}
-.profile-form input:disabled {
-  opacity: 0.5;
-  background: var(--code-bg);
-}
-.step-indicator {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 0;
-  margin: 16px 0;
-}
-.step-indicator [aria-current='step'] button {
-  background: var(--accent-bg);
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
-.profile-form dl {
-  margin: 0 0 16px;
-}
-.profile-form dl > div {
-  display: flex;
-  gap: 12px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border);
-}
-.profile-form dt {
-  min-width: 200px;
-}
-.profile-form dd {
-  margin: 0;
-  color: var(--text-h);
-}
-.form-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 16px;
-}
-.profile-form .hint {
-  font-size: 12px;
-  opacity: 0.7;
+  @keyframes train-route {
+    0% {
+      transform: translateX(0%);
+    }
+    45% {
+      transform: translateX(180%);
+    }
+    85% {
+      transform: translateX(360%);
+    }
+    100% {
+      transform: translateX(0%);
+    }
+  }
+  .train-route {
+    animation: train-route 6.5s var(--ease-glide) infinite;
+  }
 }
