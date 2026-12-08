@@ -451,3 +451,13 @@
 - **The DAAD code stays in `app/api` for now (owner).** Reason: it is built on the api's Prisma, Jest and CommonJS setup and shares the taxonomy, so moving it means rewriting its setup, not moving files. Its own ticket.
 - **A test for the path the scraper uses to start the api's DAAD commands.** Reason: a wrong path would only show as a failed run once an hour.
 - **No `npm config set strict-ssl false` on the university Wi-Fi.** Reason: it would turn off the check that stops a network from swapping packages. Install on another network instead, or trust the university's certificate only if the owner decides to.
+
+## GM-64 The Stitch design in app/web
+- **Tailwind for the new design.** Reason: Stitch exports Tailwind, so its classes carry over almost one to one, and the tokens live in one file.
+- **Semantic color names (`surface`, `on-surface`, `primary`) instead of Stitch's light-x and dark-x pairs.** Reason: one class per role, and the theme switch only swaps the values. Stitch wrote every color twice.
+- **The shared CSS classes (`.rows`, `.facts`, `.source`, `.step`) were kept and rebuilt with the tokens; Tailwind classes go in the new parts (shell, landing, page headers, cards).** Reason: the JSX stays readable and the diff is reviewable; the trust parts (sources) did not need new markup.
+- **Fonts self-hosted, icons from lucide-react.** Reason: no request to Google from the student's browser, and it works offline. Only about ten icons are used.
+- **Dark by default, saved per browser, applied before the first paint.** Reason: the Stitch design is dark-first, and a light-theme user should never see a dark flash.
+- **No placeholder facts from Stitch.** Reason: the trust rule. The landing ticket shows the real count from the API; the cards show only what the list API sends; "Your track · Non-EU" is shown because `egyptianDeadlines` only keeps the rows for Egypt.
+- **The program list moved to `/programs`, `/` is the landing page.** Reason: the design has a landing page, and every "All programs" link now says where it goes.
+- **No Timeline page and no checklist progress yet (owner).** Reason: both need engines that do not exist (GM-43, GM-44/45); a page with made-up dates would break the trust rule.
