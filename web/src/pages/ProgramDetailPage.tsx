@@ -72,7 +72,7 @@ export function ProgramDetailPage() {
 function ProgramDetailView({ program }: { program: ProgramDetail }) {
   const { university } = program;
   // The admission test has its own section; the rest go in the general list.
-  const admissionTest = program.requirements.find(
+  const admissionTests = program.requirements.filter(
     (r) => r.type === 'admission_test',
   );
   const otherRequirements = program.requirements.filter(
@@ -143,7 +143,7 @@ function ProgramDetailView({ program }: { program: ProgramDetail }) {
         <SourceNote source={program.source} />
       </section>
 
-      <AdmissionTest requirement={admissionTest} />
+      <AdmissionTest requirements={admissionTests} />
       <ProgramChecks
         requirements={
           program.requirementsCheckedAt

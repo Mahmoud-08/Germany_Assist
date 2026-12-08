@@ -26,6 +26,7 @@
     "daad:reread": "tsx scripts/daad-reread.ts",
     "daad:changes": "tsx scripts/daad-changes.ts",
     "daad:delete": "tsx scripts/daad-delete.ts",
+    "daad:readings": "tsx scripts/daad-readings.ts",
     "db:reset": "prisma migrate reset --force && npm run seed"
   },
   "dependencies": {

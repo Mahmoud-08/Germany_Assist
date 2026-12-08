@@ -422,3 +422,24 @@
 - **e2e tests run one file at a time (`maxWorkers: 1`).** Reason: the sync tests add and remove programs while `programs.e2e` counts exactly 5; in parallel that could fail at random. It also got faster (11 s instead of 43 s).
 - **Known noise:** `pg` 8.23 warns that two queries at once inside a Prisma transaction will be refused in `pg` 9 (it comes from Prisma's own engine, not our code). `pg` is pinned; check this before upgrading to 9.
 
+## GM-28e Read the DAAD admission text
+- **A reading is an input to the sync, stored as files in `_inbox/daad/readings/`, not a database edit or table.** Reason: the sync deletes and rebuilds a program's rows on any page change, and `import:daad` rebuilds everything after a reset; a reading applied on every sync survives both. Cost: `_inbox` is not in git, so it needs its own backup.
+- **A reading is tied to the admission text by its hash, not to the whole page.** Reason: a fee or deadline change must not throw away a reading of an unchanged text; a changed text must, because the old reading may now be wrong.
+- **The GM-31 worker tools are not used directly; their fact rules are ported to the api.** Reason: they read the university pages into `extracted_fact`, which nothing applies yet (GM-34), and the DAAD text lives in the api's parser and sync.
+- **Every number in a value must appear in its own quote.** Reason: a misread grade is the most harmful mistake (a false "Not met"); code catches it, not attention.
+- **Route "where unknown" dropped from this ticket.** Only 23 of 545 programs with an unknown route mention uni-assist in the admission text, and a deadline row has one source, so the route would have no quote of its own. It belongs with the VPD ticket (Next 2b).
+- **GRE "recommended" or "optional" is stored as not required (`no`), with the strength kept and shown ("Recommended, not required").** Reason: it is not a requirement, and the quote still tells the student.
+- **An open degree list always gets `boardDecides`; a list is closed only when the text says "only", "other programmes do not qualify", lists exclusions, or is a double degree for students already enrolled (owner confirmed 2026-12-08).** Reason: the DAAD text is a summary, and most regulations add "or a closely related subject"; a false "Not met" on field is worse than "the board decides".
+- **No field named ("a Bachelor's degree") never becomes `no`.** Reason: the summary is too short to say "any field is fine"; the row stays "check manually".
+- **Broad names map to the whole group (`@cs`, `@engineering`).** Reason: "a degree in computer science" must not fail a Software Engineering student.
+- **The 5 hand-entered programs get no reading.** They are protected; the sync never changes them.
+- **A German grade number with "should" is a hard limit (owner, 2026-12-08).** Reason: in practice the board uses it as the cut-off; a student near it still sees the quote.
+- **Credits are stored as the number the text names; "180, usually 210" only when the quote has both numbers (owner, 2026-12-08).** Reason: the number-in-quote rule; and credits are "check yourself" anyway.
+- **A grade with a better route is stored in words, not as a number** (top %, best 70%, GATE, thesis grade, GRE, references, or work experience that can make up for it). Reason: a number would give a false "Not met" to a student who qualifies another way.
+- **When the board decides case by case between several grades, the most lenient number is stored.** Reason: a false "Not met" is worse than a "Met" the student then reads the quote for.
+- **A numerus clausus or "minimum GPA" with no number stays unknown.** Reason: there is nothing to check against; guessing a number breaks the trust rule.
+- **GRE as one of several tests (GMAT, TestAS, others), or tied to a country rule that is unclear for Egypt, stays unknown.** Reason: we cannot say if an Egyptian needs it.
+- **GRE only for named countries other than Egypt is `no`; GRE for non-EU or non-EHEA degrees is `yes`.** Reason: Egypt is non-EU and non-EHEA, so the rule is clear for our students.
+- **"Shortlisted applicants are invited" to a test or interview is `yes` with a note; "may be invited" is unknown.** Reason: the first is a step of the process, the second only a possibility.
+- **A page that only links to the rules gets a note and no values; no field is stored when no degree name is written.** Reason: nothing to quote means nothing to store.
+- **Readings were written in a short form in the session scratchpad and expanded to the full files; the short form is not kept.** Reason: the full files in `_inbox/daad/readings/` are the source of truth and pass `--check`; the short form was only a typing aid.

@@ -16,23 +16,53 @@ function text(value: unknown): string | null {
   return typeof value === 'string' && value !== '' ? value : null;
 }
 
-// A test taken before acceptance. Three states, like every requirement: yes, no, unknown.
-// No row at all also means unknown (a missing row is "we don't know", never "no").
-export function AdmissionTest({ requirement }: { requirement?: Requirement }) {
+// Tests taken before acceptance. Three states, like every requirement: yes, no, unknown. A program
+// can have several (a test, then an interview: GM-28e). No row at all means unknown (a missing row
+// is "we don't know", never "no").
+export function AdmissionTest({
+  requirements,
+}: {
+  requirements: Requirement[];
+}) {
   return (
     <section className="section">
       <h2>Admission test</h2>
-      {(!requirement || requirement.status === 'unknown') && (
+      {requirements.length === 0 && (
         <p>Not known yet. Check the university&apos;s own page.</p>
       )}
-      {requirement?.status === 'no' && (
-        <>
-          <p>No admission test.</p>
-          <SourceNote source={requirement.source} />
-        </>
-      )}
-      {requirement?.status === 'yes' && <TestDetails requirement={requirement} />}
+      {requirements.map((requirement) => (
+        <div key={requirement.id}>
+          {requirement.status === 'yes' && (
+            <TestDetails requirement={requirement} />
+          )}
+          {requirement.status === 'no' && (
+            <>
+              <p>No admission test.</p>
+              <SourceNote source={requirement.source} />
+            </>
+          )}
+          {requirement.status === 'unknown' && (
+            <PossibleTest requirement={requirement} />
+          )}
+        </div>
+      ))}
     </section>
+  );
+}
+
+// The page mentions a test or an interview, but not for certain ("may be invited"). Show the
+// sentence, so the student can judge it.
+function PossibleTest({ requirement }: { requirement: Requirement }) {
+  const kind = text(requirement.value?.kind);
+  const label = kind ? (KIND_LABEL[kind] ?? kind).toLowerCase() : 'test';
+  return (
+    <>
+      <p>
+        The program page mentions a possible {label}, but does not say it is
+        certain.
+      </p>
+      <SourceNote source={requirement.source} />
+    </>
   );
 }
 
