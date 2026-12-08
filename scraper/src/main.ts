@@ -28,7 +28,8 @@ async function main() {
         model: config.EXTRACT_MODEL,
       }
     : undefined;
-  if (!extract) log.info('extraction off: no ANTHROPIC_API_KEY in scraper/.env');
+  if (!extract)
+    log.info('extraction off: no ANTHROPIC_API_KEY in scraper/.env');
   await registerJobs(boss, createJobs({ boss, pool, extract }), log);
   log.info('worker ready');
 
