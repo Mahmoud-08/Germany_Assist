@@ -13,6 +13,7 @@ import {
   PreferencesStep,
 } from '../components/profile/ProfileSteps';
 import { GermanGradeNote } from '../components/profile/GermanGradeNote';
+import { PageHeader } from '../components/ui/PageHeader';
 import {
   categoryOfSpecialty,
   LABELS,
@@ -149,19 +150,16 @@ export function ProfilePage() {
   );
 
   return (
-    <main className="detail profile-form">
-      <p>
-        <Link to="/">← All programs</Link>
-      </p>
-      <h1>Your profile</h1>
-      <p className="card-meta">
-        Each question says whether it is required or optional. Tests and
-        preferences are optional: leave out what you don&apos;t have yet, we
-        never guess. Your
-        answers stay in this browser.
-      </p>
+    <main className="flex flex-col gap-6">
+      <PageHeader eyebrow="Intake · 5 short screens" title="Your profile">
+        <p className="card-meta">
+          Each question says whether it is required or optional. Tests and
+          preferences are optional: leave out what you don&apos;t have yet, we
+          never guess. Your answers stay in this browser.
+        </p>
+      </PageHeader>
 
-      <ol className="step-indicator">
+      <ol className="step-indicator" aria-label="Screens">
         {STEPS.map((name, i) => (
           <li key={name} aria-current={i === step ? 'step' : undefined}>
             <button type="button" onClick={() => setStep(i)}>
@@ -172,6 +170,7 @@ export function ProfilePage() {
       </ol>
 
       <form
+        className="section"
         onSubmit={(e) => {
           e.preventDefault();
           if (step === REVIEW) void save();
@@ -242,7 +241,7 @@ export function ProfilePage() {
           >
             Back
           </button>
-          <button type="submit" disabled={saving}>
+          <button type="submit" className="btn-primary" disabled={saving}>
             {step === REVIEW ? (saving ? 'Saving…' : 'Save profile') : saving ? 'Checking…' : 'Next'}
           </button>
           <button type="button" onClick={clearAll}>

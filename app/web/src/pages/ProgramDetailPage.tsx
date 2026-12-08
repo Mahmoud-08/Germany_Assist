@@ -1,3 +1,4 @@
+import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { getProgram, NotFoundError, type ProgramDetail } from '../api/client';
@@ -6,9 +7,9 @@ import { DeadlineList } from '../components/DeadlineList';
 import { FeeList } from '../components/FeeList';
 import { RequirementList } from '../components/RequirementList';
 import { ProgramChecks } from '../components/ProgramChecks';
-import { ChecklistLink } from '../components/ChecklistLink';
 import { ShortlistButton } from '../components/ShortlistButton';
 import { SourceNote } from '../components/SourceNote';
+import { LineBadge } from '../components/ui/LineBadge';
 import { delistedNote, MODE_LABEL, TERM_LABEL } from '../labels';
 
 // The answer for ONE request. `key` says which request it belongs to (same idea as the list page).
@@ -48,10 +49,14 @@ export function ProgramDetailPage() {
   const program = !loading ? result?.program : undefined;
 
   return (
-    <main className="detail">
-      <p>
-        <Link to="/">← All programs</Link> · <ChecklistLink />
-      </p>
+    <main className="flex flex-col gap-8">
+      <Link
+        to="/programs"
+        className="inline-flex items-center gap-1 self-start text-label-md text-on-surface-variant"
+      >
+        <ArrowLeft size={16} aria-hidden />
+        All programs
+      </Link>
 
       {loading && <p aria-live="polite">Loading…</p>}
 
@@ -78,94 +83,121 @@ function ProgramDetailView({ program }: { program: ProgramDetail }) {
   const otherRequirements = program.requirements.filter(
     (r) => r.type !== 'admission_test',
   );
+  const facts = [
+    { label: 'Degree', value: program.degreeType },
+    {
+      label: 'Teaching language',
+      value: program.teachingLanguages.join(', ') || 'Not known yet',
+    },
+    {
+      label: 'Study mode',
+      value: program.studyModes.map((m) => MODE_LABEL[m] ?? m).join(', ') || 'Not known yet',
+    },
+    {
+      label: 'Beginning',
+      value: program.startTerms.map((t) => TERM_LABEL[t] ?? t).join(' / ') || 'Not known yet',
+    },
+    {
+      label: 'Duration',
+      value:
+        program.durationSemesters !== null
+          ? `${program.durationSemesters} semesters`
+          : 'Not known yet',
+    },
+    ...(program.category
+      ? [{ label: 'Topic', value: [program.category, ...program.specialties].join(' · ') }]
+      : []),
+  ];
 
   return (
     <>
-      <h1>{program.name}</h1>
-      <p>
-        {university.name}
-        {university.city && `, ${university.city}`}
-      </p>
-      <div className="badges">
-        {/* Trust rule: only say "verified" when the API says so. */}
-        <span className={`badge badge-${program.verificationStatus}`}>
-          {program.verificationStatus === 'verified' ? 'Verified' : 'Unverified'}
-        </span>
-      </div>
-      {delistedNote(program.delistedAt) && (
-        <p className="note" role="note">
-          {delistedNote(program.delistedAt)}
-        </p>
-      )}
-      <p>
-        <ShortlistButton programId={program.id} />
-      </p>
+      {/* The header "ticket" (Stitch): who, what, the two actions, then the overview facts. */}
+      <section className="flex flex-col gap-6 rounded-lg border border-outline-variant bg-surface-container p-6 md:p-8">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {university.city && (
+                <LineBadge color="gold">{university.city.toUpperCase()}</LineBadge>
+              )}
+              <span className="eyebrow">{university.name}</span>
+            </div>
+            <h1 className="text-display-sm text-balance md:text-display-md">{program.name}</h1>
+            <div className="badges">
+              {/* Trust rule: only say "verified" when the API says so. */}
+              <span className={`badge badge-${program.verificationStatus}`}>
+                {program.verificationStatus === 'verified' ? 'Verified' : 'Unverified'}
+              </span>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {program.officialUrl && (
+              <a
+                href={program.officialUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ubahn-gold px-6 py-2 text-label-lg text-on-gold no-underline hover:no-underline hover:opacity-90"
+              >
+                Official programme page
+                <ExternalLink size={16} aria-hidden />
+              </a>
+            )}
+            <ShortlistButton programId={program.id} />
+          </div>
+        </div>
 
-      <section className="section">
-        <h2>Overview</h2>
-        <dl className="facts">
-          <dt>Degree</dt>
-          <dd>{program.degreeType}</dd>
-          <dt>Teaching language</dt>
-          <dd>{program.teachingLanguages.join(', ') || 'Not known yet'}</dd>
-          <dt>Study mode</dt>
-          <dd>
-            {program.studyModes.map((m) => MODE_LABEL[m] ?? m).join(', ') ||
-              'Not known yet'}
-          </dd>
-          <dt>Beginning</dt>
-          <dd>
-            {program.startTerms.map((t) => TERM_LABEL[t] ?? t).join(' / ') ||
-              'Not known yet'}
-          </dd>
-          <dt>Duration</dt>
-          <dd>
-            {program.durationSemesters !== null
-              ? `${program.durationSemesters} semesters`
-              : 'Not known yet'}
-          </dd>
-          {program.category && (
-            <>
-              <dt>Topic</dt>
-              <dd>
-                {[program.category, ...program.specialties].join(' · ')}
-              </dd>
-            </>
-          )}
-        </dl>
-        <p>
-          {program.officialUrl && (
-            <a href={program.officialUrl} target="_blank" rel="noreferrer">
-              Official programme page
-            </a>
-          )}
-        </p>
-        <SourceNote source={program.source} />
+        {delistedNote(program.delistedAt) && (
+          <p className="note" role="note">
+            {delistedNote(program.delistedAt)}
+          </p>
+        )}
+
+        <div className="flex flex-col gap-2 border-t border-dashed border-outline-variant pt-6">
+          <h2 className="sr-only">Overview</h2>
+          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {facts.map((f) => (
+              <div key={f.label} className="flex flex-col gap-1">
+                <dt className="eyebrow">{f.label}</dt>
+                <dd className="text-title-lg">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {/* One source for the overview: the page these facts were read from. */}
+          <SourceNote source={program.source} />
+        </div>
       </section>
 
-      <AdmissionTest requirements={admissionTests} />
-      <ProgramChecks
-        requirements={
-          program.requirementsCheckedAt
-            ? {
-                checkedAt: program.requirementsCheckedAt,
-                sources: program.requirementsSources,
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="flex flex-col gap-6 lg:col-span-5">
+          <DeadlineList deadlines={program.deadlines} />
+          <FeeList fees={program.fees} />
+        </div>
+        <div className="flex flex-col gap-6 lg:col-span-7">
+          <section className="section">
+            <h2>What we have read</h2>
+            <ProgramChecks
+              requirements={
+                program.requirementsCheckedAt
+                  ? {
+                      checkedAt: program.requirementsCheckedAt,
+                      sources: program.requirementsSources,
+                    }
+                  : null
               }
-            : null
-        }
-        steps={
-          program.stepsCheckedAt
-            ? {
-                checkedAt: program.stepsCheckedAt,
-                sources: program.stepsSources,
+              steps={
+                program.stepsCheckedAt
+                  ? {
+                      checkedAt: program.stepsCheckedAt,
+                      sources: program.stepsSources,
+                    }
+                  : null
               }
-            : null
-        }
-        openQuestions={program.openQuestions}
-      />
-      <RequirementList requirements={otherRequirements} />
-      <FeeList fees={program.fees} />
-      <DeadlineList deadlines={program.deadlines} />
+              openQuestions={program.openQuestions}
+            />
+          </section>
+          <AdmissionTest requirements={admissionTests} />
+          <RequirementList requirements={otherRequirements} />
+        </div>
+      </div>
     </>
   );
 }

@@ -1,0 +1,472 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Checklist — Germany_Assist</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ubahn-gold': '#F5C400',
+        'ubahn-red': '#EF2D3A',
+        'ubahn-blue': '#2563EB',
+        'ubahn-green': '#009E60',
+        'ubahn-amber': '#F59E0B',
+        'energy-cyan': '#22D3EE',
+        'light-success': '#008451',
+        'light-warning': '#A2651B',
+        'light-energy': '#0E7490',
+        'light-primary': '#745B00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#F5C400',
+        'light-on-primary-container': '#3D2F00',
+        'light-secondary': '#C81E2B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EF2D3A',
+        'light-on-secondary-container': '#131313',
+        'light-tertiary': '#0891B2',
+        'light-on-tertiary': '#1E1E1E',
+        'light-tertiary-container': '#CFFAFE',
+        'light-on-tertiary-container': '#155E75',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#FAFAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FAFAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F5F8',
+        'light-surface-container': '#ECEEF3',
+        'light-surface-container-high': '#E4E7EE',
+        'light-surface-container-highest': '#DCE0E8',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#12141A',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#F5C400',
+        'dark-success': '#34D399',
+        'dark-warning': '#FBBF24',
+        'dark-energy': '#22D3EE',
+        'dark-primary': '#FFE49C',
+        'dark-on-primary': '#12141A',
+        'dark-primary-container': '#F5C400',
+        'dark-on-primary-container': '#12141A',
+        'dark-secondary': '#FF8A93',
+        'dark-on-secondary': '#450A0F',
+        'dark-secondary-container': '#EF2D3A',
+        'dark-on-secondary-container': '#131313',
+        'dark-tertiary': '#67E8F9',
+        'dark-on-tertiary': '#083344',
+        'dark-tertiary-container': '#0E7490',
+        'dark-on-tertiary-container': '#ECFEFF',
+        'dark-error': '#FCA5A5',
+        'dark-on-error': '#450A0A',
+        'dark-error-container': '#991B1B',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-background': '#0B0C10',
+        'dark-on-background': '#F8FAFC',
+        'dark-surface': '#0B0C10',
+        'dark-surface-dim': '#0B0C10',
+        'dark-surface-bright': '#262B36',
+        'dark-surface-container-lowest': '#07080B',
+        'dark-surface-container-low': '#12141A',
+        'dark-surface-container': '#171A21',
+        'dark-surface-container-high': '#1E222B',
+        'dark-surface-container-highest': '#262B36',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-variant': '#262B36',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#2D3340',
+        'dark-inverse-surface': '#F8FAFC',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#745B00',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '160ms',
+        'stamp-press': '260ms',
+        'ubahn-glide': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'stamp-press': '0ms',
+        'ubahn-glide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+        'stamp-press': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'ubahn-glide': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes stampPress {
+        0% { transform: scale(1.45) rotate(-8deg); opacity: 0.2; }
+        60% { transform: scale(0.94) rotate(-2deg); opacity: 1; }
+        100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+      }
+      .animate-stamp {
+        animation: stampPress 260ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      }
+      .train-track-indicator {
+        transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-stamp { animation: none; }
+      .train-track-indicator { transition: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-ubahn-gold selection:text-dark-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared App Shell Header -->
+    <header class="sticky top-0 z-30 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+      <div class="max-w-6xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="../landing/LandingPage.html" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-ubahn-gold rounded-sm">
+          <span class="flex flex-col gap-0.5 w-4" aria-hidden="true">
+            <span class="h-0.5 w-full bg-light-on-surface dark:bg-dark-on-surface"></span>
+            <span class="h-0.5 w-full bg-ubahn-red"></span>
+            <span class="h-0.5 w-full bg-ubahn-gold"></span>
+          </span>
+          <span class="font-headline text-title-lg tracking-tight">Germany_Assist</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-md sm:gap-gutter-lg">
+          <a href="../program-search/ProgramSearch.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">Programs</a>
+          <a href="DocumentChecklist.html" aria-current="page" class="font-label text-label-lg text-light-primary dark:text-dark-primary border-b-2 border-ubahn-gold pb-gutter-xs">Checklist</a>
+          <a href="../application-timeline/ApplicationTimeline.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">Timeline</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button id="rtl-toggle" type="button" aria-label="Toggle RTL layout preview" class="px-gutter-sm py-gutter-xs min-h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface hover:border-ubahn-gold transition-colors duration-state-change">RTL</button>
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle color theme" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- U-Bahn Progress Header -->
+      <section class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+          <div>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">EGYPT PAPERWORK &amp; STAMPS · LINE U6</span>
+            <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface dark:text-dark-on-surface">Cairo Document Checklist</h1>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span id="progress-label" class="font-mono text-mono-md text-light-primary dark:text-dark-primary tabular-nums">3 of 6 Stamped · 50%</span>
+          </div>
+        </div>
+
+        <!-- U-Bahn Line Progress Track -->
+        <div class="relative py-gutter-md px-gutter-sm">
+          <div class="h-1.5 w-full rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest"></div>
+          <div id="ubahn-fill" class="h-1.5 rounded-full bg-ubahn-gold -mt-1.5 transition-all duration-ubahn-glide" style="width: 50%;"></div>
+          <div class="flex items-center justify-between -mt-3">
+            <span class="w-4 h-4 rounded-full bg-ubahn-gold border-2 border-light-surface dark:border-dark-surface" title="University"></span>
+            <span class="w-4 h-4 rounded-full bg-ubahn-gold border-2 border-light-surface dark:border-dark-surface" title="MOFA"></span>
+            <span class="w-4 h-4 rounded-full bg-ubahn-gold border-2 border-light-surface dark:border-dark-surface" title="Translation"></span>
+            <span id="ubahn-train" class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-ubahn-gold text-dark-on-primary shadow-sm" title="Current Station">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">directions_subway</span>
+            </span>
+            <span class="w-4 h-4 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest border-2 border-light-outline dark:border-dark-outline" title="IELTS"></span>
+            <span class="w-4 h-4 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest border-2 border-light-outline dark:border-dark-outline" title="Blocked Account"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Status Filter Chips -->
+      <div class="flex flex-wrap items-center gap-gutter-sm" role="tablist" aria-label="Filter documents by status">
+        <button type="button" data-status-filter="all" aria-selected="true" class="status-tab px-gutter-md py-gutter-xs min-h-9 rounded-full border border-ubahn-gold bg-ubahn-gold text-dark-on-primary font-label text-label-md">All (6)</button>
+        <button type="button" data-status-filter="done" aria-selected="false" class="status-tab px-gutter-md py-gutter-xs min-h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-label text-label-md">Stamped</button>
+        <button type="button" data-status-filter="in_progress" aria-selected="false" class="status-tab px-gutter-md py-gutter-xs min-h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-label text-label-md">In Progress</button>
+        <button type="button" data-status-filter="not_started" aria-selected="false" class="status-tab px-gutter-md py-gutter-xs min-h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-label text-label-md">Not Started</button>
+      </div>
+
+      <!-- Document Cards Grid -->
+      <section aria-label="Required documents" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch" id="checklist-grid">
+
+        <!-- Doc 1: Done -->
+        <article data-status="done" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="doc-card h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">STEP 01 · UNIVERSITY</span>
+                <h2 class="font-headline text-headline-sm">Official Graduation Certificate &amp; Transcript</h2>
+              </div>
+              <span class="stamp-badge inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border-2 border-light-success dark:border-dark-success text-light-success dark:text-dark-success font-mono text-mono-sm uppercase -rotate-2 shrink-0">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified</span>
+                <span>STAMPED</span>
+              </span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Request bilingual Arabic/English originals with the Dean&#39;s seal and university registrar signature.
+            </p>
+          </div>
+          <footer class="border-t border-dashed border-light-outline-variant dark:border-dark-outline-variant pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Where: University Student Affairs</span>
+            <button type="button" class="cycle-status-btn px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-md hover:border-ubahn-gold transition-colors duration-state-change">Cycle status</button>
+          </footer>
+        </article>
+
+        <!-- Doc 2: Done -->
+        <article data-status="done" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="doc-card h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">STEP 02 · MOFA</span>
+                <h2 class="font-headline text-headline-sm">Ministry of Foreign Affairs Attestation</h2>
+              </div>
+              <span class="stamp-badge inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border-2 border-light-success dark:border-dark-success text-light-success dark:text-dark-success font-mono text-mono-sm uppercase -rotate-2 shrink-0">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified</span>
+                <span>STAMPED</span>
+              </span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Required on the back of your graduation certificate &amp; transcript before German Embassy legalization.
+            </p>
+          </div>
+          <footer class="border-t border-dashed border-light-outline-variant dark:border-dark-outline-variant pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Where: MOFA Tasdeeq (Mohandessin)</span>
+            <button type="button" class="cycle-status-btn px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-md hover:border-ubahn-gold transition-colors duration-state-change">Cycle status</button>
+          </footer>
+        </article>
+
+        <!-- Doc 3: Done -->
+        <article data-status="done" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="doc-card h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">STEP 03 · TRANSLATION</span>
+                <h2 class="font-headline text-headline-sm">Certified German / English Translation</h2>
+              </div>
+              <span class="stamp-badge inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border-2 border-light-success dark:border-dark-success text-light-success dark:text-dark-success font-mono text-mono-sm uppercase -rotate-2 shrink-0">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified</span>
+                <span>STAMPED</span>
+              </span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Use an Embassy-recognized translator in Cairo for any Arabic-only high school (Thanaweya Amma) or degree sheets.
+            </p>
+          </div>
+          <footer class="border-t border-dashed border-light-outline-variant dark:border-dark-outline-variant pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Where: Accredited Cairo Translator</span>
+            <button type="button" class="cycle-status-btn px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-md hover:border-ubahn-gold transition-colors duration-state-change">Cycle status</button>
+          </footer>
+        </article>
+
+        <!-- Doc 4: In Progress -->
+        <article data-status="in_progress" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="doc-card h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">STEP 04 · EMBASSY</span>
+                <h2 class="font-headline text-headline-sm">German Embassy Legalization</h2>
+              </div>
+              <span class="stamp-badge inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border border-light-warning dark:border-dark-warning text-light-warning dark:text-dark-warning font-mono text-mono-sm shrink-0">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">schedule</span>
+                <span>In Progress</span>
+              </span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Book your document legalization &amp; certified copy slot early—wait times in Cairo average 3–5 weeks.
+            </p>
+          </div>
+          <footer class="border-t border-dashed border-light-outline-variant dark:border-dark-outline-variant pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Where: German Embassy (Zamalek)</span>
+            <button type="button" class="cycle-status-btn px-gutter-md py-gutter-xs rounded bg-ubahn-gold text-dark-on-primary font-label text-label-md hover:opacity-90 active:scale-95 transition-transform duration-state-change">Mark stamped</button>
+          </footer>
+        </article>
+
+        <!-- Doc 5: In Progress -->
+        <article data-status="in_progress" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="doc-card h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">STEP 05 · LANGUAGE</span>
+                <h2 class="font-headline text-headline-sm">IELTS Academic / TOEFL iBT Report</h2>
+              </div>
+              <span class="stamp-badge inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border border-light-warning dark:border-dark-warning text-light-warning dark:text-dark-warning font-mono text-mono-sm shrink-0">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">schedule</span>
+                <span>In Progress</span>
+              </span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Target IELTS 6.5+ overall. Send electronic score reports directly to Uni-Assist or university portals.
+            </p>
+          </div>
+          <footer class="border-t border-dashed border-light-outline-variant dark:border-dark-outline-variant pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Where: British Council (Agouza) / IDP</span>
+            <button type="button" class="cycle-status-btn px-gutter-md py-gutter-xs rounded bg-ubahn-gold text-dark-on-primary font-label text-label-md hover:opacity-90 active:scale-95 transition-transform duration-state-change">Mark stamped</button>
+          </footer>
+        </article>
+
+        <!-- Doc 6: Not Started -->
+        <article data-status="not_started" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="doc-card h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">STEP 06 · VISA FINANCE</span>
+                <h2 class="font-headline text-headline-sm">Blocked Account (Sperrkonto €11,904)</h2>
+              </div>
+              <span class="stamp-badge inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-mono-sm shrink-0">
+                <span>Not Started</span>
+              </span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Open via Expatrio or Coracle after receiving your admission letter, then wire funds via CIB or NBE SWIFT.
+            </p>
+          </div>
+          <footer class="border-t border-dashed border-light-outline-variant dark:border-dark-outline-variant pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Where: Expatrio / Coracle + Bank</span>
+            <button type="button" class="cycle-status-btn px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-md hover:border-ubahn-gold transition-colors duration-state-change">Start step</button>
+          </footer>
+        </article>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function() {
+      var html = document.documentElement;
+      document.getElementById('theme-toggle').addEventListener('click', function() { html.classList.toggle('dark'); });
+      document.getElementById('rtl-toggle').addEventListener('click', function() {
+        var isRtl = html.getAttribute('dir') === 'rtl';
+        html.setAttribute('dir', isRtl ? 'ltr' : 'rtl');
+        this.textContent = isRtl ? 'RTL' : 'LTR';
+      });
+
+      var cards = document.querySelectorAll('.doc-card');
+      var progressLabel = document.getElementById('progress-label');
+      var fillBar = document.getElementById('ubahn-fill');
+
+      function updateProgress() {
+        var doneCount = 0;
+        cards.forEach(function(c) { if (c.dataset.status === 'done') doneCount++; });
+        var pct = Math.round((doneCount / cards.length) * 100);
+        progressLabel.textContent = doneCount + ' of ' + cards.length + ' Stamped · ' + pct + '%';
+        fillBar.style.width = pct + '%';
+      }
+
+      document.querySelectorAll('.cycle-status-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var card = this.closest('.doc-card');
+          var badge = card.querySelector('.stamp-badge');
+          var cur = card.dataset.status;
+          var next = cur === 'not_started' ? 'in_progress' : (cur === 'in_progress' ? 'done' : 'not_started');
+          card.dataset.status = next;
+
+          if (next === 'done') {
+            badge.className = 'stamp-badge animate-stamp inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border-2 border-light-success dark:border-dark-success text-light-success dark:text-dark-success font-mono text-mono-sm uppercase -rotate-2 shrink-0';
+            badge.innerHTML = '<span class="material-symbols-outlined text-body-md" aria-hidden="true">verified</span><span>STAMPED</span>';
+            this.textContent = 'Cycle status';
+          } else if (next === 'in_progress') {
+            badge.className = 'stamp-badge inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border border-light-warning dark:border-dark-warning text-light-warning dark:text-dark-warning font-mono text-mono-sm shrink-0';
+            badge.innerHTML = '<span class="material-symbols-outlined text-body-md" aria-hidden="true">schedule</span><span>In Progress</span>';
+            this.textContent = 'Mark stamped';
+          } else {
+            badge.className = 'stamp-badge inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-mono-sm shrink-0';
+            badge.innerHTML = '<span>Not Started</span>';
+            this.textContent = 'Start step';
+          }
+          updateProgress();
+        });
+      });
+
+      document.querySelectorAll('.status-tab').forEach(function(tab) {
+        tab.addEventListener('click', function() {
+          document.querySelectorAll('.status-tab').forEach(function(t) {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('bg-ubahn-gold', 'text-dark-on-primary', 'border-ubahn-gold');
+            t.classList.add('bg-light-surface-container', 'dark:bg-dark-surface-container', 'border-light-outline-variant', 'dark:border-dark-outline-variant');
+          });
+          this.setAttribute('aria-selected', 'true');
+          this.classList.add('bg-ubahn-gold', 'text-dark-on-primary', 'border-ubahn-gold');
+          this.classList.remove('bg-light-surface-container', 'dark:bg-dark-surface-container');
+
+          var f = this.dataset.statusFilter;
+          cards.forEach(function(c) {
+            c.style.display = (f === 'all' || c.dataset.status === f) ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

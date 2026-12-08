@@ -1,3 +1,4 @@
+import { TramFront } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
@@ -7,6 +8,7 @@ import {
 } from '../api/client';
 import { ChecklistDocumentItem } from '../components/ChecklistDocumentItem';
 import { ChecklistStepItem } from '../components/ChecklistStepItem';
+import { LineBadge } from '../components/ui/LineBadge';
 import { groupByPhase } from '../lib/groupByPhase';
 import { useProfile } from '../lib/profile';
 import { useShortlist } from '../lib/shortlist';
@@ -53,18 +55,20 @@ export function ChecklistPage() {
   const checklist = !loading ? result?.checklist : undefined;
 
   return (
-    <main className="detail">
-      <p>
-        <Link to="/">← All programs</Link>
-      </p>
-      <h1>Your checklist</h1>
-
-      <p className="card-meta">
-        Steps marked &quot;Depends on your university&quot; differ between public
-        and private universities: public ones get the registrar stamp, private
-        ones the Supreme Council of Universities stamp. Do the one that matches
-        your university.
-      </p>
+    <main className="flex flex-col gap-8">
+      <section className="flex flex-col gap-4 rounded-lg border border-outline-variant bg-surface-container p-6">
+        <div className="flex flex-col gap-1">
+          <span className="eyebrow">Egypt paperwork &amp; stamps · Line U6</span>
+          <h1 className="text-headline-md md:text-headline-lg">Your checklist</h1>
+        </div>
+        <p className="card-meta max-w-prose">
+          Steps marked &quot;Depends on your university&quot; differ between public
+          and private universities: public ones get the registrar stamp, private
+          ones the Supreme Council of Universities stamp. Do the one that matches
+          your university.
+        </p>
+        {checklist && <PhaseTrack phases={groupByPhase(checklist.steps).map((g) => g.phase)} />}
+      </section>
 
       {loading && <p aria-live="polite">Loading…</p>}
 
@@ -96,6 +100,46 @@ export function ChecklistPage() {
   );
 }
 
+// Stitch's U-Bahn track, with the real phases of THIS checklist as the stations, in order. It is a
+// map of the route, not progress: marking steps done comes with progress tracking (GM-43).
+function PhaseTrack({ phases }: { phases: string[] }) {
+  if (phases.length < 2) return null;
+  return (
+    <div className="px-2 pt-2" aria-hidden>
+      <div className="relative">
+        <div className="h-1.5 w-full rounded-full bg-ubahn-gold/40" />
+        <div className="-mt-3 flex items-center justify-between">
+          {phases.map((_, i) =>
+            i === 0 ? (
+              <span
+                key={i}
+                className="inline-flex size-7 items-center justify-center rounded-full bg-ubahn-gold text-on-gold"
+              >
+                <TramFront size={14} />
+              </span>
+            ) : (
+              <span
+                key={i}
+                className="size-4 rounded-full border-2 border-surface-container bg-ubahn-gold"
+              />
+            ),
+          )}
+        </div>
+      </div>
+      <div className="mt-2 hidden justify-between gap-2 sm:flex">
+        {phases.map((phase, i) => (
+          <span
+            key={i}
+            className="max-w-28 font-mono text-mono-sm text-on-surface-variant first:text-start last:text-end"
+          >
+            {phase}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ChecklistView({
   checklist,
   onRemove,
@@ -122,8 +166,8 @@ function ChecklistView({
         {hasPrograms ? (
           <ul className="rows">
             {checklist.programs.map((p) => (
-              <li key={p.id}>
-                <Link to={`/programs/${p.id}`}>{p.name}</Link>{' '}
+              <li key={p.id} className="flex-row flex-wrap items-center justify-between">
+                <Link to={`/programs/${p.id}`}>{p.name}</Link>
                 <button onClick={() => onRemove(p.id)}>Remove</button>
               </li>
             ))}
@@ -131,7 +175,7 @@ function ChecklistView({
         ) : (
           <p>
             Your list is empty, so this shows only the steps every student
-            needs. <Link to="/">Add programs</Link> to see the steps that
+            needs. <Link to="/programs">Add programs</Link> to see the steps that
             depend on them.
           </p>
         )}
@@ -147,9 +191,12 @@ function ChecklistView({
         </p>
       ))}
 
-      {phases.map(({ phase, items }) => (
-        <section key={phase} className="section">
-          <h2>{phase}</h2>
+      {phases.map(({ phase, items }, i) => (
+        <section key={`${phase}-${i}`} className="flex flex-col gap-4">
+          <div className="flex items-center gap-3">
+            <LineBadge color="gold">{String(i + 1).padStart(2, '0')}</LineBadge>
+            <h2 className="text-headline-md">{phase}</h2>
+          </div>
           <ol className="steps">
             {items.map((item) => (
               <ChecklistStepItem
@@ -163,9 +210,9 @@ function ChecklistView({
       ))}
 
       {checklist.documents.length > 0 && (
-        <section className="section">
-          <h2>Documents</h2>
-          <ul className="rows">
+        <section className="flex flex-col gap-4">
+          <h2 className="text-headline-md">Documents</h2>
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {checklist.documents.map((item) => (
               <ChecklistDocumentItem
                 key={item.document.key}
