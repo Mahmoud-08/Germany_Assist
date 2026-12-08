@@ -15,9 +15,9 @@ It is also my way of learning how to design and build a real system properly.
 
 ## Status
 
-Early stage. The API (`api/`) and web app (`web/`) run locally; `worker/` is the background-job skeleton (GM-29) and fetches nothing yet.
+Early stage. The API (`app/api/`) and web app (`app/web/`) run locally. `scraper/` runs the background jobs: it fetches program pages and PDFs, extracts facts, and starts the DAAD sync on schedule.
 
-Run the worker (Docker database up, `worker/.env` copied from `.env.example`): `cd worker && npm install && npm run dev`. It logs a heartbeat every minute.
+Run the scraper (Docker database up, `scraper/.env` copied from `.env.example`): `cd scraper && npm install && npm run dev`.
 
 ## Tech stack
 
@@ -30,10 +30,13 @@ Run the worker (Docker database up, `worker/.env` copied from `.env.example`): `
 
 ## Project structure
 
-- `api/`: the backend REST API (NestJS)
-- `web/`: the frontend app (React)
-- `worker/`: background jobs that fetch and extract program data
+- `app/`: the product students use
+  - `app/api/`: the backend REST API (NestJS). Owns the database schema and migrations (Prisma).
+  - `app/web/`: the frontend app (React)
+- `scraper/`: background jobs that fetch and extract program data into the same database
+  (the DAAD sync code still lives in `app/api/src/daad/` for now)
 - `docs/`: spec, decisions log, and planning documents
+- `compose.yaml`, `scripts/`: the local database, shared by both halves
 
 ## Getting started
 

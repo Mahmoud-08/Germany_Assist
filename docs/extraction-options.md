@@ -82,9 +82,9 @@ Pick one, or mix them (they combine).
 
 ## Where the code is
 
-`worker/src/extract/` (schema, quote check, page selection, prompt, Claude wrapper, run logic),
-`worker/src/jobs/extract-program.ts`, `worker/src/cli/extract-enqueue.ts` and `extract-report.ts`.
-The model is a setting: `EXTRACT_MODEL` in `worker/.env` (default `claude-opus-5-5`).
+`scraper/src/extract/` (schema, quote check, page selection, prompt, Claude wrapper, run logic),
+`scraper/src/jobs/extract-program.ts`, `scraper/src/cli/extract-enqueue.ts` and `extract-report.ts`.
+The model is a setting: `EXTRACT_MODEL` in `scraper/.env` (default `claude-opus-5-5`).
 
 ## What the by-hand pilot showed (2026-11-11)
 

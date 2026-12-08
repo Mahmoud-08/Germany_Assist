@@ -5,7 +5,7 @@ Every field is `yes`, `no` or `unknown`. "First-hand" means it comes from the ow
 
 ## Entry template
 
-Matches `Step` and `Document` in `api/prisma/schema.prisma`.
+Matches `Step` and `Document` in `app/api/prisma/schema.prisma`.
 
 - **Step:** title, phase, where, cost (min, max, currency), estimated days, depends on, source (URL, quote, date checked)
 - **Document:** name, needs translation, needs attestation, notes, source

@@ -1,0 +1,600 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum VerificationStatus {
+  unverified
+  verified
+}
+
+// One enum for every "yes / no / unknown" field (Fee.status, Requirement.status,
+// Document.needsTranslation, Document.needsAttestation, UserProfile.greStatus).
+enum YesNoUnknown {
+  yes
+  no
+  unknown
+}
+
+// Germany has two main types of higher-education institution (DAAD lists both).
+enum UniversityType {
+  university
+  applied_sciences
+  research_institute
+  unknown
+}
+
+enum GraduationStatus {
+  graduated
+  final_year
+}
+
+enum Intake {
+  winter
+  summer
+}
+
+enum ApplicantGroup {
+  eu
+  non_eu
+  all
+}
+
+enum ApplicationRoute {
+  uni_assist
+  direct
+  unknown
+}
+
+enum FeeKind {
+  tuition
+  semester_contribution
+  application_fee
+  other
+}
+
+enum FeePer {
+  semester
+  year
+  once
+}
+
+enum RequirementType {
+  english_level
+  german_level
+  academic_background
+  gpa
+  gre
+  // A test or interview taken before acceptance. Date and format are in `value`.
+  admission_test
+  other
+}
+
+enum ReportStatus {
+  open
+  resolved
+  rejected
+}
+
+model Source {
+  id          String   @id @default(uuid()) @db.Uuid
+  url         String
+  quote       String   @db.Text
+  fetchedAt   DateTime @map("fetched_at")
+  contentHash String   @map("content_hash")
+
+  programs     Program[]
+  fees         Fee[]
+  requirements Requirement[]
+  deadlines    Deadline[]
+  documents    Document[]
+  steps        Step[]
+
+  @@map("source")
+}
+
+// GM-30: raw pages fetched by the worker. Source stays one row per citation (url + quote);
+// a page keeps its whole text here, one PageVersion per distinct text.
+enum PageStatus {
+  queued
+  fetched
+  failed
+}
+
+// Why a page could not be fetched. Each one has a next action in scraper/src/pages/next-actions.ts.
+enum FetchFailure {
+  temporary
+  blocked
+  robots_disallowed
+  bad_certificate
+  needs_login
+  not_found
+  needs_browser
+  unsupported_type
+  too_large
+  pdf_no_text
+  pdf_unreadable
+}
+
+model Page {
+  id            String        @id @default(uuid()) @db.Uuid
+  url           String        @unique
+  host          String
+  status        PageStatus    @default(queued)
+  failure       FetchFailure?
+  failureDetail String?       @map("failure_detail")
+  attempts      Int           @default(0)
+  lastAttemptAt DateTime?     @map("last_attempt_at")
+  lastFetchedAt DateTime?     @map("last_fetched_at")
+  finalUrl      String?       @map("final_url")
+  // 0 = a program website; 1 = linked from one; 2 = linked from a depth-1 page. Pages at depth 2
+  // are read but their links are not followed. The smallest depth any program website reaches it by.
+  depth         Int           @default(0)
+  createdAt     DateTime      @default(now()) @map("created_at")
+
+  versions PageVersion[]
+  linksOut PageLink[]    @relation("LinkFrom")
+  linksIn  PageLink[]    @relation("LinkTo")
+
+  @@index([host])
+  @@index([status])
+  @@map("page")
+}
+
+// One row per distinct extracted text of a page. The hash is of the extracted text (not the raw
+// HTML, which changes on every load), so fetching an unchanged page again only bumps lastSeenAt.
+model PageVersion {
+  id          String   @id @default(uuid()) @db.Uuid
+  pageId      String   @map("page_id") @db.Uuid
+  page        Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  contentHash String   @map("content_hash")
+  title       String?
+  text        String   @db.Text
+  links       Json     @default("[]")
+  contentType String   @map("content_type")
+  httpStatus  Int      @map("http_status")
+  rawGzip     Bytes    @map("raw_gzip")
+  fetchedAt   DateTime @map("fetched_at")
+  lastSeenAt  DateTime @map("last_seen_at")
+
+  extractedFacts ExtractedFact[]
+
+  @@unique([pageId, contentHash])
+  @@map("page_version")
+}
+
+// "This page linked to that page and we followed it." One row per pair, so the same university
+// regulation linked from many programs is one page with many edges. Lets GM-31 walk from a program
+// website to the admission page to the SPO and cite the right document.
+model PageLink {
+  id         String @id @default(uuid()) @db.Uuid
+  fromPageId String @map("from_page_id") @db.Uuid
+  from       Page   @relation("LinkFrom", fields: [fromPageId], references: [id], onDelete: Cascade)
+  toPageId   String @map("to_page_id") @db.Uuid
+  to         Page   @relation("LinkTo", fields: [toPageId], references: [id], onDelete: Cascade)
+  label      String
+  // How well the link text and address matched the requirement keywords (see scraper/src/pages/links.ts).
+  score      Int
+
+  @@unique([fromPageId, toPageId])
+  @@index([toPageId])
+  @@map("page_link")
+}
+
+// GM-31: what Claude read from a program's stored pages. Kept apart from the requirement rows on
+// purpose: nothing here reaches a student until GM-34 turns it into a reviewed candidate.
+enum ExtractionStatus {
+  succeeded
+  failed
+}
+
+enum ExtractedTopic {
+  english
+  german
+  grade
+  gre
+  degree_field
+  ects
+  application_route
+  document
+}
+
+// One run of the extraction for one program. The input hash (prompt version, model, the page
+// versions sent) is unique per program, so the same input is never paid for twice.
+model Extraction {
+  id              String           @id @default(uuid()) @db.Uuid
+  programId       String           @map("program_id") @db.Uuid
+  program         Program          @relation(fields: [programId], references: [id], onDelete: Cascade)
+  status          ExtractionStatus
+  inputHash       String           @map("input_hash")
+  promptVersion   Int              @map("prompt_version")
+  // The model that answered (from the response, so a fallback model is visible).
+  model           String
+  // The page versions that were sent, in the order they were sent.
+  pageVersionIds  String[]         @map("page_version_ids") @db.Uuid
+  // Pages left out, each with the reason (over the size cap).
+  pagesSkipped    Json             @default("[]") @map("pages_skipped")
+  inputTokens     Int              @default(0) @map("input_tokens")
+  outputTokens    Int              @default(0) @map("output_tokens")
+  cacheReadTokens Int              @default(0) @map("cache_read_tokens")
+  costUsd         Decimal          @default(0) @map("cost_usd") @db.Decimal(10, 4)
+  attempts        Int              @default(0)
+  // Why a run failed. Never the invalid answer itself: invalid output is not stored.
+  error           String?
+  // Facts thrown away, counted per reason (e.g. { "quote_not_found": 2 }). No content.
+  factsDropped    Json             @default("{}") @map("facts_dropped")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  finishedAt      DateTime?        @map("finished_at")
+
+  facts ExtractedFact[]
+
+  @@unique([programId, inputHash])
+  @@map("extraction")
+}
+
+// One fact that passed the schema and whose quote was found, letter by letter, in the stored
+// text of the page it cites. `value` uses the shapes the matching engine already reads.
+model ExtractedFact {
+  id            String         @id @default(uuid()) @db.Uuid
+  extractionId  String         @map("extraction_id") @db.Uuid
+  extraction    Extraction     @relation(fields: [extractionId], references: [id], onDelete: Cascade)
+  programId     String         @map("program_id") @db.Uuid
+  program       Program        @relation(fields: [programId], references: [id], onDelete: Cascade)
+  topic         ExtractedTopic
+  status        YesNoUnknown
+  value         Json?
+  quote         String         @db.Text
+  pageVersionId String         @map("page_version_id") @db.Uuid
+  pageVersion   PageVersion    @relation(fields: [pageVersionId], references: [id], onDelete: Cascade)
+  // Page number inside a PDF (1-based), from the form feeds between pages.
+  pdfPage       Int?           @map("pdf_page")
+  note          String?
+
+  @@index([programId, topic])
+  @@index([extractionId])
+  @@map("extracted_fact")
+}
+
+// GM-28d: the repeatable DAAD sync. Every run is logged, also a refused one, so "when did we last
+// check DAAD" and "why was a run refused" are always answerable.
+enum DaadRunKind {
+  list // weekly: the two filter lists and the tags, plus pages of new programs
+  pages // monthly: every listed detail page read again
+}
+
+enum DaadRunStatus {
+  accepted
+  refused // a guard rule failed: nothing was written
+  failed // a crash or a network stop: nothing was written
+  dry_run
+}
+
+enum DaadChangeKind {
+  new
+  removed
+  returned
+  changed
+}
+
+enum DaadChangeStatus {
+  applied
+  pending // needs a person: a protected program, or a suspicious page
+  dismissed
+}
+
+model DaadSyncRun {
+  id          String        @id @default(uuid()) @db.Uuid
+  kind        DaadRunKind
+  status      DaadRunStatus
+  startedAt   DateTime      @map("started_at")
+  finishedAt  DateTime?     @map("finished_at")
+  // Per scope list counts, pages fetched, changes by kind... (see src/daad/daad.run.ts).
+  counts      Json          @default("{}")
+  // Why the run was refused, one sentence per failed rule.
+  refusals    String[]      @default([])
+  // Folder under _inbox/daad/runs/ with what this run fetched.
+  snapshotDir String        @map("snapshot_dir")
+
+  changes DaadChange[]
+
+  @@index([kind, status, startedAt])
+  @@map("daad_sync_run")
+}
+
+// One change found by a run: applied automatically, or pending for a person. Kept after the
+// program is deleted (programId becomes null, daadRef stays), so the history is never lost.
+model DaadChange {
+  id        String           @id @default(uuid()) @db.Uuid
+  runId     String           @map("run_id") @db.Uuid
+  run       DaadSyncRun      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  daadRef   String           @map("daad_ref")
+  programId String?          @map("program_id") @db.Uuid
+  program   Program?         @relation(fields: [programId], references: [id], onDelete: SetNull)
+  kind      DaadChangeKind
+  status    DaadChangeStatus
+  // [{ field, before, after }] for `changed`; the program name for the other kinds.
+  changes   Json             @default("[]")
+  // Why it is pending (protected program, suspicious page...). Null when applied.
+  reason    String?
+  createdAt DateTime         @default(now()) @map("created_at")
+  decidedAt DateTime?        @map("decided_at")
+
+  @@index([status])
+  @@index([daadRef])
+  @@map("daad_change")
+}
+
+model University {
+  id      String         @id @default(uuid()) @db.Uuid
+  name    String
+  city    String?
+  website String?
+  type    UniversityType @default(unknown)
+
+  programs Program[]
+
+  @@map("university")
+}
+
+model Program {
+  id                    String             @id @default(uuid()) @db.Uuid
+  universityId          String             @map("university_id") @db.Uuid
+  university            University         @relation(fields: [universityId], references: [id])
+  sourceId              String             @map("source_id") @db.Uuid
+  source                Source             @relation(fields: [sourceId], references: [id])
+  daadRef               String?            @unique @map("daad_ref")
+  // Which yearly DAAD release this row's data came from, e.g. "2026/2027".
+  // One row per program: a newer release updates the row, history lives in Source.
+  edition               String?
+  name                  String
+  degreeType            String             @map("degree_type")
+  subjectGroup          String?            @map("subject_group")
+  areaOfStudy           String?            @map("area_of_study")
+  subjects              String[]
+  // Our own two-level topic tree, derived from the DAAD fields above (src/programs/taxonomy.ts).
+  // Real columns because the list page filters on them.
+  category              String?
+  specialties           String[]
+  teachingLanguages     String[]           @map("teaching_languages")
+  studyModes            String[]           @map("study_modes")
+  startTerms            String[]           @map("start_terms")
+  durationSemesters     Int?               @map("duration_semesters")
+  officialUrl           String?            @map("official_url")
+  verificationStatus    VerificationStatus @default(unverified) @map("verification_status")
+  // Two checks, both "null = not done" (GM-26b, GM-26c). "Fully checked" is derived: both set.
+  // MATCHING check, what the student HAS: the day someone read every source that can hold the
+  // matching requirements (English, German, grade, GRE, degree field), not only the DAAD
+  // summary. Only then does a requirement with no row count as "not required"; the matching
+  // engine reads it. Set it only together with requirementsSources.
+  requirementsCheckedAt DateTime?          @map("requirements_checked_at")
+  // The pages that were read: program page, admissions page, regulations PDF, uni-assist...
+  requirementsSources   String[]           @default([]) @map("requirements_sources")
+  // STEPS check, what the student DOES: the same for the application steps (documents, tests,
+  // essay, interview, VPD, deadlines). It never affects matching.
+  stepsCheckedAt        DateTime?          @map("steps_checked_at")
+  stepsSources          String[]           @default([]) @map("steps_sources")
+  extra                 Json?
+  // GM-28d: set when an accepted DAAD list check no longer has this program. Hidden from the list
+  // and matching, never deleted; cleared again if the program comes back.
+  delistedAt            DateTime?          @map("delisted_at")
+
+  fees           Fee[]
+  requirements   Requirement[]
+  deadlines      Deadline[]
+  documents      ProgramDocument[]
+  shortlists     Shortlist[]
+  extractions    Extraction[]
+  extractedFacts ExtractedFact[]
+  daadChanges    DaadChange[]
+
+  @@index([universityId])
+  @@index([sourceId])
+  @@index([category])
+  @@map("program")
+}
+
+model Fee {
+  id             String         @id @default(uuid()) @db.Uuid
+  programId      String         @map("program_id") @db.Uuid
+  program        Program        @relation(fields: [programId], references: [id])
+  kind           FeeKind
+  amount         Decimal?       @db.Decimal(10, 2)
+  currency       String?
+  isApproximate  Boolean        @default(false) @map("is_approximate")
+  applicantGroup ApplicantGroup @default(all) @map("applicant_group")
+  per            FeePer?
+  validFor       String?        @map("valid_for")
+  status         YesNoUnknown   @default(unknown)
+  sourceId       String         @map("source_id") @db.Uuid
+  source         Source         @relation(fields: [sourceId], references: [id])
+  lastVerifiedAt DateTime?      @map("last_verified_at")
+
+  @@index([programId])
+  @@index([sourceId])
+  @@map("fee")
+}
+
+model Requirement {
+  id             String          @id @default(uuid()) @db.Uuid
+  programId      String          @map("program_id") @db.Uuid
+  program        Program         @relation(fields: [programId], references: [id])
+  type           RequirementType
+  value          Json?
+  status         YesNoUnknown    @default(unknown)
+  isCheckable    Boolean         @default(false) @map("is_checkable")
+  sourceId       String          @map("source_id") @db.Uuid
+  source         Source          @relation(fields: [sourceId], references: [id])
+  lastVerifiedAt DateTime?       @map("last_verified_at")
+
+  @@index([programId])
+  @@index([sourceId])
+  @@map("requirement")
+}
+
+// Month/day windows with no year: the real date is computed from the intake year the student targets.
+model Deadline {
+  id               String           @id @default(uuid()) @db.Uuid
+  programId        String           @map("program_id") @db.Uuid
+  program          Program          @relation(fields: [programId], references: [id])
+  intake           Intake
+  applicantGroup   ApplicantGroup   @map("applicant_group")
+  opensMonth       Int?             @map("opens_month")
+  opensDay         Int?             @map("opens_day")
+  closesMonth      Int?             @map("closes_month")
+  closesDay        Int?             @map("closes_day")
+  applicationRoute ApplicationRoute @default(unknown) @map("application_route")
+  applicationUrl   String?          @map("application_url")
+  sourceId         String           @map("source_id") @db.Uuid
+  source           Source           @relation(fields: [sourceId], references: [id])
+
+  @@index([programId])
+  @@index([sourceId])
+  @@map("deadline")
+}
+
+model Document {
+  id               String       @id @default(uuid()) @db.Uuid
+  key              String       @unique
+  name             String
+  needsTranslation YesNoUnknown @default(unknown) @map("needs_translation")
+  needsAttestation YesNoUnknown @default(unknown) @map("needs_attestation")
+  notes            String?      @db.Text
+  details          Json? // display-only extras; today only { ar: { name, notes } }
+  sourceId         String       @map("source_id") @db.Uuid
+  source           Source       @relation(fields: [sourceId], references: [id])
+
+  programs ProgramDocument[]
+  steps    DocumentStep[]
+
+  @@index([sourceId])
+  @@map("document")
+}
+
+model Step {
+  id             String    @id @default(uuid()) @db.Uuid
+  key            String    @unique
+  title          String
+  details        Json?
+  whereAr        String?   @map("where_ar") @db.Text
+  estimatedDays  Int?      @map("estimated_days")
+  costMin        Decimal?  @map("cost_min") @db.Decimal(10, 2)
+  costMax        Decimal?  @map("cost_max") @db.Decimal(10, 2)
+  costCurrency   String?   @map("cost_currency")
+  phaseOrder     Int       @map("phase_order")
+  sourceId       String    @map("source_id") @db.Uuid
+  source         Source    @relation(fields: [sourceId], references: [id])
+  lastVerifiedAt DateTime? @map("last_verified_at")
+
+  documents  DocumentStep[]
+  dependsOn  StepDependency[] @relation("StepDependsOn")
+  requiredBy StepDependency[] @relation("StepRequiredBy")
+  progress   Progress[]
+
+  @@index([sourceId])
+  @@map("step")
+}
+
+// --- join tables for the many-to-many links (explicit, so we control names) ---
+
+model ProgramDocument {
+  programId  String   @map("program_id") @db.Uuid
+  program    Program  @relation(fields: [programId], references: [id], onDelete: Cascade)
+  documentId String   @map("document_id") @db.Uuid
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([programId, documentId])
+  @@index([documentId])
+  @@map("program_document")
+}
+
+model DocumentStep {
+  documentId String   @map("document_id") @db.Uuid
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  stepId     String   @map("step_id") @db.Uuid
+  step       Step     @relation(fields: [stepId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, stepId])
+  @@index([stepId])
+  @@map("document_step")
+}
+
+// "step depends on dependsOnStep" (self-relation on Step)
+model StepDependency {
+  stepId          String @map("step_id") @db.Uuid
+  step            Step   @relation("StepDependsOn", fields: [stepId], references: [id], onDelete: Cascade)
+  dependsOnStepId String @map("depends_on_step_id") @db.Uuid
+  dependsOnStep   Step   @relation("StepRequiredBy", fields: [dependsOnStepId], references: [id], onDelete: Cascade)
+
+  @@id([stepId, dependsOnStepId])
+  @@index([dependsOnStepId])
+  @@map("step_dependency")
+}
+
+// --- user side ---
+
+model UserProfile {
+  id               String            @id @default(uuid()) @db.Uuid
+  degree           String?
+  field            String?
+  university       String?
+  graduationStatus GraduationStatus? @map("graduation_status")
+  graduationDate   DateTime?         @map("graduation_date") @db.Date
+  gradingSystem    String?           @map("grading_system")
+  gpa              Decimal?          @db.Decimal(4, 2)
+  certificates     Json?
+  greStatus        YesNoUnknown      @default(unknown) @map("gre_status")
+  targetIntake     Intake?           @map("target_intake")
+  preferences      Json?
+
+  shortlists Shortlist[]
+  progress   Progress[]
+  reports    Report[]
+
+  @@map("user_profile")
+}
+
+model Shortlist {
+  profileId String      @map("profile_id") @db.Uuid
+  profile   UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  programId String      @map("program_id") @db.Uuid
+  program   Program     @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, programId])
+  @@index([programId])
+  @@map("shortlist")
+}
+
+model Progress {
+  profileId   String      @map("profile_id") @db.Uuid
+  profile     UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  stepId      String      @map("step_id") @db.Uuid
+  step        Step        @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  completedAt DateTime    @default(now()) @map("completed_at")
+
+  @@id([profileId, stepId])
+  @@index([stepId])
+  @@map("progress")
+}
+
+// targetType + targetId point at any row (a Program, a Fee, ...), so there is no foreign key on targetId.
+model Report {
+  id         String       @id @default(uuid()) @db.Uuid
+  profileId  String       @map("profile_id") @db.Uuid
+  profile    UserProfile  @relation(fields: [profileId], references: [id])
+  targetType String       @map("target_type")
+  targetId   String       @map("target_id") @db.Uuid
+  message    String       @db.Text
+  status     ReportStatus @default(open)
+
+  @@index([profileId])
+  @@map("report")
+}
