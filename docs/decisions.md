@@ -443,6 +443,7 @@
 - **"Shortlisted applicants are invited" to a test or interview is `yes` with a note; "may be invited" is unknown.** Reason: the first is a step of the process, the second only a possibility.
 - **A page that only links to the rules gets a note and no values; no field is stored when no degree name is written.** Reason: nothing to quote means nothing to store.
 - **Readings were written in a short form in the session scratchpad and expanded to the full files; the short form is not kept.** Reason: the full files in `_inbox/daad/readings/` are the source of truth and pass `--check`; the short form was only a typing aid.
+- **The reading files are committed to the (private) repo; the DAAD pages and the `todo/` texts are not (owner, 2026-12-09).** Reason: the readings cannot be made again without reading 701 texts, and the teammate gets them with a clone instead of a file exchange. Risk accepted: they hold short DAAD quotes and git keeps them forever; if the repo goes public or DAAD objects, they must be removed from the history first.
 
 ## GM-63 Split the repo into app/ and scraper/
 - **`app/` (api + web) and `scraper/` instead of `api/`, `web/`, `worker/` side by side.** Reason: the repo has two halves with different jobs, the product students use and the data collection behind it, and the folders now say so. This reverses the 2026-10-21 choice against an extra folder level: back then there were three small parts, now the scraper is a big part of its own.
