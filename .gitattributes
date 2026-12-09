@@ -1,0 +1,2 @@
+# DAAD data: keep the bytes exactly as saved (hashes are taken over them)
+_inbox/daad/** -text

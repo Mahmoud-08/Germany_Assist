@@ -12,10 +12,15 @@ coverage/
 app/api/src/generated/
 
 # Saved DAAD pages for data entry: copyrighted, never commit.
-# Exception (owner, 2026-12-09): the reading files, so the team gets them by clone (private repo).
+# Exception (owner, 2026-12-09, private repo): the reading files and the accepted DAAD pages, so the team's
+# database fills with one command after a pull (npm run import:daad). Never the runs/ snapshots or todo/ texts.
 /_inbox/*
 !/_inbox/daad/
 /_inbox/daad/*
 !/_inbox/daad/readings/
+!/_inbox/daad/detail/
+!/_inbox/daad/manifest.json
+!/_inbox/daad/list.json
+!/_inbox/daad/tags.json
 /_inbox/daad/readings/*
 !/_inbox/daad/readings/batch-*.json
