@@ -11,5 +11,11 @@ coverage/
 # Prisma generated client (rebuilt from schema.prisma)
 app/api/src/generated/
 
-# Saved DAAD pages for data entry: copyrighted, never commit
-/_inbox/
+# Saved DAAD pages for data entry: copyrighted, never commit.
+# Exception (owner, 2026-12-09): the reading files, so the team gets them by clone (private repo).
+/_inbox/*
+!/_inbox/daad/
+/_inbox/daad/*
+!/_inbox/daad/readings/
+/_inbox/daad/readings/*
+!/_inbox/daad/readings/batch-*.json

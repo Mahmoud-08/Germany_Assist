@@ -1,0 +1,237 @@
+[
+  {
+    "daadRef": 10396,
+    "admissionTextHash": "57a8be221423acffbbd1c1e494de28213d178cc55f4d1b97b75ca807f9251c88",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-07",
+    "grade": {
+      "status": "yes",
+      "quote": "equivalent to a three-year German Bachelor's degree, final grade 2.5 minimum",
+      "asWritten": "final grade 2.5 minimum",
+      "worstAllowedGermanGrade": 2.5
+    },
+    "gre": {
+      "status": "yes",
+      "quote": "Further requirements only for applicants from non-EU/EEA countries: GRE Revised General Test with at least 157 points in the \"Quantitative Reasoning\" section and at least 4.0 points in the \"Analytical Writing\" section",
+      "strength": "required"
+    },
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [],
+    "note": "GRE applies to non-EU applicants (Egypt). Waived for a CGPA better than 1.3 (German scale). Minimums: Quantitative 157, Analytical Writing 4.0."
+  },
+  {
+    "daadRef": 4454,
+    "admissionTextHash": "eaad9354052c0ddc222e307c997f038e32b6c4023be3e1049c619a2066c966af",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-07",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "A completed Bachelor's programme (or equivalent) with a profile in the natural sciences or engineering",
+      "fieldsAsWritten": ["natural sciences", "engineering"],
+      "acceptedFields": ["@engineering"],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [
+      {
+        "status": "yes",
+        "quote": "A score of at least 50% on an electronic aptitude test",
+        "kind": "aptitude",
+        "mode": null,
+        "dateNote": "At least 50% needed."
+      }
+    ],
+    "note": "Also needs subject knowledge (biotechnology, biochemistry, organic chemistry, molecular biology, microbiology, process engineering): at least 80 of 130 points. Not a grade, not stored."
+  },
+  {
+    "daadRef": 10347,
+    "admissionTextHash": "fecb5204a098289450ce4fb3e13fc82c6b19a0afa5a586bbae5bc77380e57273",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-07",
+    "grade": {
+      "status": "yes",
+      "quote": "the Bachelor's grade (GPA) should be 2.0 or better according to the German grading system",
+      "asWritten": "2.0 or better (German grading system)",
+      "worstAllowedGermanGrade": 2.0
+    },
+    "gre": {
+      "status": "no",
+      "quote": "English certificate (GRE recommended)",
+      "strength": "recommended"
+    },
+    "degreeField": {
+      "quote": "Bachelor's degree in mechanical engineering, with a focus on one of the selectable specialisations",
+      "fieldsAsWritten": ["mechanical engineering"],
+      "acceptedFields": ["Mechanical Engineering"],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": "Credit points per discipline are published on the department website, no number here."
+  },
+  {
+    "daadRef": 5403,
+    "admissionTextHash": "8528dd78f13e4d924de03faa4b41243040c01133e8c6550dde644710a09f9ce6",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-07",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "or an equivalent degree in materials science, physics, chemistry, electrical engineering or engineering with a focus on materials science",
+      "fieldsAsWritten": ["materials science", "physics", "chemistry", "electrical engineering", "engineering with a focus on materials science"],
+      "acceptedFields": ["Materials Science and Engineering", "Electrical Engineering"],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [
+      {
+        "status": "yes",
+        "quote": "Qualification assessment procedure (including online test in mathematics and physics)",
+        "kind": "aptitude",
+        "mode": "online",
+        "dateNote": "Mathematics and physics."
+      }
+    ],
+    "note": "Mechanical engineering counts only with one of the listed majors, so it is not in acceptedFields."
+  },
+  {
+    "daadRef": 8911,
+    "admissionTextHash": "3b35666257ddcc6abf267b49f83d6c3c6768069ca4d29855c44a72b2eead0ef2",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-07",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "a first degree in engineering (civil engineering, economics and engineering, transport engineering, mechanical engineering, electrical engineering or computer science), in the natural sciences (physics, mathematics, geography or geodesy), in transport economics, or another degree",
+      "fieldsAsWritten": ["engineering (civil, economics and engineering, transport, mechanical, electrical, computer science)", "natural sciences (physics, mathematics, geography, geodesy)", "transport economics", "another degree guaranteeing comparable prior knowledge"],
+      "acceptedFields": ["@engineering", "@cs"],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [
+      {
+        "status": "unknown",
+        "quote": "An assessment interview will be conducted if necessary.",
+        "kind": "interview",
+        "mode": null,
+        "dateNote": null
+      }
+    ],
+    "note": "Special knowledge (mathematics, physics, technical mechanics, computer science) is checked under the Aptitude Assessment Regulations: a procedure, not stored as a test."
+  },
+  {
+    "daadRef": 7730,
+    "admissionTextHash": "70936ab25721efb8de4a2c2057c9b83f0e7dfdb99eb37ae560b7cbd8c79754a1",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-07",
+    "grade": {
+      "status": "yes",
+      "quote": "you have a final grade of 2.5 or better",
+      "asWritten": "final grade of 2.5 or better",
+      "worstAllowedGermanGrade": 2.5
+    },
+    "gre": null,
+    "degreeField": {
+      "quote": "you have an undergraduate degree (Bachelor's or \"Diplom\") in Architecture with at least 210 credit points",
+      "fieldsAsWritten": ["Architecture"],
+      "acceptedFields": ["Architecture"],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "in Architecture with at least 210 credit points",
+      "minimumEcts": 210,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": "With 180 credits a graduate can add 30 through a preliminary course in Germany (office practice and a design project) before entry."
+  },
+  {
+    "daadRef": 10380,
+    "admissionTextHash": "e77110d7a0317324fd545720f9fb13e8478d9df5b8ac3f625d14bb348daaa833",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-07",
+    "grade": {
+      "status": "yes",
+      "quote": "the grades you obtained during your Bachelor’s programme, as well as your written documents, will be evaluated using a point system",
+      "asWritten": "Bachelor's grades are scored in the aptitude assessment; no minimum stated",
+      "worstAllowedGermanGrade": null
+    },
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [
+      {
+        "status": "unknown",
+        "quote": "Depending on the amount of points accumulated, applicants are immediately admitted, rejected, or invited to an admissions interview.",
+        "kind": "interview",
+        "mode": null,
+        "dateNote": null
+      }
+    ],
+    "note": "TUM aptitude assessment, two stages: documents and grades scored, then some applicants are interviewed."
+  },
+  {
+    "daadRef": 10490,
+    "admissionTextHash": "9151ee7b19b34203949c271f31626631d3eeb91654f6533cb22fec7705b81e37",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-07",
+    "grade": {
+      "status": "yes",
+      "quote": "A German grade of at least 3.2 is required for admission to the Master's degree programme (on a scale from 1.0 = best to 4.0 = minimum pass).",
+      "asWritten": "German grade of at least 3.2",
+      "worstAllowedGermanGrade": 3.2
+    },
+    "gre": null,
+    "degreeField": {
+      "quote": "Admission to the Master's degree programme is only possible if the Bachelor's degree programme is comparable to the Bachelor's degree programme in Chemistry at TU Dortmund University.",
+      "fieldsAsWritten": ["Chemistry"],
+      "acceptedFields": [],
+      "listIsExhaustive": true,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": "Chemistry is not on our field list, so the row stays check manually. Equivalence is checked on application."
+  },
+  {
+    "daadRef": 6103,
+    "admissionTextHash": "24fe30ea1bceccb00da2a20b5c04b7d40a85659b7b443f46a7f220d62d89756e",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-07",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "Bachelor's degree in materials science or a similar subject",
+      "fieldsAsWritten": ["materials science"],
+      "acceptedFields": ["Materials Science and Engineering"],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": null
+  },
+  {
+    "daadRef": 3629,
+    "admissionTextHash": "c63982b5a8b085ed958b9beb4bd250ef40ea701fdd91f73a8feb8e6e66aff65d",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-07",
+    "grade": null,
+    "gre": {
+      "status": "no",
+      "quote": "GRE test strongly recommended",
+      "strength": "recommended"
+    },
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [],
+    "note": "\"Strongly recommended\": stored as not required, but a student should treat it as close to required."
+  }
+]

@@ -1,0 +1,1230 @@
+[
+  {
+    "daadRef": 9995,
+    "admissionTextHash": "f6d779fb21ee04f833cad66c35005185aecdfae3066e23ecf5a73de2272e90fa",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [],
+    "note": "Only says: a Bachelor's degree from an accredited university."
+  },
+  {
+    "daadRef": 10332,
+    "admissionTextHash": "519a6f9015cf71417624be0182a973abf7f3ceb7f98d997bbfd048ba0101bd1d",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": {
+      "status": "yes",
+      "quote": "at least 50% (with a grade of 2.5) or 67% (with a grade of 3.0)",
+      "asWritten": "for non-CS degrees: 2.5 with 50% CS content, or 3.0 with 67%",
+      "worstAllowedGermanGrade": null
+    },
+    "gre": null,
+    "degreeField": {
+      "quote": "in the areas of computer science, mathematics, natural sciences, or engineering",
+      "fieldsAsWritten": [
+        "computer science",
+        "mathematics",
+        "natural sciences",
+        "engineering"
+      ],
+      "acceptedFields": [
+        "@cs",
+        "@engineering"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": "Usually a four-year CS degree with 65% CS content. Motivation letter and CV."
+  },
+  {
+    "daadRef": 10334,
+    "admissionTextHash": "ae6bec38ed3c24626b4066ab82144a3e4ba1698aa2b8f172055417478c4603bd",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "(business) informatics, artificial intelligence, cognitive science, (computer) linguistics, mathematics, natural sciences or engineering",
+      "fieldsAsWritten": [
+        "(business) informatics",
+        "artificial intelligence",
+        "cognitive science",
+        "(computer) linguistics",
+        "mathematics",
+        "natural sciences",
+        "engineering"
+      ],
+      "acceptedFields": [
+        "@cs",
+        "@engineering"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": "In-service programme for people employed by a partner company."
+  },
+  {
+    "daadRef": 10336,
+    "admissionTextHash": "efbc8eb5944bb8dd0271f85c3d21e2e2d926e639278e44c8f029acd0c6749070",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [],
+    "note": "The text only links to the requirements."
+  },
+  {
+    "daadRef": 10345,
+    "admissionTextHash": "71425ff7381247fec2fe382593f0bb52e1d1dd91025df8e3b3fc54d0bf5f5df7",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": {
+      "status": "yes",
+      "quote": "The grade point average for admission is 2.69 or better",
+      "asWritten": "2.69 or better",
+      "worstAllowedGermanGrade": 2.69
+    },
+    "gre": null,
+    "degreeField": {
+      "quote": "in Electrical and Information Engineering, Mechatronics, or Computer Engineering",
+      "fieldsAsWritten": [
+        "Electrical and Information Engineering",
+        "Mechatronics",
+        "Computer Engineering"
+      ],
+      "acceptedFields": [
+        "Electrical Engineering",
+        "Mechatronics, Systems Engineering",
+        "Computer Engineering and Systems"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "Applicants should have achieved at least 210 ECTS credit points in their undergraduate studies. Degree holders with degrees of at least 180 credit points",
+      "minimumEcts": 180,
+      "usualEcts": 210
+    },
+    "admissionTests": [],
+    "note": "With 180 ECTS: provisional admission, missing credits within one year. uni-assist VPD."
+  },
+  {
+    "daadRef": 10348,
+    "admissionTextHash": "5facb66f346b71471f9b06926fd6977b162ae7d4e1638c8f8b695eb3a5c144d1",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "Bachelor of Science in a related field with focus on mathematics, modelling, and systems and control",
+      "fieldsAsWritten": [
+        "mathematics, modelling, systems and control"
+      ],
+      "acceptedFields": [
+        "Mechatronics, Systems Engineering"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": null
+  },
+  {
+    "daadRef": 10349,
+    "admissionTextHash": "f6a8c9e1fdbd0d5562e087f9b420a079d3c91442295337d309643e2f91d7ba32",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in geomatics engineering, civil engineering, surveying, environmental engineering or in another corresponding course",
+      "fieldsAsWritten": [
+        "geomatics engineering",
+        "civil engineering",
+        "surveying",
+        "environmental engineering"
+      ],
+      "acceptedFields": [
+        "Surveying, Geodesy",
+        "Civil Engineering",
+        "Environmental Protection and Disposal Technology"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": "Typically a four-year degree."
+  },
+  {
+    "daadRef": 10354,
+    "admissionTextHash": "9f44cc2b4b40393bf928ac09024933596a1c9b6fe01b6b4052c74039b34ae3b7",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "a first professionally qualifying university degree in Computer Science",
+      "fieldsAsWritten": [
+        "Computer Science"
+      ],
+      "acceptedFields": [
+        "@cs"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": "90 CP across systems, theory/maths and programming areas."
+  },
+  {
+    "daadRef": 10359,
+    "admissionTextHash": "611b7184fb89879e4664cabda5c29421a17c983dc1f581b42bd5cf6afb3d246b",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": {
+      "status": "no",
+      "quote": "The GRE or Gate Test is mandatory for applicants with a degree from Bangladesh, China, India, Iran and Pakistan.",
+      "strength": null
+    },
+    "degreeField": {
+      "quote": "in Information Systems (Wirtschaftsinformatik) which is equivalent to the BSc in Information Systems (Wirtschaftsinformatik) taught at TUM are eligible to apply. Other programmes do not qualify for this Master's degree.",
+      "fieldsAsWritten": [
+        "Information Systems (Wirtschaftsinformatik)"
+      ],
+      "acceptedFields": [
+        "Information Systems and Management"
+      ],
+      "listIsExhaustive": true,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": "Only Information Systems degrees. GRE only for Bangladesh, China, India, Iran, Pakistan: not Egypt. uni-assist VPD."
+  },
+  {
+    "daadRef": 10360,
+    "admissionTextHash": "d9eaa94bae68e418ca080dff664f1cd5bfc5d3375752f9e6956a71a80a1b161b",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": {
+      "status": "no",
+      "quote": "Applicants from non-EU countries are strongly encouraged to submit the results of a standardised test, ideally the GRE subject test Mathematics.",
+      "strength": "recommended"
+    },
+    "degreeField": {
+      "quote": "in Data Science, Mathematics, Statistics, Computer Science, Physics, or a closely related field",
+      "fieldsAsWritten": [
+        "Data Science",
+        "Mathematics",
+        "Statistics",
+        "Computer Science",
+        "Physics"
+      ],
+      "acceptedFields": [
+        "@cs"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": "Strong maths (linear algebra, analysis, optimisation), statistics and programming."
+  },
+  {
+    "daadRef": 10362,
+    "admissionTextHash": "58b5d0397f3896737f529fd274115030587eced9b4693558f01ba16a09d2ccca",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in engineering, natural sciences, technology or business administration, or computer science programme",
+      "fieldsAsWritten": [
+        "engineering",
+        "natural sciences",
+        "technology",
+        "business administration",
+        "computer science"
+      ],
+      "acceptedFields": [
+        "@engineering",
+        "@cs"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "with at least 210 ECTS credit points",
+      "minimumEcts": 210,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": "One year of relevant work experience after the degree. English B2."
+  },
+  {
+    "daadRef": 10367,
+    "admissionTextHash": "7f35ca3bb8309b83594727439ac5b3f755c05ec41bcfa4bb1eafac54f475f3b9",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [],
+    "note": "No requirements named, only the documents to submit."
+  },
+  {
+    "daadRef": 10372,
+    "admissionTextHash": "cc050ddbb1e5ea1e97bbefd2b56253d991b0ccb037f27d692debf1010a87caf5",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": {
+      "status": "yes",
+      "quote": "an excellent or good first degree of 2.5 or better",
+      "asWritten": "2.5 or better",
+      "worstAllowedGermanGrade": 2.5
+    },
+    "gre": null,
+    "degreeField": null,
+    "ects": {
+      "quote": "We require a Bachelor's degree with 210 ECTS. Graduates with 180 ECTS can be admitted.",
+      "minimumEcts": 180,
+      "usualEcts": 210
+    },
+    "admissionTests": [],
+    "note": "No subject named. With 180 ECTS: 30 extra credits or a six-month internship."
+  },
+  {
+    "daadRef": 10374,
+    "admissionTextHash": "fd38123aa6a752ef39906c734c1ff592c1fd16e9f3f015d4a8408f995a21194d",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": {
+      "status": "yes",
+      "quote": "with a German grade of 2.5 or better or an ECTS grade of B or better",
+      "asWritten": "2.5 or better (or ECTS B)",
+      "worstAllowedGermanGrade": 2.5
+    },
+    "gre": null,
+    "degreeField": {
+      "quote": "in Computer Science, Engineering, Business Administration, or a related scientific discipline",
+      "fieldsAsWritten": [
+        "Computer Science",
+        "Engineering",
+        "Business Administration"
+      ],
+      "acceptedFields": [
+        "@cs",
+        "@engineering"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "The degree must comprise at least 210 ECTS credits. Applicants holding a degree comprising at least 180 ECTS credits",
+      "minimumEcts": 180,
+      "usualEcts": 210
+    },
+    "admissionTests": [],
+    "note": "50 ECTS across maths, computer science and AI (10 each)."
+  },
+  {
+    "daadRef": 10376,
+    "admissionTextHash": "4b971fb032a4869fc827ef4105c36ded53f1441daa2ad0ab9e852875c484e5fa",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [],
+    "note": "The text only links to the requirements."
+  },
+  {
+    "daadRef": 10379,
+    "admissionTextHash": "2a44a634b7b31c2d85cd86da7fd547cfae1a362eb2c6aeb7db7a72145829d096",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in the fields of technology of biogenic resources, energy engineering, bio or chemical process engineering, environmental engineering or comparable programmes",
+      "fieldsAsWritten": [
+        "technology of biogenic resources",
+        "energy engineering",
+        "bio or chemical process engineering",
+        "environmental engineering"
+      ],
+      "acceptedFields": [
+        "Power Engineering",
+        "Chemical Engineering, Process Technology",
+        "Bioengineering",
+        "Environmental Protection and Disposal Technology"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [
+      {
+        "status": "yes",
+        "quote": "Aptitude Assessment for Master",
+        "kind": "aptitude",
+        "mode": null,
+        "dateNote": null
+      }
+    ],
+    "note": null
+  },
+  {
+    "daadRef": 10382,
+    "admissionTextHash": "5e7989ad582247bfde9b93f366dbf8b16d12e978ed0cbc4f909a96142b3b9266",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [
+      {
+        "status": "yes",
+        "quote": "Selection takes place through an aptitude assessment procedure.",
+        "kind": "aptitude",
+        "mode": null,
+        "dateNote": null
+      },
+      {
+        "status": "unknown",
+        "quote": "invited to an a written online aptitude test",
+        "kind": "entrance_exam",
+        "mode": "online",
+        "dateNote": "Depends on your points from grades and documents."
+      }
+    ],
+    "note": "No subject named."
+  },
+  {
+    "daadRef": 10383,
+    "admissionTextHash": "cca1bfbce5bacc49f4494c9e969acf85d09f780ff1285ee2ca89597a0622eaae",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [
+      {
+        "status": "yes",
+        "quote": "Selected applicants will be invited to an interview.",
+        "kind": "interview",
+        "mode": null,
+        "dateNote": "Only for selected applicants. 20 to 30 minutes in English."
+      }
+    ],
+    "note": "No subject named (STEM background is discussed). Motivation letter up to 150 words."
+  },
+  {
+    "daadRef": 10385,
+    "admissionTextHash": "dcc7f734d7a53a58b8bef45d07786d17ce7d8a45159cc48d6be5580c2d155244",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [
+      {
+        "status": "yes",
+        "quote": "Selection takes place through an aptitude assessment procedure.",
+        "kind": "aptitude",
+        "mode": null,
+        "dateNote": null
+      },
+      {
+        "status": "unknown",
+        "quote": "or invited to an admissions interview",
+        "kind": "interview",
+        "mode": null,
+        "dateNote": "Depends on your points from grades and documents."
+      }
+    ],
+    "note": "No subject named."
+  },
+  {
+    "daadRef": 10387,
+    "admissionTextHash": "0fd99bf702a004595806f92477706c25344fe4e48678aa9d16a85487dbf3e49a",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in architecture, landscape architecture, urban planning, civil engineering, geodesy, geoinformation, informatics, or a similar degree",
+      "fieldsAsWritten": [
+        "architecture",
+        "landscape architecture",
+        "urban planning",
+        "civil engineering",
+        "geodesy",
+        "geoinformation",
+        "informatics"
+      ],
+      "acceptedFields": [
+        "Architecture",
+        "Spatial Planning",
+        "Civil Engineering",
+        "Surveying, Geodesy",
+        "@cs"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": null
+  },
+  {
+    "daadRef": 10388,
+    "admissionTextHash": "77a62a792322a5832734ec92641b31f7568fcfb1def0a7d6f7eeb53095328c41",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "(e.g. Bachelor's degrees in physics and data science, etc.)",
+      "fieldsAsWritten": [
+        "physics",
+        "data science"
+      ],
+      "acceptedFields": [
+        "@cs"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "Bachelor of Science or Engineering with at least 180 ECTS",
+      "minimumEcts": 180,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": "Also open to geosciences graduates. Set credits in maths and physics/data science."
+  },
+  {
+    "daadRef": 10392,
+    "admissionTextHash": "6e6a9acdfa32b2fc0de61ba31a8d0a12950e836f7912ed6000d9b0c6922847b4",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in the fields of environmental and environmental engineering, raw materials engineering, civil engineering or geography",
+      "fieldsAsWritten": [
+        "environmental engineering",
+        "raw materials engineering",
+        "civil engineering",
+        "geography"
+      ],
+      "acceptedFields": [
+        "Environmental Protection and Disposal Technology",
+        "Mining",
+        "Civil Engineering"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "Bachelor of Science or Engineering with at least 180 ECTS",
+      "minimumEcts": 180,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": "At least one sixth geoscience content: 20 ECTS natural sciences and 30 ECTS geosciences."
+  },
+  {
+    "daadRef": 10394,
+    "admissionTextHash": "e7092a7827cc3e0125c9bfa3f014b5851322db00f7535294f7b6c2b060d1c82d",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in the area(s) of Environmental Engineering, Civil Engineering or equivalent engineering disciplines",
+      "fieldsAsWritten": [
+        "Environmental Engineering",
+        "Civil Engineering"
+      ],
+      "acceptedFields": [
+        "Environmental Protection and Disposal Technology",
+        "Civil Engineering"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": null
+  },
+  {
+    "daadRef": 10395,
+    "admissionTextHash": "abc20bcf9129d53c8d1387e80ec51e0a33f77c56f5bc25404898b81ec86fc044",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": {
+      "status": "yes",
+      "quote": "degree grades account for 20% of the admission evaluation",
+      "asWritten": "counts 20%, no minimum",
+      "worstAllowedGermanGrade": null
+    },
+    "gre": {
+      "status": "yes",
+      "quote": "Applicants from non-EU countries must provide Graduate Records Examination General Test scores as part of their application.",
+      "strength": "required"
+    },
+    "degreeField": {
+      "quote": "a first university degree in natural or engineering sciences",
+      "fieldsAsWritten": [
+        "natural sciences",
+        "engineering sciences"
+      ],
+      "acceptedFields": [
+        "@engineering"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": "Selection: grade 20%, test 80% (GRE for non-EU applicants instead of the dMAT)."
+  },
+  {
+    "daadRef": 10437,
+    "admissionTextHash": "f4b865e3132f3b46b6612c4ba81b3dc0031ce1478e85d615c82c72439a0e7b8c",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": {
+      "status": "yes",
+      "quote": "a minimum grade point average of 2.7 or better",
+      "asWritten": "2.7 or better",
+      "worstAllowedGermanGrade": 2.7
+    },
+    "gre": null,
+    "degreeField": {
+      "quote": "in Biomedical Engineering, Medical Engineering, Medical Physics, or an engineering programme with a strong focus on medicine",
+      "fieldsAsWritten": [
+        "Biomedical Engineering",
+        "Medical Engineering",
+        "Medical Physics"
+      ],
+      "acceptedFields": [
+        "Technical Health Systems",
+        "Bioengineering"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "A Bachelor's degree (or equivalent) with a minimum of 180 credit points (CrP)",
+      "minimumEcts": 180,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": "Fewer than 210 credits: up to 30 credits of extra modules."
+  },
+  {
+    "daadRef": 10439,
+    "admissionTextHash": "baf08f9955aa2ac51bb630aab1254f41c7163da726f2d926b2ff6f6a58143bdf",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": {
+      "status": "yes",
+      "quote": "A final Bachelor's grade of 2.7 or better in the German grading system is required.",
+      "asWritten": "2.7 or better",
+      "worstAllowedGermanGrade": 2.7
+    },
+    "gre": null,
+    "degreeField": {
+      "quote": "in Medical Physics, Physics, Biomedical Engineering, or a related technical field",
+      "fieldsAsWritten": [
+        "Medical Physics",
+        "Physics",
+        "Biomedical Engineering"
+      ],
+      "acceptedFields": [
+        "Technical Health Systems",
+        "Engineering Physics"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "If your degree comprises at least 180 CP",
+      "minimumEcts": 180,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": "Ideally 210 CP; with 180 CP up to 30 extra credits."
+  },
+  {
+    "daadRef": 10440,
+    "admissionTextHash": "618c718be8496ebb3a46cb4de6063222661c8b0c719e2d45558d15d2b4ca4605",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in engineering, technical, business, or social sciences disciplines",
+      "fieldsAsWritten": [
+        "engineering",
+        "technical",
+        "business",
+        "social sciences"
+      ],
+      "acceptedFields": [
+        "@engineering"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "at least six semesters (180 ECTS credits)",
+      "minimumEcts": 180,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": "German A1 if the first degree was not taught in German. English B2."
+  },
+  {
+    "daadRef": 10441,
+    "admissionTextHash": "341fefe8f63676dec332975f08e4e45bdb5a88c27604bde2cf7b300fa7397504",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": {
+      "status": "yes",
+      "quote": "minimum final grade of 2.0 (equivalent to 80%)",
+      "asWritten": "2.0 (80%) for the English track; 2.5 for the German track",
+      "worstAllowedGermanGrade": null
+    },
+    "gre": null,
+    "degreeField": {
+      "quote": "in Business Informatics or a related field with a standard study duration",
+      "fieldsAsWritten": [
+        "Business Informatics"
+      ],
+      "acceptedFields": [
+        "Information Systems and Management"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "(210 ECTS) For applicants with only 180 ECTS",
+      "minimumEcts": 180,
+      "usualEcts": 210
+    },
+    "admissionTests": [
+      {
+        "status": "yes",
+        "quote": "mandatory aptitude test must be passed",
+        "kind": "aptitude",
+        "mode": null,
+        "dateNote": "English track."
+      }
+    ],
+    "note": "Grade kept as words: the limit depends on the track."
+  },
+  {
+    "daadRef": 10451,
+    "admissionTextHash": "1437f1c82cea1fd34ebccdd0df4b368233b469676dd24f9f7f6484dc2b2e9cc7",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in a mathematical or mathematics-related degree programme, particularly in the fields of Mathematics or Business Mathematics",
+      "fieldsAsWritten": [
+        "Mathematics",
+        "Business Mathematics"
+      ],
+      "acceptedFields": [],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "a Bachelor's degree with at least 180 credit points",
+      "minimumEcts": 180,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": null
+  },
+  {
+    "daadRef": 10457,
+    "admissionTextHash": "afce731a4ffe4bea30e06259919b5f8888092df169ce0cac6ac45634f5eb5ff9",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in Biomedical Engineering or a very similar subject",
+      "fieldsAsWritten": [
+        "Biomedical Engineering"
+      ],
+      "acceptedFields": [
+        "Technical Health Systems",
+        "Bioengineering"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "(at least six semesters / 180 CP)",
+      "minimumEcts": 180,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": null
+  },
+  {
+    "daadRef": 10462,
+    "admissionTextHash": "58f85c045dce862141a767315532e6cde1419e5c9fd0a99a726487afc93f3048",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "from a Materials Science, Fundamental Engineering Science or Natural Sciences (e.g. Physics, Chemistry) programme",
+      "fieldsAsWritten": [
+        "Materials Science",
+        "Fundamental Engineering Science",
+        "Natural Sciences"
+      ],
+      "acceptedFields": [
+        "Materials Science and Engineering",
+        "@engineering"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": null
+  },
+  {
+    "daadRef": 10469,
+    "admissionTextHash": "d939698924d1a69421881ced04f045afedf074790f7ec3d8fd192304f30398fc",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": {
+      "status": "yes",
+      "quote": "\"Very good\" (1.5 or better on the German scale): 10 points",
+      "asWritten": "points for 1.5 or 2.0, no minimum",
+      "worstAllowedGermanGrade": null
+    },
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [],
+    "note": "Points system: data science/statistics degree 30, maths 25, CS 20 points, plus grade and course points."
+  },
+  {
+    "daadRef": 10470,
+    "admissionTextHash": "6a6e98d2091627039d2961d74659cd5098d171a9b5448b262335669dd8d445f2",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": null,
+    "ects": {
+      "quote": "a standard period of study of at least six semesters and 180 credits",
+      "minimumEcts": 180,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": "No subject named for the four-semester track; the three-semester track needs a 210-credit CS degree."
+  },
+  {
+    "daadRef": 10474,
+    "admissionTextHash": "93e69d33c1c469f2c155059c52cb388e773ef6d38ca5936f2fa145562cd53b8d",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [],
+    "note": "The text only links to the requirements."
+  },
+  {
+    "daadRef": 10478,
+    "admissionTextHash": "9e5f377f9b964f39e3c556275f448893f0d090b2a55f69a67795ff0b289898de",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [],
+    "note": "The text only links to the requirements."
+  },
+  {
+    "daadRef": 10491,
+    "admissionTextHash": "8edc70993c2beeae238905e918753cf026d0c6fd7ee28b496fdfec81c942ab80",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in Economics, Computer Science, Information Systems, or a related field",
+      "fieldsAsWritten": [
+        "Economics",
+        "Computer Science",
+        "Information Systems"
+      ],
+      "acceptedFields": [
+        "@cs"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": "At least 120 CP in business/economics subjects, 24 CP methods, 6 CP programming."
+  },
+  {
+    "daadRef": 10502,
+    "admissionTextHash": "9e0b7b169d34db6ea353b5a1bf2add618779c0c2320fe544ed99a4bb7d28b0d7",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in Business Administration, Engineering, Mathematics, Physics, Chemistry, Computer Science, Logistics, Law, Agriculture, etc.",
+      "fieldsAsWritten": [
+        "Business Administration",
+        "Engineering",
+        "Mathematics",
+        "Physics",
+        "Chemistry",
+        "Computer Science",
+        "Logistics",
+        "Law",
+        "Agriculture"
+      ],
+      "acceptedFields": [
+        "@engineering",
+        "@cs"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "If you have a 180 ECTS degree, the missing 30 ECTS",
+      "minimumEcts": 180,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": "With 180 ECTS the missing 30 can be earned. One year of work experience desirable."
+  },
+  {
+    "daadRef": 10510,
+    "admissionTextHash": "997a9d8e325f1512f016af981801fc9ac95a00429528ec4b4086ae8b8237f622",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "with a degree in business, economics, engineering, computer science, or mathematics",
+      "fieldsAsWritten": [
+        "business",
+        "economics",
+        "engineering",
+        "computer science",
+        "mathematics"
+      ],
+      "acceptedFields": [
+        "@engineering",
+        "@cs"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "Your Bachelor's degree must comprise 180 ECTS for the standard track or 210 ECTS for the fast track.",
+      "minimumEcts": 180,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": "Other fields need three quantitative courses."
+  },
+  {
+    "daadRef": 10520,
+    "admissionTextHash": "2991642e7f09f94ae8f4c4323eb9dc29727c948134ba6a01373d85973eec878a",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in Bioengineering or Chemical Engineering or a related Engineering discipline",
+      "fieldsAsWritten": [
+        "Bioengineering",
+        "Chemical Engineering"
+      ],
+      "acceptedFields": [
+        "Bioengineering",
+        "Chemical Engineering, Process Technology"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": "Two recommendation letters and a statement of purpose."
+  },
+  {
+    "daadRef": 10523,
+    "admissionTextHash": "f9e1cfdecebc8122dc01e24467ebfa11e6696d32dfeb85a1bcadcb54362d0fc1",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": {
+      "status": "yes",
+      "quote": "A minimum CGPA (cumulative grade point average) of 2.5 (according to the German grading system) or higher",
+      "asWritten": "2.5 or better",
+      "worstAllowedGermanGrade": 2.5
+    },
+    "gre": null,
+    "degreeField": {
+      "quote": "in mechatronics, mechanical engineering, electrical engineering, energy technology or a related field",
+      "fieldsAsWritten": [
+        "mechatronics",
+        "mechanical engineering",
+        "electrical engineering",
+        "energy technology"
+      ],
+      "acceptedFields": [
+        "Mechatronics, Systems Engineering",
+        "Mechanical Engineering",
+        "Electrical Engineering",
+        "Power Engineering"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": null
+  },
+  {
+    "daadRef": 10527,
+    "admissionTextHash": "500dbcc81482f1c37171d1eb2d0ac13eec40cc3a46c0496571faef49dba6d3dc",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": null,
+    "ects": {
+      "quote": "equivalent to 180 ECTS credits",
+      "minimumEcts": 180,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": "No subject named here; see the programme website."
+  },
+  {
+    "daadRef": 10529,
+    "admissionTextHash": "d8d307558e45887350d37df63cbd77ec8e6ba81f4a72e0bf8bfbc32740b1eb7d",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [],
+    "note": "No requirements named, only the documents to upload."
+  },
+  {
+    "daadRef": 10532,
+    "admissionTextHash": "240235209ad3c7c5ec5dc5435cd2de69f7e0765bd9a2891e59e2e8be479cdf86",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in Electrical Engineering or a related field",
+      "fieldsAsWritten": [
+        "Electrical Engineering"
+      ],
+      "acceptedFields": [
+        "Electrical Engineering"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [],
+    "note": null
+  },
+  {
+    "daadRef": 10548,
+    "admissionTextHash": "e3487971028605edf09b955646b221b5399b8a3618036e3b2d560582e9d6a196",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in Engineering or a similar previous degree programme",
+      "fieldsAsWritten": [
+        "Engineering"
+      ],
+      "acceptedFields": [
+        "@engineering"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "(at least six semesters/180 ECTS points)",
+      "minimumEcts": 180,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": "15 ECTS maths, 15 mechanics, 20 electrical engineering, 10 measurement/control."
+  },
+  {
+    "daadRef": 10558,
+    "admissionTextHash": "75054ae65a61f12da81d68e981e78b97abc58c8dc6f7bae9caa70c3fdf752a73",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "in Mathematics, Computer Science and related areas",
+      "fieldsAsWritten": [
+        "Mathematics",
+        "Computer Science"
+      ],
+      "acceptedFields": [
+        "@cs"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": null,
+    "admissionTests": [
+      {
+        "status": "yes",
+        "quote": "Applicants undergo an aptitude test.",
+        "kind": "aptitude",
+        "mode": null,
+        "dateNote": null
+      }
+    ],
+    "note": "60 ECTS maths plus 30 CS, or 30 maths plus 60 CS."
+  },
+  {
+    "daadRef": 10567,
+    "admissionTextHash": "db16d9be91b89d787fbde1f835547600dd307e090c08e6c3a2b797c46585ed00",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": {
+      "status": "unknown",
+      "quote": "Admission is subject to a numerus clausus (NC).",
+      "asWritten": "numerus clausus (grade limit not stated)",
+      "worstAllowedGermanGrade": null
+    },
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [],
+    "note": "Subject only given as \"a relevant field\"."
+  },
+  {
+    "daadRef": 10569,
+    "admissionTextHash": "db16d9be91b89d787fbde1f835547600dd307e090c08e6c3a2b797c46585ed00",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": {
+      "status": "unknown",
+      "quote": "Admission is subject to a numerus clausus (NC).",
+      "asWritten": "numerus clausus (grade limit not stated)",
+      "worstAllowedGermanGrade": null
+    },
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [],
+    "note": "Subject only given as \"a relevant field\"."
+  },
+  {
+    "daadRef": 10570,
+    "admissionTextHash": "3d403b2cb3dc1ae3f165ace00c39aa7850fdb96b5f397148457059ce0b5ba80e",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [
+      {
+        "status": "yes",
+        "quote": "selected applicants will be invited to an interview",
+        "kind": "interview",
+        "mode": null,
+        "dateNote": "Only for selected applicants."
+      }
+    ],
+    "note": "Subject only given as \"a relevant field\"."
+  },
+  {
+    "daadRef": 10587,
+    "admissionTextHash": "f8bdd6ddfcfa4bddde8ce641361be5a1b68ae85b751e94559b962b36b716ecaa",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": {
+      "quote": "Bachelor's degree in computer science or a Bachelor's degree with a high proportion of computer science",
+      "fieldsAsWritten": [
+        "computer science"
+      ],
+      "acceptedFields": [
+        "@cs"
+      ],
+      "listIsExhaustive": false,
+      "boardDecides": false
+    },
+    "ects": {
+      "quote": "with 180 ECTS credits is required",
+      "minimumEcts": 180,
+      "usualEcts": null
+    },
+    "admissionTests": [],
+    "note": "The text asks for an SAT score. English B2; German A1 by the end of the first semester."
+  },
+  {
+    "daadRef": 10588,
+    "admissionTextHash": "7c189713f9e6932f6d74b8c06618eb9dcceba010efcf22fcd6b242d2e9f0dc00",
+    "readBy": "by-hand:claude-opus-5-5",
+    "readAt": "2026-12-08",
+    "grade": null,
+    "gre": null,
+    "degreeField": null,
+    "ects": null,
+    "admissionTests": [],
+    "note": "No subject named: relevant degree, grade, CS and maths knowledge, one year of work experience, then a points system (20 of 35)."
+  }
+]
