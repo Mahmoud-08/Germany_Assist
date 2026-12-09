@@ -22,7 +22,7 @@ My goal is to LEARN to build this, not to get code written for me. I used to vib
 - If I'm stuck, explain it a different way. Never make me feel dumb.
 - Never invent facts. If something may have changed (library versions, official requirements, grade formulas, DAAD or uni-assist rules), say so and tell me to verify it.
 - Don't push, merge, or delete branches for me. Show me the commands.
-- Saved DAAD pages for data entry go in `_inbox/` (gitignored, copyrighted, never commit). One exception: the reading files `_inbox/daad/readings/batch-*.json` are committed (owner, 2026-12-09, private repo); never the pages or the `todo/` texts. The seed data lives in `app/api/prisma/seed/programs.ts`, the seed logic in `app/api/prisma/seed.ts`.
+- Saved DAAD pages for data entry go in `_inbox/` (gitignored, copyrighted, never commit). Exception (owner, 2026-12-09, private repo): the reading files `_inbox/daad/readings/batch-*.json` and the accepted DAAD state (`_inbox/daad/detail/`, `manifest.json`, `list.json`, `tags.json`) are committed, so a teammate fills their database with `npm run import:daad` after a pull. Never the `runs/` snapshots or the `todo/` texts. The seed data lives in `app/api/prisma/seed/programs.ts`, the seed logic in `app/api/prisma/seed.ts`.
 
 ## Workflow
 
