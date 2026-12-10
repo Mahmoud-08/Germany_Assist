@@ -340,6 +340,11 @@
   .checks {
     @apply flex flex-col gap-2;
   }
+  /* The "Read:" links are page addresses with no spaces: let them wrap anywhere, or a long one
+     pushes the page wider than a phone screen (found with OTH's checked sources, GM-65). */
+  .checks a {
+    @apply break-all;
+  }
 
   /* Profile form. */
   .step-indicator {
