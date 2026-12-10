@@ -46,6 +46,14 @@ university's own website and PDFs fill the rest.
   prompt and schema first); failures CSV (program id, university, URL, reason); manual drop folder
   (blocked page saved as `<program id>.html` or `.pdf`, picked up on the next run); Chrome fallback
   for JavaScript pages; resumable status per program.
+- **Also in GM-67 (owner, 2026-12-10): keep the pages and the way to them, for future programs.**
+  Already stored: every page's original file and text with fetch time and hash (`page_version`,
+  old versions kept), every link followed with its text and score (`page_link`), how deep each
+  page is (`page.depth`), and which page versions each extraction read
+  (`extraction.page_version_ids`). New DAAD programs get the same fetch through `daad:check`, then
+  `pages:enqueue`. To add: a `pages:trail` command that writes each program's path in plain words
+  (website, then the link text clicked, then the page or PDF reached) to a file, and a documented
+  backup of the page tables (data-only dump to Drive after each fetch run, never git).
 - **GM-68:** storage read path and the UI section; pilot on 10 programs (statuses, JSON, page
   screenshots, checked by hand against the real university pages); the full 706 only after the
   owner's OK, then a summary of succeeded, failed by reason, and what needs manual help.

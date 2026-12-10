@@ -42,6 +42,15 @@ export class DailyQuotaError extends Error {
   }
 }
 
+// Thrown when the provider refuses the KEY itself (invalid, revoked, wrong project). Nothing is
+// stored for it, and the batch run stops at once: every program would fail the same way.
+export class ApiKeyError extends Error {
+  constructor(detail: string) {
+    super(`the API key was refused: ${detail}`);
+    this.name = 'ApiKeyError';
+  }
+}
+
 // US dollars per million tokens, from the Claude API price list (checked 2026-11-10 in the API
 // reference; prices change, so verify on anthropic.com before relying on a total). Writing to the
 // cache costs 1.25 times the input price.

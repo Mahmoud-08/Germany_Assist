@@ -83,6 +83,17 @@ export function createExtractStore(pool: pg.Pool) {
       return rows.map((r) => r.id);
     },
 
+    // GM-66: programs that already have a succeeded run with this prompt version, whichever model
+    // wrote it. The batch run skips them, so it can stop at the daily limit and continue later
+    // without reading a program twice. (The input hash includes the model, so it can't do this.)
+    async doneProgramIds(promptVersion: number): Promise<Set<string>> {
+      const { rows } = await pool.query<{ program_id: string }>(
+        `select distinct program_id from extraction where status = 'succeeded' and prompt_version = $1`,
+        [promptVersion],
+      );
+      return new Set(rows.map((r) => r.program_id));
+    },
+
     // The program and every stored page within two links of its website, each with the text of
     // its latest version. A page reached two ways keeps the shorter way and the better score.
     async programInput(programId: string): Promise<ProgramInput | null> {

@@ -14,6 +14,7 @@ import { createBoss, registerJobs } from '../queue.js';
 import type { ExtractClient, ExtractReply } from './client.js';
 import { exportInput, importAnswer } from './by-hand.js';
 import { enqueueExtraction } from './enqueue.js';
+import { PROMPT_VERSION } from './prompt.js';
 import { extractProgram } from './run.js';
 import type { Answer } from './schema.js';
 import { createExtractStore } from './store.js';
@@ -300,6 +301,17 @@ describe('extraction on the real database (fake Claude)', () => {
     );
     expect(outcome).toEqual({ kind: 'skipped_same_input' });
     expect(fake.sent).toHaveLength(0);
+  });
+
+  // GM-66: the batch run's "already done" list counts a succeeded run with this prompt version,
+  // whichever model wrote it (the run above was by a Claude model name).
+  it('doneProgramIds finds the program for this prompt version, by any model', async () => {
+    expect((await store.doneProgramIds(PROMPT_VERSION)).has(ids.program)).toBe(
+      true,
+    );
+    expect(
+      (await store.doneProgramIds(PROMPT_VERSION + 1)).has(ids.program),
+    ).toBe(false);
   });
 
   it('DONE-WHEN: invalid output is asked again once, then discarded: a failed run and no facts stored', async () => {

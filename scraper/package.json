@@ -15,6 +15,7 @@
     "pages:follow": "tsx src/cli/follow-pages.ts",
     "pages:report": "tsx src/cli/pages-report.ts",
     "extract:enqueue": "tsx src/cli/extract-enqueue.ts",
+    "extract:run": "tsx src/cli/extract-run.ts",
     "extract:report": "tsx src/cli/extract-report.ts",
     "extract:export": "tsx src/cli/extract-export.ts",
     "extract:import": "tsx src/cli/extract-import.ts"

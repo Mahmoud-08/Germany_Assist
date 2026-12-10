@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DailyQuotaError } from './client.js';
+import { ApiKeyError, DailyQuotaError } from './client.js';
 import { createGeminiClient, replyOf } from './gemini.js';
 
 // The parts of the request body the tests look at.
@@ -236,15 +236,33 @@ describe('the free tier', () => {
     expect(api.requests).toHaveLength(1);
   });
 
-  it('a bad key (403) is not retried here: the job fails this attempt', async () => {
+  it('a refused key (403) throws ApiKeyError at once, no retry', async () => {
     const { c, api } = client([
       {
         status: 403,
         body: { error: { status: 'PERMISSION_DENIED', message: 'key' } },
       },
     ]);
-    await expect(c.extract(ask)).rejects.toThrow(/403/);
+    await expect(c.extract(ask)).rejects.toBeInstanceOf(ApiKeyError);
     expect(api.requests).toHaveLength(1);
+  });
+
+  // Found in the real GM-66 run: Google answers an invalid key with 400, which must not be stored
+  // as a failed run like a rejected request.
+  it('"API key not valid" (400) is a key problem, not a bad request', async () => {
+    const { c } = client([
+      {
+        status: 400,
+        body: {
+          error: {
+            status: 'INVALID_ARGUMENT',
+            message: 'API key not valid. Please pass a valid API key.',
+            details: [{ reason: 'API_KEY_INVALID' }],
+          },
+        },
+      },
+    ]);
+    await expect(c.extract(ask)).rejects.toBeInstanceOf(ApiKeyError);
   });
 
   it('the pacer spaces requests by 60 / RPM seconds', async () => {

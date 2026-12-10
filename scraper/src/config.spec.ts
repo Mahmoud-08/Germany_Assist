@@ -55,6 +55,36 @@ describe('loadConfig', () => {
     ).toThrow(/EXTRACT_PROVIDER/);
   });
 
+  it('reads the model list for the batch run, in order, each with its pace', () => {
+    const config = loadConfig({
+      DATABASE_URL: 'postgresql://x',
+      EXTRACT_MODELS: 'gemini-4-hydrogen:5, gemini-3.5-flash-lite:15',
+    });
+    expect(config.EXTRACT_MODELS).toEqual([
+      { model: 'gemini-4-hydrogen', rpm: 5 },
+      { model: 'gemini-3.5-flash-lite', rpm: 15 },
+    ]);
+  });
+
+  it('without a list, the batch run uses the one model at EXTRACT_RPM', () => {
+    expect(
+      loadConfig({ DATABASE_URL: 'postgresql://x', EXTRACT_RPM: '7' })
+        .EXTRACT_MODELS,
+    ).toEqual([{ model: 'gemini-4-hydrogen', rpm: 7 }]);
+  });
+
+  it('refuses a broken model list: no pace, a twice-listed model, another provider', () => {
+    for (const bad of [
+      'gemini-4-hydrogen',
+      'gemini-4-hydrogen:0',
+      'gemini-4-hydrogen:5,gemini-4-hydrogen:5',
+      'gemini-4-hydrogen:5,claude-opus-5-5:5',
+    ])
+      expect(() =>
+        loadConfig({ DATABASE_URL: 'postgresql://x', EXTRACT_MODELS: bad }),
+      ).toThrow(/EXTRACT_MODELS/);
+  });
+
   it('reads the requests-per-minute limit as a number', () => {
     expect(
       loadConfig({ DATABASE_URL: 'postgresql://x', EXTRACT_RPM: '15' })

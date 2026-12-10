@@ -24,26 +24,70 @@ const schema = z
     // GM-66: requests per minute we allow ourselves. The free-tier limits are per account (Google
     // doesn't publish them): set it from https://aistudio.google.com/rate-limit. Low by default.
     EXTRACT_RPM: z.coerce.number().int().min(1).max(1000).default(5),
+    // GM-66: the batch run (`npm run extract:run`) uses several free models at once, each with its
+    // own daily quota. An ordered list of `model:requests-per-minute`, e.g.
+    // "gemini-4-hydrogen:5,gemini-3.5-flash-lite:15". Only these models are ever used.
+    EXTRACT_MODELS: z.string().min(1).optional(),
   })
-  .transform((env) => ({
-    ...env,
-    EXTRACT_MODEL:
+  .transform((env, ctx) => {
+    const model =
       env.EXTRACT_MODEL ??
       (env.EXTRACT_PROVIDER === 'gemini'
         ? 'gemini-4-hydrogen'
-        : 'claude-opus-5-5'),
-  }))
+        : 'claude-opus-5-5');
+    const models = env.EXTRACT_MODELS
+      ? parseModelList(env.EXTRACT_MODELS)
+      : [{ model, rpm: env.EXTRACT_RPM }];
+    if (models === null) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EXTRACT_MODELS'],
+        message:
+          'must be a comma-separated list of model:requests-per-minute, e.g. gemini-4-hydrogen:5',
+      });
+      return z.NEVER;
+    }
+    return { ...env, EXTRACT_MODEL: model, EXTRACT_MODELS: models };
+  })
   // A Claude model name sent to Google (or the other way round) would only fail later, in a job.
-  .refine(
-    (env) =>
-      env.EXTRACT_MODEL.startsWith(
-        env.EXTRACT_PROVIDER === 'gemini' ? 'gemini-' : 'claude-',
-      ),
-    {
-      path: ['EXTRACT_MODEL'],
-      message: 'must be a model of EXTRACT_PROVIDER (gemini-... or claude-...)',
-    },
-  );
+  .superRefine((env, ctx) => {
+    const prefix = env.EXTRACT_PROVIDER === 'gemini' ? 'gemini-' : 'claude-';
+    if (!env.EXTRACT_MODEL.startsWith(prefix))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EXTRACT_MODEL'],
+        message:
+          'must be a model of EXTRACT_PROVIDER (gemini-... or claude-...)',
+      });
+    if (env.EXTRACT_MODELS.some((m) => !m.model.startsWith(prefix)))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EXTRACT_MODELS'],
+        message: 'every model must be a model of EXTRACT_PROVIDER',
+      });
+  });
+
+export interface ModelLimit {
+  model: string;
+  rpm: number;
+}
+
+// "a:5, b:15" -> [{ model: 'a', rpm: 5 }, { model: 'b', rpm: 15 }]. Null when any part is not
+// `model:number`, or a model appears twice (two lanes would share one quota).
+export function parseModelList(raw: string): ModelLimit[] | null {
+  const parts = raw
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const list: ModelLimit[] = [];
+  for (const part of parts) {
+    const m = part.match(/^([a-z0-9.-]+):(\d+)$/i);
+    if (!m || Number(m[2]) < 1) return null;
+    if (list.some((l) => l.model === m[1])) return null;
+    list.push({ model: m[1], rpm: Number(m[2]) });
+  }
+  return list.length > 0 ? list : null;
+}
 
 export type Config = z.infer<typeof schema>;
 

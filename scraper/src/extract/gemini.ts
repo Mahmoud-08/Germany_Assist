@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  ApiKeyError,
   DailyQuotaError,
   type ExtractClient,
   type ExtractReply,
@@ -106,6 +107,20 @@ export function isDailyQuota(body: GeminiBody): boolean {
   );
 }
 
+// True when Google refuses the key itself, not the request: 401/403, or a 400 whose reason is
+// API_KEY_INVALID or whose message is about the API key.
+export function isKeyProblem(status: number, body: GeminiBody): boolean {
+  if (status === 401 || status === 403) return true;
+  if (status !== 400) return false;
+  const reasons = (body.error?.details ?? []).map(
+    (d) => (d as { reason?: string }).reason ?? '',
+  );
+  return (
+    reasons.includes('API_KEY_INVALID') ||
+    /api key/i.test(body.error?.message ?? '')
+  );
+}
+
 // Turns one 200 answer into the reply run.ts understands.
 export function replyOf(model: string, body: GeminiBody): ExtractReply {
   const usage = usageOf(body);
@@ -187,6 +202,9 @@ export function createGeminiClient(
         if (res.ok) return replyOf(model, json);
 
         const detail = `${res.status} ${json.error?.status ?? ''}: ${json.error?.message ?? 'no message'}`;
+        // A refused key comes as 400 ("API key not valid"), 401 or 403. It is not a problem with
+        // this program's request, so it must not be stored as a failed run (found in GM-66).
+        if (isKeyProblem(res.status, json)) throw new ApiKeyError(detail);
         if (res.status === 400) return { kind: 'bad_request', detail };
         if (res.status === 429) {
           if (isDailyQuota(json)) throw new DailyQuotaError(detail);
@@ -202,8 +220,8 @@ export function createGeminiClient(
           await sleep(BUSY_WAITS_MS[busy++]);
           continue;
         }
-        // Anything else (401/403 key problem, still busy after all waits): the job fails this
-        // attempt and pg-boss tries again later. Nothing is stored for it.
+        // Anything else (still busy after all waits, a server error): the job fails this attempt
+        // and pg-boss tries again later. Nothing is stored for it.
         throw new Error(`Gemini API ${detail}`);
       }
     },
