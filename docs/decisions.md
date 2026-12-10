@@ -470,3 +470,13 @@
 - **Only one plain address counts as an email.** Reason: a `mailto:` with several addresses or a subject is not a clear contact; better no email than a wrong one.
 - **The university website is filled in when empty and never replaced by a sync.** Reason: the hand-entered websites stay, and on DAAD every program of a university gives the same homepage anyway.
 - **The homepage comes from the university's name in DAAD's contact box, not the buttons.** Reason: the "Course website" and "Email" buttons carry the same class; the link that is not a button is the university's own.
+
+## GM-66 A free LLM for the extraction
+- **The extraction reads with Gemini's free tier, using the owner's own Google AI Studio key, instead of the paid Claude API.** Reason: the Claude run would cost about $200; the owner's hard rule is no credit card and no billing account, ever.
+- **Gemini 4 Hydrogen first, Gemini 3.8 Flash as the fallback; both "Free of charge" on Google's pricing page (2026-12-10).** Reason: newest free models, about 1M tokens of input, so one program's pages fit in one request; same key for both. Gemini 4 Carbon, Neon and Argon are not free.
+- **The free tier lets Google use what we send to improve its products.** Accepted by the owner: we only send public university pages, never student data.
+- **The provider is a setting (`EXTRACT_PROVIDER`), Claude stays as an option.** Reason: GM-32 can still compare models, and a different free provider can be added without touching the pipeline.
+- **No new package for Gemini: plain `fetch`.** Reason: one REST call; zod already turns our answer schema into JSON Schema.
+- **When the daily free quota is used up, the program waits for Google's reset (midnight Pacific) and nothing switches to another model or a paid tier on its own.** Reason: billing must never start by accident, and a quota stop is not a failure.
+- **A Claude model name with the Gemini provider stops the worker at startup.** Reason: a leftover setting should fail loudly, not send requests to the wrong place.
+- **The free-tier rate limits are read from the owner's own AI Studio page, not from the docs.** Reason: Google no longer publishes the free numbers for text models; they "can be viewed in Google AI Studio".
