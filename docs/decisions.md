@@ -480,3 +480,8 @@
 - **When the daily free quota is used up, the program waits for Google's reset (midnight Pacific) and nothing switches to another model or a paid tier on its own.** Reason: billing must never start by accident, and a quota stop is not a failure.
 - **A Claude model name with the Gemini provider stops the worker at startup.** Reason: a leftover setting should fail loudly, not send requests to the wrong place.
 - **The free-tier rate limits are read from the owner's own AI Studio page, not from the docs.** Reason: Google no longer publishes the free numbers for text models; they "can be viewed in Google AI Studio".
+- **The fastest zero-billing run uses all four free models at once (`npm run extract:run`), each with its own daily quota: 560 requests/day.** Reason: one model alone (20/day) would take about 36 days; together about one day plus a short morning run.
+- **No extra Google projects or accounts to multiply the free quota.** Reason: Google's terms forbid getting around rate limits, and the key could be blocked.
+- **"Already done" means a succeeded run with the current prompt version, by any model.** Reason: the input hash includes the model, so with several models a program would be read twice and quota wasted.
+- **A refused key stops the whole batch at once and stores nothing.** Reason: found in the real run: Google answers a bad key with 400, which was stored as 5 failed runs; every program would fail the same way.
+- **The full run waits for the GM-67 prompt.** Reason: a full run now would be thrown away when the prompt changes, and cost another day of quota.
