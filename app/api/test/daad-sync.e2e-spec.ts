@@ -33,6 +33,7 @@ const parsed = (tuitionAmount: string): ParsedProgram => ({
   startTerms: ['winter'],
   durationSemesters: 4,
   officialUrl: 'https://example.org/program',
+  universityWebsite: 'https://example.org',
   extra: {},
   quote: 'Teaching language: English',
   fees: [
@@ -145,6 +146,26 @@ describe('syncDaadProgram (e2e, test database)', () => {
       'skipped_protected',
     );
     expect(await tuitionOf(REF_PROTECTED)).toBe('1500');
+  });
+
+  // GM-65: the university's homepage is stored on create, filled in when missing, never replaced.
+  it("stores the university's homepage, fills an empty one, keeps an existing one", async () => {
+    await syncDaadProgram(prisma, input(REF_PLAIN, '1500'));
+    const where = { name: 'Sync Test University', city: 'Testhausen' };
+    const websiteOf = async () =>
+      (await prisma.university.findFirstOrThrow({ where })).website;
+    expect(await websiteOf()).toBe('https://example.org');
+
+    await prisma.university.updateMany({ where, data: { website: null } });
+    await syncDaadProgram(prisma, input(REF_PLAIN, '1500'));
+    expect(await websiteOf()).toBe('https://example.org');
+
+    await prisma.university.updateMany({
+      where,
+      data: { website: 'https://entered-by-hand.example' },
+    });
+    await syncDaadProgram(prisma, input(REF_PLAIN, '1500'));
+    expect(await websiteOf()).toBe('https://entered-by-hand.example');
   });
 
   // GM-28e: a reading of the admission text is applied on every sync, and dropped when DAAD changes

@@ -64,6 +64,9 @@ export interface ParsedProgram {
   startTerms: string[];
   durationSemesters: number | null;
   officialUrl: string | null;
+  // The university's own homepage (GM-65): the contact box links the university's name to it.
+  universityWebsite: string | null;
+  // Display-only details (JSONB). GM-65 adds `contactEmail`, the program's contact address.
   extra: Record<string, unknown>;
   // The quote that backs the program record itself: its teaching language, as the page says it.
   // null = not found on the page, so the program cannot be stored with a source.
@@ -266,6 +269,20 @@ export function parseDaadPage(html: string, pageUrl: string): ParsedProgram {
     const value = yesNo(label);
     if (value !== undefined) extra[key] = value;
   }
+
+  // GM-65: the contact box. The university's name links to its homepage; the "Course website" and
+  // "Email" buttons carry the same class, so only a link that is not a button counts.
+  const universityWebsite =
+    $('a.c-contact__link:not(.btn)[href^="http"]').first().attr('href') ?? null;
+  // The "Email" button hides the program's contact address in a mailto link. Kept only when it is
+  // one plain address: nothing is guessed, and a missing button means no email at all.
+  const contactEmail = (
+    $('a.writeEmail[href^="mailto:"]').first().attr('href') ?? ''
+  )
+    .slice('mailto:'.length)
+    .trim();
+  if (/^[^@\s?,;]+@[^@\s?,;]+\.[a-z]{2,}$/i.test(contactEmail))
+    extra.contactEmail = contactEmail;
 
   // ---- fees ---------------------------------------------------------------------------------
   const fees: ParsedFee[] = [];
@@ -637,6 +654,7 @@ export function parseDaadPage(html: string, pageUrl: string): ParsedProgram {
       ? durationSemesters
       : null,
     officialUrl,
+    universityWebsite,
     extra,
     quote: programQuote,
     fees,

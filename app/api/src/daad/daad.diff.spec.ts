@@ -39,6 +39,26 @@ describe('diffProgram', () => {
     expect((change.after as Array<{ amount: string }>)[0].amount).toBe('1800');
   });
 
+  // GM-65: the contact details are compared like the other program fields.
+  it('a new university homepage or contact email is a change', () => {
+    const website = diffProgram(
+      parsedProgram(),
+      parsedProgram({ universityWebsite: 'https://new.example.org' }),
+    );
+    expect(website).toEqual([
+      expect.objectContaining({
+        field: 'universityWebsite',
+        before: 'https://example.org',
+        after: 'https://new.example.org',
+      }),
+    ]);
+    const email = diffProgram(
+      parsedProgram(),
+      parsedProgram({ extra: { contactEmail: 'master@example.org' } }),
+    );
+    expect(email.map((c) => c.field)).toEqual(['extra']);
+  });
+
   it('only a reworded sentence is a wording change', () => {
     const after = parsedProgram();
     after.deadlines = [{ ...after.deadlines[0], quote: 'Deadline: 15 July' }];

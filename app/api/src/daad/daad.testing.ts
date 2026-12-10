@@ -15,6 +15,7 @@ export const parsedProgram = (
   startTerms: ['winter'],
   durationSemesters: 4,
   officialUrl: 'https://example.org/program',
+  universityWebsite: 'https://example.org',
   extra: {},
   quote: 'English',
   fees: [

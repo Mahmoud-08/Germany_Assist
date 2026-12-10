@@ -60,6 +60,7 @@ const PROGRAM_FIELDS = [
   'startTerms',
   'durationSemesters',
   'officialUrl',
+  'universityWebsite',
   'extra',
 ] as const;
 

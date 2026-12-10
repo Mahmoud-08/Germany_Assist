@@ -55,24 +55,36 @@ export function protectedBecause(program: ProtectionFields): string[] {
 
 // Universities are looked up by name and city. The same name in two cities is two rows, which
 // keeps the city on each program card right. `cache` saves a query per program.
+// The homepage (GM-65) is stored on create, and filled in on a university that has none yet. A
+// website that is already there is kept: the hand-entered ones, and the first value a sync saw.
+// (On DAAD, every program of a university gives the same homepage.)
 async function universityId(
   tx: Prisma.TransactionClient,
   input: DaadProgramInput,
   cache: Map<string, string>,
 ): Promise<string> {
-  const { universityName: name, universityCity: city } = input.parsed;
+  const {
+    universityName: name,
+    universityCity: city,
+    universityWebsite: website,
+  } = input.parsed;
   const key = `${name}|${city ?? ''}`;
   const cached = cache.get(key);
   if (cached) return cached;
   const existing = await tx.university.findFirst({
     where: { name, city },
-    select: { id: true },
+    select: { id: true, website: true },
   });
+  if (existing && !existing.website && website)
+    await tx.university.update({
+      where: { id: existing.id },
+      data: { website },
+    });
   const id =
     existing?.id ??
     (
       await tx.university.create({
-        data: { name, city, type: input.topics.universityType },
+        data: { name, city, website, type: input.topics.universityType },
         select: { id: true },
       })
     ).id;

@@ -18,7 +18,8 @@ ${value}
 </dd>
 `;
 
-function page(fields: Record<string, string> = {}): string {
+// `contact` is extra HTML for the contact box (GM-65: university link, "Email" button).
+function page(fields: Record<string, string> = {}, contact = ''): string {
   const rows = Object.entries(fields)
     .map(([label, value]) => field(label, value))
     .join('');
@@ -28,8 +29,16 @@ function page(fields: Record<string, string> = {}): string {
     <h3 class="c-detail-header__subtitle"> Test University <span class="c-detail-header__info"> • Testville </span></h3>
     <dl class="c-description-list">${rows}</dl>
     <dl><dt class="c-contact__web">Web:</dt><dd><a href="https://example.org/program">Course website</a></dd></dl>
+    ${contact}
   </body></html>`;
 }
+
+// The contact box as DAAD writes it: the university's name links to its homepage, and two
+// buttons with the same class (course website, email).
+const contactBox = (email = 'mailto:master@test-university.de') => `
+  <a class="c-contact__link" href="https://www.test-university.de">Test University</a>
+  ${email ? `<a href="${email}" class="btn btn-primary btn-block c-contact__link writeEmail">Email</a>` : ''}
+  <a href="https://www.test-university.de/all-courses" class="btn btn-primary btn-block c-contact__link visitCourseWebsite">Course website</a>`;
 
 const parse = (fields: Record<string, string> = {}) =>
   parseDaadPage(page(fields), 'test.html');
@@ -74,6 +83,45 @@ describe('program basics', () => {
 
   it('falls back to a plain degree label when the page has none', () => {
     expect(parse().degreeType).toBe("Master's degree");
+  });
+});
+
+describe('contact details (GM-65)', () => {
+  const withContact = (box: string) =>
+    parseDaadPage(page({}, box), 'test.html');
+
+  it("reads the university's homepage from its name, not from a button", () => {
+    const p = withContact(contactBox());
+    expect(p.universityWebsite).toBe('https://www.test-university.de');
+    // The program's own website is still the "Web:" link.
+    expect(p.officialUrl).toBe('https://example.org/program');
+  });
+
+  it("reads the program's contact email into extra", () => {
+    expect(withContact(contactBox()).extra.contactEmail).toBe(
+      'master@test-university.de',
+    );
+  });
+
+  it('has no email and no homepage when the page has none (never guessed)', () => {
+    const p = parse();
+    expect(p.universityWebsite).toBeNull();
+    expect(p.extra).not.toHaveProperty('contactEmail');
+    expect(withContact(contactBox('')).extra).not.toHaveProperty(
+      'contactEmail',
+    );
+  });
+
+  it('ignores a mailto link that is not one plain address', () => {
+    for (const odd of [
+      'mailto:a@x.de,b@x.de',
+      'mailto:master@test.de?subject=Hello',
+      'mailto:',
+      'mailto:not-an-address',
+    ])
+      expect(withContact(contactBox(odd)).extra).not.toHaveProperty(
+        'contactEmail',
+      );
   });
 });
 
