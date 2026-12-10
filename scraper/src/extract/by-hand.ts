@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { SYSTEM_PROMPT, PROMPT_VERSION } from './prompt.js';
 import { checkFacts, parseAnswer, prepareProgram } from './run.js';
-import { NO_USAGE } from './claude.js';
+import { NO_USAGE } from './client.js';
 import type { ExtractStore } from './store.js';
 
 // Running the extraction without the API (GM-31, "plan A" in docs/extraction-options.md): a person

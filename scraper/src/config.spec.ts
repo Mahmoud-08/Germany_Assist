@@ -19,22 +19,65 @@ describe('loadConfig', () => {
     );
   });
 
-  it('works without an Anthropic key (fetching needs none) and defaults the model', () => {
+  // GM-66: Gemini's free tier is the default provider.
+  it('works without a key (fetching needs none) and defaults to free Gemini', () => {
     const config = loadConfig({
       DATABASE_URL: 'postgresql://x',
-      ANTHROPIC_API_KEY: '',
+      GEMINI_API_KEY: '',
     });
-    expect(config.ANTHROPIC_API_KEY).toBeUndefined();
+    expect(config.GEMINI_API_KEY).toBeUndefined();
+    expect(config.EXTRACT_PROVIDER).toBe('gemini');
+    expect(config.EXTRACT_MODEL).toBe('gemini-4-hydrogen');
+    expect(config.EXTRACT_RPM).toBe(5);
+  });
+
+  it('Claude stays an option, with its own default model', () => {
+    const config = loadConfig({
+      DATABASE_URL: 'postgresql://x',
+      EXTRACT_PROVIDER: 'claude',
+    });
     expect(config.EXTRACT_MODEL).toBe('claude-opus-5-5');
   });
 
-  it('the extraction refuses to start without a key, and says where to get one', () => {
-    const config = loadConfig({ DATABASE_URL: 'postgresql://x' });
-    expect(() => requireApiKey(config)).toThrow(/console.anthropic.com/);
+  it("refuses a model that doesn't belong to the provider", () => {
+    // A leftover Claude model name in .env must never be sent to Google.
+    expect(() =>
+      loadConfig({
+        DATABASE_URL: 'postgresql://x',
+        EXTRACT_MODEL: 'claude-opus-5-5',
+      }),
+    ).toThrow(/EXTRACT_MODEL/);
+    expect(() =>
+      loadConfig({
+        DATABASE_URL: 'postgresql://x',
+        EXTRACT_PROVIDER: 'openai',
+      }),
+    ).toThrow(/EXTRACT_PROVIDER/);
+  });
+
+  it('reads the requests-per-minute limit as a number', () => {
+    expect(
+      loadConfig({ DATABASE_URL: 'postgresql://x', EXTRACT_RPM: '15' })
+        .EXTRACT_RPM,
+    ).toBe(15);
+    expect(() =>
+      loadConfig({ DATABASE_URL: 'postgresql://x', EXTRACT_RPM: '0' }),
+    ).toThrow(/EXTRACT_RPM/);
+  });
+
+  it("the extraction refuses to start without its provider's key, and says where to get one", () => {
+    const gemini = loadConfig({ DATABASE_URL: 'postgresql://x' });
+    expect(() => requireApiKey(gemini)).toThrow(/aistudio.google.com/);
     expect(
       requireApiKey(
-        loadConfig({ DATABASE_URL: 'postgresql://x', ANTHROPIC_API_KEY: 'k' }),
+        loadConfig({ DATABASE_URL: 'postgresql://x', GEMINI_API_KEY: 'g' }),
       ),
-    ).toBe('k');
+    ).toBe('g');
+    const claude = loadConfig({
+      DATABASE_URL: 'postgresql://x',
+      EXTRACT_PROVIDER: 'claude',
+      GEMINI_API_KEY: 'g',
+    });
+    expect(() => requireApiKey(claude)).toThrow(/console.anthropic.com/);
   });
 });

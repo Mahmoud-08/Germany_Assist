@@ -1,12 +1,13 @@
-// Puts programs on the extraction queue (GM-31). The worker (`npm run dev`, with ANTHROPIC_API_KEY
-// in scraper/.env) then asks Claude to read each program's stored pages.
+// Puts programs on the extraction queue (GM-31). The worker (`npm run dev`, with the key of
+// EXTRACT_PROVIDER in scraper/.env: GEMINI_API_KEY by default since GM-66) then asks the model to
+// read each program's stored pages.
 //
 //   npm run extract:enqueue -- --program 9179 --dry-run   what WOULD be sent for one program (DAAD
 //                                                          number or program id), with an estimate
 //   npm run extract:enqueue -- --limit 20 --dry-run       the same for the first 20 programs by name
 //   npm run extract:enqueue -- --program 9179 --program 4321   queue these programs
 //   npm run extract:enqueue -- --limit 20                 queue the first 20 programs by name
-//   npm run extract:enqueue -- --all                      queue every program (costs real money!)
+//   npm run extract:enqueue -- --all                      queue every program (free on Gemini; costs real money on Claude)
 //   add --force                                           ask again even when the input is unchanged
 //
 // One of --program, --limit or --all is required, so a typo never starts a full, paid run.
@@ -15,7 +16,7 @@
 // exact input already has a successful run.
 import 'dotenv/config';
 import pg from 'pg';
-import { costUsd } from '../extract/claude.js';
+import { costUsd } from '../extract/client.js';
 import {
   enqueueExtraction,
   EXTRACT_PROGRAM_QUEUE,
@@ -196,9 +197,13 @@ async function main() {
       console.log(
         `programs: ${ids.length} | queued: ${queued} | already waiting: ${ids.length - queued}`,
       );
-      if (!config.ANTHROPIC_API_KEY) {
+      const keyName =
+        config.EXTRACT_PROVIDER === 'gemini'
+          ? 'GEMINI_API_KEY'
+          : 'ANTHROPIC_API_KEY';
+      if (!config[keyName]) {
         console.log(
-          'note: no ANTHROPIC_API_KEY in scraper/.env, so the worker will not run them until you add one.',
+          `note: no ${keyName} in scraper/.env, so the worker will not run them until you add one.`,
         );
       }
     } finally {

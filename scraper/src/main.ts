@@ -2,6 +2,8 @@ import 'dotenv/config';
 import { loadConfig } from './config.js';
 import pg from 'pg';
 import { createClaudeClient } from './extract/claude.js';
+import type { ExtractClient } from './extract/client.js';
+import { createGeminiClient } from './extract/gemini.js';
 import { createJobs } from './jobs/index.js';
 import { createLogger } from './log.js';
 import { createBoss, registerJobs } from './queue.js';
@@ -21,15 +23,29 @@ async function main() {
   });
 
   await boss.start();
-  // The extraction (GM-31) runs only with an API key; fetching pages never needs one.
-  const extract = config.ANTHROPIC_API_KEY
-    ? {
-        client: createClaudeClient(config.ANTHROPIC_API_KEY),
-        model: config.EXTRACT_MODEL,
-      }
-    : undefined;
-  if (!extract)
-    log.info('extraction off: no ANTHROPIC_API_KEY in scraper/.env');
+  // The extraction runs only with the key of its provider (GM-66: free Gemini by default, or
+  // Claude); fetching pages never needs one.
+  const key =
+    config.EXTRACT_PROVIDER === 'gemini'
+      ? config.GEMINI_API_KEY
+      : config.ANTHROPIC_API_KEY;
+  let client: ExtractClient | undefined;
+  if (key)
+    client =
+      config.EXTRACT_PROVIDER === 'gemini'
+        ? createGeminiClient(key, { rpm: config.EXTRACT_RPM })
+        : createClaudeClient(key);
+  const extract = client ? { client, model: config.EXTRACT_MODEL } : undefined;
+  if (extract)
+    log.info('extraction on', {
+      provider: config.EXTRACT_PROVIDER,
+      model: config.EXTRACT_MODEL,
+      rpm: config.EXTRACT_RPM,
+    });
+  else
+    log.info(
+      `extraction off: no ${config.EXTRACT_PROVIDER === 'gemini' ? 'GEMINI' : 'ANTHROPIC'}_API_KEY in scraper/.env`,
+    );
   await registerJobs(boss, createJobs({ boss, pool, extract }), log);
   log.info('worker ready');
 

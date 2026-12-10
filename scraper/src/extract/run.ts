@@ -4,7 +4,7 @@ import {
   NO_USAGE,
   type ExtractClient,
   type Usage,
-} from './claude.js';
+} from './client.js';
 import {
   buildUserMessage,
   inputHash,

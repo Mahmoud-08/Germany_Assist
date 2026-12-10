@@ -1,6 +1,7 @@
 import type pg from 'pg';
 import type { PgBoss } from 'pg-boss';
-import type { ExtractClient } from '../extract/claude.js';
+import type { ExtractClient } from '../extract/client.js';
+import { enqueueExtraction } from '../extract/enqueue.js';
 import { createExtractStore } from '../extract/store.js';
 import { enqueuePage } from '../pages/enqueue.js';
 import { createRobotsChecker } from '../pages/robots.js';
@@ -17,7 +18,7 @@ import type { JobDefinition } from './types.js';
 export interface JobContext {
   boss: Pick<PgBoss, 'send'>;
   pool: pg.Pool;
-  // GM-31. Without it (no API key) the extraction job is not registered: its queued jobs simply
+  // GM-31 (provider since GM-66: EXTRACT_PROVIDER). Without it (no API key) the extraction job is not registered: its queued jobs simply
   // wait until the worker starts with a key.
   extract?: { client: ExtractClient; model: string };
 }
@@ -50,6 +51,10 @@ export function createJobs({
         store: createExtractStore(pool),
         client: extract.client,
         model: extract.model,
+        // GM-66: after the free tier's daily reset.
+        requeue: async (payload, delaySeconds) => {
+          await enqueueExtraction(boss, payload, delaySeconds);
+        },
       }),
     );
   }

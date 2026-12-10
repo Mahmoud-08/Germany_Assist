@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ClaudeReply, ExtractClient } from './claude.js';
+import type { ExtractClient, ExtractReply } from './client.js';
 import { SYSTEM_PROMPT, inputHash } from './prompt.js';
 import { extractProgram, type RunDeps } from './run.js';
 import type { Answer } from './schema.js';
@@ -98,7 +98,7 @@ const usage = {
   cacheReadTokens: 0,
   cacheWriteTokens: 0,
 };
-const answer = (value: unknown, stopReason = 'end_turn'): ClaudeReply => ({
+const answer = (value: unknown, stopReason = 'end_turn'): ExtractReply => ({
   kind: 'answer',
   stopReason,
   model: 'claude-opus-5-5',
@@ -106,7 +106,10 @@ const answer = (value: unknown, stopReason = 'end_turn'): ClaudeReply => ({
   usage,
 });
 
-function setup(replies: ClaudeReply[], options: { succeeded?: string[] } = {}) {
+function setup(
+  replies: ExtractReply[],
+  options: { succeeded?: string[] } = {},
+) {
   const saved: ExtractionToSave[] = [];
   let calls = 0;
   const client: ExtractClient = {

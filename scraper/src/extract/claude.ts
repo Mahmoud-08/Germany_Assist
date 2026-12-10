@@ -1,39 +1,11 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
+import type { ExtractClient, Usage } from './client.js';
 import { AnswerSchema } from './schema.js';
 
-// The only file that talks to the Claude API. Everything else uses the `ExtractClient` interface,
-// so the tests can put a fake in its place and never spend money or need a network.
-
-export interface Usage {
-  inputTokens: number;
-  outputTokens: number;
-  cacheReadTokens: number;
-  cacheWriteTokens: number;
-}
-
-export type ClaudeReply =
-  | {
-      kind: 'answer';
-      // Why the model stopped: end_turn is normal; max_tokens means the answer was cut off.
-      stopReason: string;
-      // The model that answered (a server-side fallback may answer instead of the one asked).
-      model: string;
-      text: string;
-      usage: Usage;
-    }
-  // The model declined (and so did the fallback). Not retried: the same input would decline again.
-  | { kind: 'refusal'; model: string; detail: string; usage: Usage }
-  // The API rejected the request itself (e.g. too long). Not retried either.
-  | { kind: 'bad_request'; detail: string };
-
-export interface ExtractClient {
-  extract(request: {
-    model: string;
-    system: string;
-    user: string;
-  }): Promise<ClaudeReply>;
-}
+// The only file that talks to the Claude API (GM-31, paid). Since GM-66 the default provider is
+// Gemini's free tier (gemini.ts); this one is kept as an option (EXTRACT_PROVIDER=claude). The
+// shared types live in client.ts.
 
 // Room for the adaptive thinking plus the JSON answer. Streaming is used, so a long request
 // does not hit an HTTP timeout.
@@ -109,43 +81,3 @@ export function createClaudeClient(apiKey: string): ExtractClient {
     },
   };
 }
-
-// US dollars per million tokens, from the Claude API price list (checked 2026-11-10 in the
-// API reference; prices change, so verify on anthropic.com before relying on a total).
-// Writing to the cache costs 1.25 times the input price.
-const PRICES: Record<
-  string,
-  { input: number; output: number; cacheRead: number }
-> = {
-  'claude-opus-5-5': { input: 4, output: 20, cacheRead: 0.2 },
-  'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.2 },
-};
-
-// Null when we hold no price for the model (the report then says the cost is unknown).
-export function costUsd(model: string, usage: Usage): number | null {
-  const price = PRICES[model];
-  if (!price) return null;
-  return (
-    (usage.inputTokens * price.input +
-      usage.cacheWriteTokens * price.input * 1.25 +
-      usage.cacheReadTokens * price.cacheRead +
-      usage.outputTokens * price.output) /
-    1_000_000
-  );
-}
-
-export function addUsage(a: Usage, b: Usage): Usage {
-  return {
-    inputTokens: a.inputTokens + b.inputTokens,
-    outputTokens: a.outputTokens + b.outputTokens,
-    cacheReadTokens: a.cacheReadTokens + b.cacheReadTokens,
-    cacheWriteTokens: a.cacheWriteTokens + b.cacheWriteTokens,
-  };
-}
-
-export const NO_USAGE: Usage = {
-  inputTokens: 0,
-  outputTokens: 0,
-  cacheReadTokens: 0,
-  cacheWriteTokens: 0,
-};

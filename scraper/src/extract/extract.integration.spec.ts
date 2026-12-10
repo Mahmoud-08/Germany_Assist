@@ -11,7 +11,7 @@ import { createExtractProgram } from '../jobs/extract-program.js';
 import { createLogger } from '../log.js';
 import { PAGE_BREAK } from '../pages/pdf.js';
 import { createBoss, registerJobs } from '../queue.js';
-import type { ClaudeReply, ExtractClient } from './claude.js';
+import type { ExtractClient, ExtractReply } from './client.js';
 import { exportInput, importAnswer } from './by-hand.js';
 import { enqueueExtraction } from './enqueue.js';
 import { extractProgram } from './run.js';
@@ -112,7 +112,7 @@ function fakeClient(replies: (Answer | string)[]) {
       const next = replies[sent.length - 1];
       if (next === undefined)
         return Promise.reject(new Error('fake Claude: no reply left'));
-      const reply: ClaudeReply = {
+      const reply: ExtractReply = {
         kind: 'answer',
         stopReason: 'end_turn',
         model: request.model,
