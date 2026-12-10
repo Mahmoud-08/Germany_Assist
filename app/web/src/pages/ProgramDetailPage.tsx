@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Globe, Mail } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { getProgram, NotFoundError, type ProgramDetail } from '../api/client';
@@ -11,6 +11,7 @@ import { ShortlistButton } from '../components/ShortlistButton';
 import { SourceNote } from '../components/SourceNote';
 import { LineBadge } from '../components/ui/LineBadge';
 import { delistedNote, MODE_LABEL, TERM_LABEL } from '../labels';
+import { contactEmailOf } from '../lib/contactEmail';
 
 // The answer for ONE request. `key` says which request it belongs to (same idea as the list page).
 interface Result {
@@ -128,6 +129,10 @@ function ProgramDetailView({ program }: { program: ProgramDetail }) {
                 {program.verificationStatus === 'verified' ? 'Verified' : 'Unverified'}
               </span>
             </div>
+            <ContactLinks
+              website={university.website}
+              email={contactEmailOf(program.extra)}
+            />
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             {program.officialUrl && (
@@ -199,5 +204,43 @@ function ProgramDetailView({ program }: { program: ProgramDetail }) {
         </div>
       </div>
     </>
+  );
+}
+
+// GM-65: the two contacts from the program's DAAD page, next to the official programme page
+// button. The university's homepage (the university's name in DAAD's contact box) and the
+// program's contact address (DAAD's "Email" button). A contact we don't have is simply not shown.
+function ContactLinks({
+  website,
+  email,
+}: {
+  website: string | null;
+  email: string | null;
+}) {
+  if (!website && !email) return null;
+  return (
+    <ul aria-label="Contact" className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-label-md">
+      {website && (
+        <li>
+          <a
+            href={website}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5"
+          >
+            <Globe size={16} aria-hidden />
+            University website
+          </a>
+        </li>
+      )}
+      {email && (
+        <li>
+          <a href={`mailto:${email}`} className="inline-flex items-center gap-1.5 break-all">
+            <Mail size={16} aria-hidden />
+            {email}
+          </a>
+        </li>
+      )}
+    </ul>
   );
 }
