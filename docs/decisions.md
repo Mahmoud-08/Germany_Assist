@@ -462,3 +462,11 @@
 - **No placeholder facts from Stitch.** Reason: the trust rule. The landing ticket shows the real count from the API; the cards show only what the list API sends; "Your track · Non-EU" is shown because `egyptianDeadlines` only keeps the rows for Egypt.
 - **The program list moved to `/programs`, `/` is the landing page.** Reason: the design has a landing page, and every "All programs" link now says where it goes.
 - **No Timeline page and no checklist progress yet (owner).** Reason: both need engines that do not exist (GM-43, GM-44/45); a page with made-up dates would break the trust rule.
+
+## GM-65 University pages restored, university website and program email
+- **Mahmoud's stored pages were restored from a dump, not fetched again.** Reason: 6,181 pages took hours at the polite pace, and the sites shouldn't be asked twice for the same pages.
+- **The dump goes by Google Drive, never git.** Reason: copyrighted pages and PDFs, and 801 MB is far over GitHub's limits.
+- **The program email lives in `program.extra.contactEmail`, not a new column.** Reason: it's display-only, nothing filters by it (CLAUDE.md: display-only details live in JSONB).
+- **Only one plain address counts as an email.** Reason: a `mailto:` with several addresses or a subject is not a clear contact; better no email than a wrong one.
+- **The university website is filled in when empty and never replaced by a sync.** Reason: the hand-entered websites stay, and on DAAD every program of a university gives the same homepage anyway.
+- **The homepage comes from the university's name in DAAD's contact box, not the buttons.** Reason: the "Course website" and "Email" buttons carry the same class; the link that is not a button is the university's own.

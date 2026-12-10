@@ -5,7 +5,7 @@ Guide app for Egyptian students applying to Master's programs in Germany: find p
 - v1 scope: Master's only, students in Egypt, CS and engineering programs (DAAD subject group "Engineering Sciences" plus the "Computer Science" subject). Goal is to cover all of them, shown as unverified until a human has checked them.
 - Stack: NestJS (`app/api/`), React + Vite + TypeScript (`app/web/`), scraper (`scraper/`, background jobs: page fetching, PDFs, LLM extraction, the DAAD sync schedule), PostgreSQL + pgvector, Prisma, Claude API.
 - Repo: monorepo with two halves (GM-63): `app/` is the product (`app/api/`, `app/web/`), `scraper/` collects the data; plus `docs/`. `app/api/prisma/schema.prisma` is the only schema and migration owner; the scraper uses the same database. The DAAD code still lives in `app/api/src/daad/` until it moves into `scraper/` (later ticket). Windows, PowerShell, Node 24. Docker Desktop is installed; the database runs from `compose.yaml` on port 15433 (native Windows Postgres uses 5432, and Windows reserves 5433 to 5532 at times).
-- Read first: `docs/progress.md` (where we are), `docs/decisions.md` (why), `docs/erd.md` (data model), the sprint board PDF in `docs/` (tickets GM-xx), `docs/spec.md`.
+- Read first: `docs/progress.md` (where we are), `docs/decisions.md` (why), `docs/erd.md` (data model), the sprint board PDF in `docs/` (tickets GM-xx), `docs/spec.md`. For GM-65 to GM-68 (university-site extraction): `docs/plans/gm-65-68-university-extraction.md`.
 
 ## How to work with me (most important)
 
