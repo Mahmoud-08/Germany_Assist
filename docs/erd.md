@@ -24,11 +24,13 @@ erDiagram
   PAGE_VERSION ||--o{ EXTRACTED_FACT : "is quoted by"
   DAAD_SYNC_RUN ||--o{ DAAD_CHANGE : finds
   PROGRAM ||--o{ DAAD_CHANGE : "changed by"
+  APP_USER ||--o| USER_PROFILE : owns
   USER_PROFILE ||--o{ SHORTLIST : saves
   PROGRAM ||--o{ SHORTLIST : "saved in"
   USER_PROFILE ||--o{ PROGRESS : tracks
   STEP ||--o{ PROGRESS : "done in"
   USER_PROFILE ||--o{ REPORT : files
+  APP_USER ||--o{ SESSION : "logged in as"
 
   UNIVERSITY {
     uuid id PK
@@ -214,16 +216,35 @@ erDiagram
     uuid source_id FK
     timestamp last_verified_at
   }
+  APP_USER {
+    uuid id PK
+    string username UK
+    string password_hash
+    string google_id UK
+    timestamp created_at
+    timestamp updated_at
+  }
+  SESSION {
+    uuid id PK
+    uuid user_id FK
+    string token_hash UK
+    timestamp expires_at
+    timestamp created_at
+  }
   USER_PROFILE {
     uuid id PK
+    uuid user_id FK,UK
     string degree
+    string field_category
     string field
     string university
     enum graduation_status
     date graduation_date
     string grading_system
     decimal gpa
+    decimal min_pass_grade
     jsonb certificates
+    enum taught_in_english
     enum gre_status
     enum target_intake
     jsonb preferences
@@ -231,6 +252,7 @@ erDiagram
   SHORTLIST {
     uuid profile_id PK,FK
     uuid program_id PK,FK
+    timestamp created_at
   }
   PROGRESS {
     uuid profile_id PK,FK
@@ -281,11 +303,14 @@ erDiagram
 - Steps and documents are written in `app/api/content/*.yaml` and synced into the database by `npm run import:content`, matched by `key`. The key never changes once chosen; renaming it deletes the old row and creates a new one.
 - JSONB is used in: `Program.extra`, `Requirement.value`, `Step.details`, `Document.details`, `UserProfile.certificates`, `UserProfile.preferences`.
 
-- `UserProfile.grading_system` is `gpa_4` (0 to 4) or `german` (1.0 best to 5.0, 4.0 is the worst pass, for universities that already grade the German way); `gpa` is stored as entered. `certificates` is `{ english?: { test, score?, cefr? }, german?: { test, score?, cefr? } }`; tests are ielts, toefl_ibt, other (English) and goethe, telc, testdaf, dsh, other (German). Score scales are in `app/api/src/profile/profile.rules.ts` and still need checking against each test's official site. `cefr` uses the same key as `Requirement.value.cefr`. Profiles are validated by `POST /profile/validate` but not stored until accounts exist.
+- `UserProfile.grading_system` is `gpa_4` (0 to 4) or `german` (1.0 best to 5.0, 4.0 is the worst pass, for universities that already grade the German way); `gpa` is stored as entered. `certificates` is `{ english?: { test, score?, cefr? }, german?: { test, score?, cefr? } }`; tests are ielts, toefl_ibt, other (English) and goethe, telc, testdaf, dsh, other (German). Score scales are in `app/api/src/profile/profile.rules.ts` and still need checking against each test's official site. `cefr` uses the same key as `Requirement.value.cefr`. Profiles are validated by `POST /profile/validate` (stateless) and stored per account by `PUT /me/profile` (GM-42, same rules).
 
 - A `Requirement.value` of type `academic_background` may carry `acceptedFields`, a list of specialties from the profile's field list. The matching engine checks the student's specialty against it only when the row is `is_checkable`; free-text rows stay "check manually". With `boardDecides: true` (the program's examination board decides about comparable degrees) a specialty that is not on the list is "not known yet", never a no. A separate `academic_background` row with `kind: 'ects'` (`minimumEcts`, `usualEcts`) holds the credits a degree needs; matching shows it as its own "Degree credits" row, always "check yourself", because the profile does not ask for credits. The profile's field of study has the same two levels as programs: `fieldCategory` (Computer Science, Engineering, Other; required) and `field`, a specialty inside that category (optional). Both come from `taxonomy.ts`, which derives them from DAAD's subject group, area and subject.
-- An `english_level` `value` may carry `moiAccepted: true`: the program takes a medium-of-instruction letter instead of an English test. The student's side is the profile answer `taughtInEnglish` (yes / no / unknown: was the bachelor taught in English), validated by `POST /profile/validate` and not stored yet; when profiles are stored it goes next to `certificates` (decide then). No row uses `moiAccepted` yet: set it only from the program's own page, with a quote.
+- An `english_level` `value` may carry `moiAccepted: true`: the program takes a medium-of-instruction letter instead of an English test. The student's side is the profile answer `taughtInEnglish` (yes / no / unknown: was the bachelor taught in English), validated by `POST /profile/validate`; since GM-42 it is the column `taught_in_english` (a yes / no / unknown answer used by matching, so a real column). No row uses `moiAccepted` yet: set it only from the program's own page, with a quote.
+
+- **Accounts (GM-41).** `APP_USER` (the table is `app_user`: `user` is a reserved word in PostgreSQL) has a `username` (stored lowercased, `^[a-z0-9_]{3,30}$`, unique), and a `password_hash` (argon2id PHC string) and/or a `google_id` (Google's `sub`); one of them is always set. No email is stored, so a forgotten password can't be reset. `SESSION` is one logged-in browser: the refresh token lives only in the user's httpOnly cookie, the table keeps its SHA-256, and deleting the row (logout) kills it. Sessions are deleted with their user. `APP_USER` owns one `USER_PROFILE` since GM-42 (see below). The seed does not wipe these tables (accounts are user data, not content).
+- **Account data (GM-42).** `USER_PROFILE.user_id` is a unique foreign key to `APP_USER` (null only for rows made before accounts; deleting the account deletes the profile and, through it, the shortlist). One profile per account, created on the first save or the first checklist add. `PUT /me/profile` replaces every column in one go, so an answer the student removed is cleared. A missing answer is NULL and comes back as a missing key: `gre_status` is nullable (it used to default to `unknown`) so "not answered" is never turned into "unknown". `field_category`, `min_pass_grade` and `taught_in_english` are real columns because matching reads them; `english` and `german` are inside `certificates`, `languageOfInstruction` inside `preferences`. `SHORTLIST.created_at` keeps the order programs were added; at most 20 per account (the API answers 409). All `/me/*` queries filter on the user id from the access token, never on an id from the request.
 
 ## Not in this version
 
-A "verified by" field (GM-36, needs user accounts first), user accounts (Sprint 6), the review queue and candidate status (GM-34; GM-31 only stores what was read), Arabic translations (Sprint 8), general cost-of-living content.
+A "verified by" field (GM-36, can now point at `APP_USER`), per-step progress per account (GM-43), password reset (no email is stored), the review queue and candidate status (GM-34; GM-31 only stores what was read), Arabic translations (Sprint 8), general cost-of-living content.
