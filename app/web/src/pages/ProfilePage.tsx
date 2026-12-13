@@ -24,8 +24,9 @@ import {
   clearProfile,
   EMPTY_FORM,
   formToProfile,
+  loadProfile,
   profileToForm,
-  setProfile,
+  saveProfile,
   useProfile,
   type ProfileForm,
 } from '../lib/profile';
@@ -51,8 +52,37 @@ const belongsTo = (step: number, field: string) =>
 const STEPS = ['Education', 'Grades', 'Tests', 'Preferences', 'Review'];
 const REVIEW = STEPS.length - 1;
 
+// Waits for the saved profile before showing the form: the inputs start from the saved answers,
+// so the form must not be built from an empty "still loading" profile (GM-42).
 export function ProfilePage() {
-  const saved = useProfile();
+  const { status, error } = useProfile();
+
+  if (status === 'error') {
+    return (
+      <main className="flex flex-col gap-6">
+        <PageHeader eyebrow="Intake · 5 short screens" title="Your profile" />
+        <div role="alert" className="error">
+          <p>Could not load your profile: {error}</p>
+          <button type="button" onClick={loadProfile}>
+            Retry
+          </button>
+        </div>
+      </main>
+    );
+  }
+  if (status !== 'ready') {
+    return (
+      <main className="flex flex-col gap-6">
+        <PageHeader eyebrow="Intake · 5 short screens" title="Your profile" />
+        <p aria-live="polite">Loading your profile…</p>
+      </main>
+    );
+  }
+  return <ProfileEditor />;
+}
+
+function ProfileEditor() {
+  const saved = useProfile().profile;
   // The inputs start from the saved profile, so a refresh brings the answers back.
   const [form, setForm] = useState<ProfileForm>(() => profileToForm(saved));
   const [step, setStep] = useState(0);
@@ -101,12 +131,12 @@ export function ProfilePage() {
     setJustSaved(false);
   }
 
-  // Validate first, store second: a profile the API refuses never replaces the saved one.
+  // The API validates and stores in one step: a profile it refuses never replaces the saved one.
   async function save() {
     setSaving(true);
     setError(null);
     try {
-      setProfile(await validateProfile(formToProfile(form)));
+      await saveProfile(formToProfile(form));
       setJustSaved(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -137,12 +167,16 @@ export function ProfilePage() {
     }
   }
 
-  function clearAll() {
-    clearProfile();
-    setForm(EMPTY_FORM);
-    setStep(0);
-    setError(null);
-    setJustSaved(false);
+  async function clearAll() {
+    try {
+      await clearProfile();
+      setForm(EMPTY_FORM);
+      setStep(0);
+      setError(null);
+      setJustSaved(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
   }
 
   const answered = (Object.keys(form) as Array<keyof ProfileForm>).filter(
@@ -155,7 +189,7 @@ export function ProfilePage() {
         <p className="card-meta">
           Each question says whether it is required or optional. Tests and
           preferences are optional: leave out what you don&apos;t have yet, we
-          never guess. Your answers stay in this browser.
+          never guess. Your answers are saved to your account.
         </p>
       </PageHeader>
 
@@ -229,7 +263,7 @@ export function ProfilePage() {
         )}
         {justSaved && (
           <p role="status">
-            Saved in this browser. <Link to="/matches">See your matches</Link>
+            Saved to your account. <Link to="/matches">See your matches</Link>
           </p>
         )}
 
@@ -244,7 +278,7 @@ export function ProfilePage() {
           <button type="submit" className="btn-primary" disabled={saving}>
             {step === REVIEW ? (saving ? 'Saving…' : 'Save profile') : saving ? 'Checking…' : 'Next'}
           </button>
-          <button type="button" onClick={clearAll}>
+          <button type="button" onClick={() => void clearAll()}>
             Clear my profile
           </button>
         </div>

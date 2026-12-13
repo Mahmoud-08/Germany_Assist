@@ -103,7 +103,7 @@ export function LandingPage() {
         <h2 className="text-headline-md md:text-headline-lg">3 stations to Germany</h2>
         <ol className="grid grid-cols-1 gap-6 md:grid-cols-3">
           <Station n={1} color="bg-ubahn-gold" title="Tell us about you">
-            Your degree, grade and tests. It stays in this browser.
+            Your degree, grade and tests, saved to your account.
           </Station>
           <Station n={2} color="bg-ubahn-red" title="Shortlist programs">
             Compare what each program asks for, with the source of every line.

@@ -1,23 +1,16 @@
 import { useSyncExternalStore } from 'react';
+import {
+  addToMyShortlist,
+  clearMyShortlist,
+  getMyShortlist,
+  removeFromMyShortlist,
+} from '../api/account';
 
-// The shortlist lives in localStorage until profiles are saved in
-// the database (GM-42). The two parse functions are pure so they can be tested; the store below
-// is the only code that touches localStorage.
-const SHORTLIST_KEY = 'ga.shortlist';
-const MAX_SHORTLIST = 20; // the API refuses more than 20 ids
-
-// localStorage is user-editable text, so never trust it: anything odd becomes "nothing saved".
-export function parseShortlist(raw: string | null): string[] {
-  if (!raw) return [];
-  try {
-    const value: unknown = JSON.parse(raw);
-    if (!Array.isArray(value)) return [];
-    const ids = value.filter((v): v is string => typeof v === 'string');
-    return [...new Set(ids)].slice(0, MAX_SHORTLIST);
-  } catch {
-    return [];
-  }
-}
+// The checklist (shortlisted programs) of the signed-in account (GM-42). It lives in the database;
+// this file keeps a copy in memory for the pages. Nothing is written to the browser's storage, so
+// one account can never see another's checklist in the same browser.
+// Same limit as the API (it answers 409 when the list is full).
+const MAX_SHORTLIST = 20;
 
 // Pure list rules, so they can be tested without a browser. `added` is false only when the
 // list is full; adding an id that is already there is fine and changes nothing.
@@ -34,88 +27,112 @@ export function removeFromShortlist(ids: string[], id: string): string[] {
   return ids.filter((i) => i !== id);
 }
 
-// What a `storage` event (another tab wrote) means for us: null means "not our key, ignore";
-// otherwise the new list. A cleared storage (key null) is an empty list.
-export function shortlistFromStorageEvent(
-  key: string | null,
-  newValue: string | null,
-): string[] | null {
-  if (key !== null && key !== SHORTLIST_KEY) return null;
-  return key === null ? [] : parseShortlist(newValue);
+// idle = nobody is logged in; loading = fetching after login; ready = `ids` is the saved list.
+export interface ShortlistState {
+  status: 'idle' | 'loading' | 'ready' | 'error';
+  ids: string[];
+  // Shown by the button when saving a change failed (the list is put back as the server has it).
+  error: string | null;
 }
 
-// useSyncExternalStore needs a stable snapshot: the same value until something changes.
-// So we keep the parsed values here and only refresh them when we write.
-let shortlist = parseShortlist(readStorage(SHORTLIST_KEY));
+const IDLE: ShortlistState = { status: 'idle', ids: [], error: null };
+
+// useSyncExternalStore needs a stable snapshot: the same object until something changes.
+let state: ShortlistState = IDLE;
 const listeners = new Set<() => void>();
 
-function readStorage(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null; // storage blocked (private mode): the app still works, nothing is saved
-  }
-}
-
-function writeStorage(key: string, value: string | null) {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
-  } catch {
-    // ignore, same reason as above
-  }
-}
-
-function emit() {
+function set(next: ShortlistState) {
+  state = next;
   listeners.forEach((listener) => listener());
 }
 
-// The browser fires `storage` in the OTHER tabs when one tab writes. Without this, an older
-// tab keeps showing its stale list and its next click would save that stale list over ours.
-function onStorage(event: StorageEvent) {
-  const next = shortlistFromStorageEvent(event.key, event.newValue);
-  if (next === null) return;
-  shortlist = next;
-  emit();
-}
-
 function subscribe(listener: () => void) {
-  if (listeners.size === 0) {
-    // Nobody was listening (e.g. the profile page), so another tab may have changed the list
-    // meanwhile. Catch up, but keep the same array when nothing changed (a new array would
-    // make pages that depend on it fetch again).
-    const saved = parseShortlist(readStorage(SHORTLIST_KEY));
-    if (saved.join(',') !== shortlist.join(',')) shortlist = saved;
-    window.addEventListener('storage', onStorage);
-  }
   listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-    if (listeners.size === 0) window.removeEventListener('storage', onStorage);
-  };
+  return () => listeners.delete(listener);
 }
 
-export function setShortlist(ids: string[]) {
-  shortlist = ids;
-  writeStorage(SHORTLIST_KEY, JSON.stringify(ids));
-  emit();
+// Every load and reset bumps this: an answer from before a logout or a newer load is thrown away.
+let generation = 0;
+
+function errorText(e: unknown) {
+  return e instanceof Error ? e.message : String(e);
+}
+
+// Called after login, by the page's Retry button, and to put the list right after a failed change
+// (`keepError`: that reload must not wipe the message that says why the change failed).
+export function loadShortlist(keepError = false) {
+  const mine = ++generation;
+  if (state.status !== 'ready') {
+    set({ status: 'loading', ids: [], error: null });
+  }
+  getMyShortlist()
+    .then(({ programIds }) => {
+      if (mine === generation) {
+        set({
+          status: 'ready',
+          ids: programIds,
+          error: keepError ? state.error : null,
+        });
+      }
+    })
+    .catch((e: unknown) => {
+      if (mine === generation) {
+        set({ status: 'error', ids: [], error: errorText(e) });
+      }
+    });
+}
+
+// Called on logout: forget everything.
+export function resetShortlist() {
+  generation++;
+  set(IDLE);
+}
+
+// A change shows at once (optimistic) and is sent in the background. If the server refuses or
+// cannot be reached, we show its message and reload the real list, so the screen never keeps a
+// change that was not saved.
+function change(next: string[], send: () => Promise<unknown>) {
+  const mine = generation;
+  set({ ...state, ids: next, error: null });
+  send().catch((e: unknown) => {
+    if (mine !== generation) return; // logged out meanwhile: nothing to put right
+    set({ ...state, error: errorText(e) });
+    loadShortlist(true);
+  });
+}
+
+export function getShortlistState(): ShortlistState {
+  return state;
+}
+
+// add, remove and clear start from the store's current list (`state`), not from what a component
+// saw when it last rendered.
+// Returns false when the list is full, so the button can say why nothing happened.
+export function addProgram(id: string): boolean {
+  const result = addToShortlist(state.ids, id);
+  if (result.ids !== state.ids) change(result.ids, () => addToMyShortlist(id));
+  return result.added;
+}
+
+export function removeProgram(id: string) {
+  change(removeFromShortlist(state.ids, id), () => removeFromMyShortlist(id));
+}
+
+export function clearShortlist() {
+  change([], () => clearMyShortlist());
 }
 
 export function useShortlist() {
-  const ids = useSyncExternalStore(subscribe, () => shortlist);
+  const current = useSyncExternalStore(subscribe, () => state);
   return {
-    ids,
-    has: (id: string) => ids.includes(id),
-    // add, remove and clear start from the store's current list (`shortlist`), not from `ids`,
-    // which is only what this component saw when it last rendered.
-    // Returns false when the list is full, so the button can say why nothing happened.
-    add: (id: string) => {
-      const result = addToShortlist(shortlist, id);
-      if (result.ids !== shortlist) setShortlist(result.ids);
-      return result.added;
-    },
-    remove: (id: string) => setShortlist(removeFromShortlist(shortlist, id)),
-    clear: () => setShortlist([]),
+    status: current.status,
+    ids: current.ids,
+    error: current.error,
+    has: (id: string) => current.ids.includes(id),
+    add: addProgram,
+    remove: removeProgram,
+    clear: clearShortlist,
+    reload: () => loadShortlist(),
   };
 }
 

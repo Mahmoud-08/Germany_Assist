@@ -20,6 +20,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "test:db:setup": "tsx scripts/setup-test-db.ts",
     "seed": "prisma db seed",
+    "user:role": "tsx scripts/set-role.ts",
     "import:content": "tsx prisma/import-content.ts",
     "import:daad": "tsx prisma/import-daad.ts",
     "daad:check": "tsx scripts/daad-check.ts",
@@ -33,12 +34,17 @@
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^12.0.1",
     "@nestjs/core": "^11.0.1",
+    "@nestjs/jwt": "^12.0.5",
     "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/throttler": "^6.8.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "cheerio": "1.2.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "cookie-parser": "^1.4.7",
+    "google-auth-library": "^11.4.0",
+    "helmet": "^9.0.0",
     "pg": "8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
@@ -53,9 +59,10 @@
     "@nestjs/testing": "^11.0.1",
     "@swc/cli": "^0.6.0",
     "@swc/core": "^1.10.7",
+    "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.0",
     "@types/jest": "^29.5.14",
-    "@types/node": "^22.10.7",
+    "@types/node": "^24.19.5",
     "@types/pg": "8.23.1",
     "@types/supertest": "^6.0.2",
     "dotenv": "18.0.9",
@@ -98,7 +105,7 @@
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
     "transformIgnorePatterns": [
-      "/node_modules/(?!@nestjs/config/)"
+      "/node_modules/(?!@nestjs/(config|jwt)/)"
     ]
   }
 }

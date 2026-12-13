@@ -10,7 +10,7 @@ import { ChecklistDocumentItem } from '../components/ChecklistDocumentItem';
 import { ChecklistStepItem } from '../components/ChecklistStepItem';
 import { LineBadge } from '../components/ui/LineBadge';
 import { groupByPhase } from '../lib/groupByPhase';
-import { useProfile } from '../lib/profile';
+import { loadProfile, useProfile } from '../lib/profile';
 import { useShortlist } from '../lib/shortlist';
 
 // The answer for ONE request. `key` says which request it belongs to (same idea as the other pages).
@@ -23,7 +23,13 @@ interface Result {
 
 export function ChecklistPage() {
   const shortlist = useShortlist();
-  const university = useProfile().university; // a key from the list, or undefined
+  const profileState = useProfile();
+  const university = profileState.profile.university; // a key from the list, or undefined
+  // Both come from the account (GM-42): ask the API for the checklist only once both are loaded.
+  const ready =
+    shortlist.status === 'ready' && profileState.status === 'ready';
+  const loadFailed =
+    shortlist.status === 'error' || profileState.status === 'error';
 
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
@@ -32,6 +38,7 @@ export function ChecklistPage() {
   const key = `${programIds.join(',')}|${university ?? ''}|${attempt}`;
 
   useEffect(() => {
+    if (!ready) return;
     const controller = new AbortController();
     // Only the university key is sent. Both stamp steps still show for everyone (we do not
     // classify universities); the key lets the API settle the ZAB step.
@@ -49,10 +56,10 @@ export function ChecklistPage() {
       });
     return () => controller.abort();
     // programIds is part of `key`; the array itself changes identity only when the list changes.
-  }, [key, programIds, university]);
+  }, [key, programIds, university, ready]);
 
-  const loading = result?.key !== key;
-  const checklist = !loading ? result?.checklist : undefined;
+  const loading = !loadFailed && (!ready || result?.key !== key);
+  const checklist = ready && !loading ? result?.checklist : undefined;
 
   return (
     <main className="flex flex-col gap-8">
@@ -72,7 +79,24 @@ export function ChecklistPage() {
 
       {loading && <p aria-live="polite">Loading…</p>}
 
-      {!loading && result?.staleShortlist && (
+      {loadFailed && (
+        <div role="alert" className="error">
+          <p>
+            Could not load your saved data:{' '}
+            {shortlist.error ?? profileState.error}
+          </p>
+          <button
+            onClick={() => {
+              if (shortlist.status === 'error') shortlist.reload();
+              if (profileState.status === 'error') loadProfile();
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {ready && !loading && result?.staleShortlist && (
         <div role="alert" className="error">
           <p>
             A program on your list no longer exists ({result.error}). Clear the
@@ -82,7 +106,7 @@ export function ChecklistPage() {
         </div>
       )}
 
-      {!loading && result?.error && !result.staleShortlist && (
+      {ready && !loading && result?.error && !result.staleShortlist && (
         <div role="alert" className="error">
           <p>Could not load your checklist: {result.error}</p>
           <button onClick={() => setAttempt((n) => n + 1)}>Retry</button>

@@ -20,7 +20,7 @@ import {
   type MorePages,
 } from '../lib/matchPages';
 import { openItemsLine } from '../lib/matches';
-import { useProfile } from '../lib/profile';
+import { loadProfile, useProfile } from '../lib/profile';
 
 // The answer for ONE request. `key` says which request it belongs to (same idea as the other pages).
 interface Result {
@@ -32,8 +32,11 @@ interface Result {
 }
 
 export function MatchesPage() {
-  const profile = useProfile();
-  const hasProfile = Object.keys(profile).length > 0;
+  // The profile comes from the account (GM-42): wait until it is loaded before saying anything
+  // about it, or "you have not filled it in" would flash up for a moment.
+  const { status, profile, error: profileError } = useProfile();
+  const ready = status === 'ready';
+  const hasProfile = ready && Object.keys(profile).length > 0;
 
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
@@ -73,7 +76,16 @@ export function MatchesPage() {
         aside={<Link to="/profile">Edit your profile</Link>}
       />
 
-      {!hasProfile && (
+      {status === 'error' && (
+        <div role="alert" className="error">
+          <p>Could not load your profile: {profileError}</p>
+          <button onClick={loadProfile}>Retry</button>
+        </div>
+      )}
+
+      {status === 'loading' && <p aria-live="polite">Loading your profile…</p>}
+
+      {ready && !hasProfile && (
         <p>
           We match programs against your profile, and you have not filled it in
           yet. <Link to="/profile">Fill in your profile</Link> to see which

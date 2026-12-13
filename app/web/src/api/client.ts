@@ -69,7 +69,7 @@ export class ValidationError extends Error {
   }
 }
 
-async function readError(response: Response): Promise<Error> {
+export async function readError(response: Response): Promise<Error> {
   // Nest sends { message: string | string[] } on a 400. Show it as readable text.
   const body = await response.json().catch(() => null);
   const message = Array.isArray(body?.message)
@@ -458,4 +458,87 @@ export async function convertGrade(
   });
   if (!response.ok) throw await readError(response);
   return response.json();
+}
+
+// --- Accounts (GM-41) -------------------------------------------------------------------------
+// Every auth call sends `credentials: 'include'`: without it the browser neither stores nor sends
+// the refresh cookie on a call to another port (the API is on :3000, the page on :5173).
+// The refresh token itself never appears here: it lives only in that httpOnly cookie.
+// These mirror app/api/src/auth/auth.controller.ts.
+
+export interface AuthUser {
+  id: string;
+  username: string;
+}
+
+export interface LoginResponse {
+  accessToken: string;
+  user: AuthUser;
+}
+
+// Registering also returns the recovery code, once (GM-57): the only way back in without email.
+export interface RegisterResponse extends LoginResponse {
+  recoveryCode: string;
+}
+
+export type GoogleResponse =
+  | ({ needsUsername: false } & LoginResponse)
+  | { needsUsername: true; signupTicket: string };
+
+async function postAuth<T>(path: string, body?: unknown): Promise<T> {
+  const response = await fetch(`${API_URL}/auth/${path}`, {
+    method: 'POST',
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: 'include',
+  });
+  // A 400 or 409 has { fields } and becomes a ValidationError, so the form shows the message
+  // under the right input ("This username is taken" under username).
+  if (!response.ok) throw await readError(response);
+  return response.json();
+}
+
+export const register = (username: string, password: string) =>
+  postAuth<RegisterResponse>('register', { username, password });
+
+// Forgot the password: the recovery code from sign-up is the proof. Answers with a NEW code (the
+// used one is dead). Does not log you in.
+export const resetPassword = (
+  username: string,
+  recoveryCode: string,
+  newPassword: string,
+) =>
+  postAuth<{ recoveryCode: string }>('reset-password', {
+    username,
+    recoveryCode,
+    newPassword,
+  });
+
+export const login = (username: string, password: string) =>
+  postAuth<LoginResponse>('login', { username, password });
+
+export const googleSignIn = (credential: string) =>
+  postAuth<GoogleResponse>('google', { credential });
+
+export const completeGoogleSignup = (signupTicket: string, username: string) =>
+  postAuth<LoginResponse>('google/complete', { signupTicket, username });
+
+// null means "not logged in" (no cookie, or the session expired or was logged out): a normal
+// answer on app start, not an error. A network failure still throws.
+export async function refreshSession(): Promise<LoginResponse | null> {
+  const response = await fetch(`${API_URL}/auth/refresh`, {
+    method: 'POST',
+    credentials: 'include',
+  });
+  if (response.status === 401) return null;
+  if (!response.ok) throw await readError(response);
+  return response.json();
+}
+
+export async function logout(): Promise<void> {
+  const response = await fetch(`${API_URL}/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',
+  });
+  if (!response.ok) throw await readError(response);
 }
