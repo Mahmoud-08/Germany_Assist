@@ -5,6 +5,9 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+// A CommonJS package (module.exports = function): this default import needs esModuleInterop,
+// which tsconfig.json turns on since GM-41.
+import cookieParser from 'cookie-parser';
 
 // Groups the messages by field ("gpa", "english.score"), so a form can show a message next to the
 // right question. Same messages as Nest's default, in the same order.
@@ -43,8 +46,13 @@ export function configureApp(app: INestApplication) {
       },
     }),
   );
+  // Reads the Cookie header into req.cookies (the refresh token, GM-41).
+  app.use(cookieParser());
   const config = app.get(ConfigService);
   app.enableCors({
     origin: config.getOrThrow<string>('WEB_ORIGIN'),
+    // Lets the browser send and store cookies on calls from WEB_ORIGIN (fetch with
+    // credentials: 'include'). Still only that one origin, never "*".
+    credentials: true,
   });
 }

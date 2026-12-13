@@ -9,6 +9,8 @@ import { ProgramsModule } from './programs/programs.module';
 import { ChecklistModule } from './checklist/checklist.module';
 import { ProfileModule } from './profile/profile.module';
 import { MatchingModule } from './matching/matching.module';
+import { AuthModule } from './auth/auth.module';
+import { MeModule } from './me/me.module';
 
 @Module({
   imports: [
@@ -18,6 +20,8 @@ import { MatchingModule } from './matching/matching.module';
     ChecklistModule,
     ProfileModule,
     MatchingModule,
+    AuthModule,
+    MeModule,
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validate,

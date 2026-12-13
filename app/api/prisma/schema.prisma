@@ -541,17 +541,59 @@ model StepDependency {
 
 // --- user side ---
 
+// An account (GM-41). Username + password, or Google, or both later. No email is stored: a password
+// account never gives one, and for Google we keep only Google's account id (`sub`), not the address.
+// Table name "app_user" because "user" is a reserved word in PostgreSQL.
+// Not linked to UserProfile yet: profile and shortlist move into the database in GM-42.
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  // Stored lowercased (the API lowercases before saving), so unique means case-insensitive unique.
+  username     String    @unique
+  // argon2id in one PHC string ($argon2id$v=19$m=...,t=...,p=...$salt$hash). Null for Google-only accounts.
+  passwordHash String?   @map("password_hash")
+  googleId     String?   @unique @map("google_id")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  sessions     Session[]
+  profile      UserProfile?
+
+  @@map("app_user")
+}
+
+// One logged-in browser or device. The refresh token itself lives only in the user's httpOnly cookie;
+// here we keep its SHA-256, so a database leak gives no usable token. Logout deletes the row.
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("session")
+}
+
 model UserProfile {
   id               String            @id @default(uuid()) @db.Uuid
+  // The owner (GM-42). Null only for rows made before accounts. One profile per account; deleting
+  // the account deletes the profile and, through it, the shortlist.
+  userId           String?           @unique @map("user_id") @db.Uuid
+  user             User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
   degree           String?
+  fieldCategory    String?           @map("field_category")
   field            String?
   university       String?
   graduationStatus GraduationStatus? @map("graduation_status")
   graduationDate   DateTime?         @map("graduation_date") @db.Date
   gradingSystem    String?           @map("grading_system")
   gpa              Decimal?          @db.Decimal(4, 2)
+  minPassGrade     Decimal?          @map("min_pass_grade") @db.Decimal(5, 2)
+  // { english?: { test, score?, cefr? }, german?: { test, score?, cefr? } }
   certificates     Json?
-  greStatus        YesNoUnknown      @default(unknown) @map("gre_status")
+  taughtInEnglish  YesNoUnknown?     @map("taught_in_english")
+  // Null = not answered (the form shows "Not answered"), which is different from "unknown".
+  greStatus        YesNoUnknown?     @map("gre_status")
   targetIntake     Intake?           @map("target_intake")
   preferences      Json?
 
@@ -567,6 +609,8 @@ model Shortlist {
   profile   UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
   programId String      @map("program_id") @db.Uuid
   program   Program     @relation(fields: [programId], references: [id], onDelete: Cascade)
+  // So the list comes back in the order the student added the programs (GM-42).
+  createdAt DateTime    @default(now()) @map("created_at")
 
   @@id([profileId, programId])
   @@index([programId])

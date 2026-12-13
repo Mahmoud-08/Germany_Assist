@@ -2,8 +2,9 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     // Jest cannot load ESM-only packages (@nestjs/config 12 is "type": "module").
-    // allowJs lets ts-jest also compile those few node_modules files to CommonJS, and
-    // esModuleInterop makes their `import get from 'lodash/get'` (a CommonJS package) work.
+    // allowJs lets ts-jest also compile those few node_modules files to CommonJS.
+    // esModuleInterop is now in tsconfig.json too (GM-41), so tests and the real build load
+    // CommonJS packages the same way; it stays here so this file still says what Jest needs.
     "allowJs": true,
     "esModuleInterop": true
   }

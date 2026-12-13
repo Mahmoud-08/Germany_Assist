@@ -7,6 +7,8 @@ import {
   validateSync,
   IsString,
   IsNotEmpty,
+  IsOptional,
+  MinLength,
 } from 'class-validator';
 
 enum Environment {
@@ -31,6 +33,18 @@ class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   DATABASE_URL!: string;
+
+  // Signs the access tokens and the Google signup tickets (GM-41). Anyone who knows it can make a
+  // valid login for any user, so it is long, random, and only ever in .env.
+  @IsString()
+  @MinLength(32)
+  JWT_ACCESS_SECRET!: string;
+
+  // From Google Cloud (OAuth client, type "Web application"). Optional: unset or empty means
+  // "Google sign-in is not set up" and the Google routes answer 503; everything else still works.
+  @IsOptional()
+  @IsString()
+  GOOGLE_CLIENT_ID?: string;
 }
 
 export function validate(config: Record<string, unknown>) {

@@ -16,7 +16,9 @@ async function wipe() {
     prisma.progress.deleteMany(),
     prisma.shortlist.deleteMany(),
     prisma.report.deleteMany(),
-    prisma.userProfile.deleteMany(),
+    // Profiles that belong to an account are user data, not content: a re-seed keeps them (GM-42).
+    // Their checklists still go, because the programs they point at are re-created below.
+    prisma.userProfile.deleteMany({ where: { userId: null } }),
     prisma.programDocument.deleteMany(),
     prisma.documentStep.deleteMany(),
     prisma.stepDependency.deleteMany(),
