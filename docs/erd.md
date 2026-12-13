@@ -221,6 +221,8 @@ erDiagram
     string username UK
     string password_hash
     string google_id UK
+    string recovery_code_hash
+    enum role
     timestamp created_at
     timestamp updated_at
   }
@@ -228,6 +230,8 @@ erDiagram
     uuid id PK
     uuid user_id FK
     string token_hash UK
+    string previous_token_hash
+    timestamp rotated_at
     timestamp expires_at
     timestamp created_at
   }
@@ -309,8 +313,9 @@ erDiagram
 - An `english_level` `value` may carry `moiAccepted: true`: the program takes a medium-of-instruction letter instead of an English test. The student's side is the profile answer `taughtInEnglish` (yes / no / unknown: was the bachelor taught in English), validated by `POST /profile/validate`; since GM-42 it is the column `taught_in_english` (a yes / no / unknown answer used by matching, so a real column). No row uses `moiAccepted` yet: set it only from the program's own page, with a quote.
 
 - **Accounts (GM-41).** `APP_USER` (the table is `app_user`: `user` is a reserved word in PostgreSQL) has a `username` (stored lowercased, `^[a-z0-9_]{3,30}$`, unique), and a `password_hash` (argon2id PHC string) and/or a `google_id` (Google's `sub`); one of them is always set. No email is stored, so a forgotten password can't be reset. `SESSION` is one logged-in browser: the refresh token lives only in the user's httpOnly cookie, the table keeps its SHA-256, and deleting the row (logout) kills it. Sessions are deleted with their user. `APP_USER` owns one `USER_PROFILE` since GM-42 (see below). The seed does not wipe these tables (accounts are user data, not content).
+- **Account security (GM-57).** `APP_USER.recovery_code_hash` is the SHA-256 of the recovery code (80 random bits, shown once at sign-up and after each use); null for Google-only accounts and for accounts made before GM-57 until they make one. `APP_USER.role` is the enum `role` (`user` default, `reviewer`, `admin`), changed only from the command line and read from the database on every request that needs it. `SESSION` rotates: each refresh replaces `token_hash` with the hash of a new token and keeps the old one in `previous_token_hash` with `rotated_at`; the old one still works for 30 seconds (two tabs), after that it counts as theft and every session of that user is deleted. Expired sessions are deleted by an hourly job. Deleting an account deletes its sessions, profile and checklist (cascade).
 - **Account data (GM-42).** `USER_PROFILE.user_id` is a unique foreign key to `APP_USER` (null only for rows made before accounts; deleting the account deletes the profile and, through it, the shortlist). One profile per account, created on the first save or the first checklist add. `PUT /me/profile` replaces every column in one go, so an answer the student removed is cleared. A missing answer is NULL and comes back as a missing key: `gre_status` is nullable (it used to default to `unknown`) so "not answered" is never turned into "unknown". `field_category`, `min_pass_grade` and `taught_in_english` are real columns because matching reads them; `english` and `german` are inside `certificates`, `languageOfInstruction` inside `preferences`. `SHORTLIST.created_at` keeps the order programs were added; at most 20 per account (the API answers 409). All `/me/*` queries filter on the user id from the access token, never on an id from the request.
 
 ## Not in this version
 
-A "verified by" field (GM-36, can now point at `APP_USER`), per-step progress per account (GM-43), password reset (no email is stored), the review queue and candidate status (GM-34; GM-31 only stores what was read), Arabic translations (Sprint 8), general cost-of-living content.
+A "verified by" field (GM-36, can now point at `APP_USER`), per-step progress per account (GM-43), the review queue and candidate status (GM-34; GM-31 only stores what was read), Arabic translations (Sprint 8), general cost-of-living content.
