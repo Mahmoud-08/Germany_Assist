@@ -1,5 +1,6 @@
 import { Moon, Sun } from 'lucide-react';
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { logOut, useAuth } from '../lib/auth';
 import { useShortlist } from '../lib/shortlist';
 import { useTheme } from '../lib/theme';
 
@@ -39,14 +40,17 @@ export function AppShell() {
               </NavLink>
             ))}
           </nav>
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="size-9 px-0"
-          >
-            {theme === 'dark' ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
-          </button>
+          <div className="flex items-center gap-3">
+            <Account />
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="size-9 px-0"
+            >
+              {theme === 'dark' ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -63,6 +67,36 @@ export function AppShell() {
         </div>
       </footer>
     </div>
+  );
+}
+
+// The account corner of the header (GM-41). Nothing while the start-up check runs, so a logged-in
+// user never sees "Log in" flash for a moment. "Log in" remembers this page, to come back after.
+function Account() {
+  const auth = useAuth();
+  const location = useLocation();
+
+  if (auth.status === 'loading') return null;
+  if (auth.status === 'out') {
+    const onAuthPage = ['/login', '/register', '/choose-username'].includes(location.pathname);
+    return (
+      <Link
+        to="/login"
+        state={onAuthPage ? undefined : { from: location.pathname + location.search }}
+        className="font-body text-label-lg"
+      >
+        Log in
+      </Link>
+    );
+  }
+  return (
+    <>
+      <span className="font-mono text-mono-sm text-on-surface-variant">{auth.user.username}</span>
+      {/* logOut never leaves you logged in here, even if the API can't be reached. */}
+      <button type="button" onClick={() => void logOut().catch(() => {})}>
+        Log out
+      </button>
+    </>
   );
 }
 

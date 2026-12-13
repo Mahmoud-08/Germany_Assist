@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   EMPTY_FORM,
   formToProfile,
-  parseProfile,
   profileToForm,
 } from './profile';
 
@@ -110,25 +109,5 @@ describe('profileToForm', () => {
       targetIntake: 'winter',
     };
     expect(profileToForm(formToProfile(form))).toEqual(form);
-  });
-});
-
-describe('parseProfile', () => {
-  it('reads a saved profile', () => {
-    expect(parseProfile('{"degree":"BSc","gpa":80}')).toEqual({
-      degree: 'BSc',
-      gpa: 80,
-    });
-  });
-
-  it('returns an empty profile for nothing, bad JSON or a non-object', () => {
-    expect(parseProfile(null)).toEqual({});
-    expect(parseProfile('{oops')).toEqual({});
-    expect(parseProfile('[1,2]')).toEqual({});
-    expect(parseProfile('"text"')).toEqual({});
-  });
-
-  it('drops values of the wrong type and unknown fields', () => {
-    expect(parseProfile('{"degree":5,"gpa":"high","hack":true}')).toEqual({});
   });
 });

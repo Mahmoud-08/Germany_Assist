@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from 'react';
+import { clearMyProfile, getMyProfile, saveMyProfile } from '../api/account';
 import type { Profile } from '../api/client';
 
-// The profile lives in localStorage until accounts exist (Sprint 6). Same pattern as
-// shortlist.ts: pure functions that can be tested, and one small store that touches storage.
+// The profile of the signed-in account (GM-42). It lives in the database and is loaded after login;
+// this file keeps the loaded copy in memory so pages can read it. Nothing is written to the
+// browser's storage, so one account can never see another's profile, even in the same browser.
 //
 // Two shapes on purpose. `Profile` is what the API understands (numbers, nested tests).
 // `ProfileForm` is what the inputs hold: only strings, "" meaning "not answered".
-const PROFILE_KEY = 'ga.profile';
 
 export interface ProfileForm {
   degree: string;
@@ -124,60 +125,78 @@ export function profileToForm(profile: Profile): ProfileForm {
   };
 }
 
-// localStorage is user-editable text, so never trust it. We rebuild the profile through the
-// form shape: anything of the wrong type becomes "not answered". Whether a value is VALID
-// (score range, date vs status) is the API's job, not ours.
-export function parseProfile(raw: string | null): Profile {
-  if (!raw) return {};
-  try {
-    const value: unknown = JSON.parse(raw);
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-      return {};
-    }
-    return formToProfile(profileToForm(value as Profile));
-  } catch {
-    return {};
-  }
+// idle = nobody is logged in; loading = fetching after login; ready = `profile` is the saved one
+// (an empty object for an account that has not saved anything yet); error = the fetch failed.
+export interface ProfileState {
+  status: 'idle' | 'loading' | 'ready' | 'error';
+  profile: Profile;
+  error: string | null;
 }
 
-function readStorage(): string | null {
-  try {
-    return localStorage.getItem(PROFILE_KEY);
-  } catch {
-    return null; // storage blocked (private mode): the app still works, nothing is saved
-  }
-}
-
-function writeStorage(value: string | null) {
-  try {
-    if (value === null) localStorage.removeItem(PROFILE_KEY);
-    else localStorage.setItem(PROFILE_KEY, value);
-  } catch {
-    // ignore, same reason as above
-  }
-}
+const IDLE: ProfileState = { status: 'idle', profile: {}, error: null };
 
 // useSyncExternalStore needs a stable snapshot: the same object until something changes.
-let profile = parseProfile(readStorage());
+let state: ProfileState = IDLE;
 const listeners = new Set<() => void>();
+
+function set(next: ProfileState) {
+  state = next;
+  listeners.forEach((listener) => listener());
+}
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
-export function setProfile(next: Profile) {
-  profile = next;
-  writeStorage(JSON.stringify(next));
-  listeners.forEach((listener) => listener());
+// Every load, reset and save bumps this. An answer that arrives after a newer one started (the
+// user logged out, or another account logged in) is thrown away, so a slow response can never
+// put the previous account's profile on screen.
+let generation = 0;
+
+// Called after login, and by the page's Retry button.
+export function loadProfile() {
+  const mine = ++generation;
+  set({ status: 'loading', profile: {}, error: null });
+  getMyProfile()
+    .then((profile) => {
+      if (mine === generation) set({ status: 'ready', profile, error: null });
+    })
+    .catch((e: unknown) => {
+      if (mine !== generation) return;
+      set({
+        status: 'error',
+        profile: {},
+        error: e instanceof Error ? e.message : String(e),
+      });
+    });
 }
 
-export function clearProfile() {
-  profile = {};
-  writeStorage(null);
-  listeners.forEach((listener) => listener());
+// Called on logout: forget everything.
+export function resetProfile() {
+  generation++;
+  set(IDLE);
 }
 
-export function useProfile() {
-  return useSyncExternalStore(subscribe, () => profile);
+// Saves, then shows what the API stored. A profile the API refuses throws and the saved one
+// stays as it was (same rule as before accounts: validate first, replace second).
+export async function saveProfile(profile: Profile): Promise<Profile> {
+  const mine = ++generation;
+  const stored = await saveMyProfile(profile);
+  if (mine === generation) set({ status: 'ready', profile: stored, error: null });
+  return stored;
+}
+
+export async function clearProfile(): Promise<void> {
+  const mine = ++generation;
+  await clearMyProfile();
+  if (mine === generation) set({ status: 'ready', profile: {}, error: null });
+}
+
+export function getProfileState(): ProfileState {
+  return state;
+}
+
+export function useProfile(): ProfileState {
+  return useSyncExternalStore(subscribe, () => state);
 }
