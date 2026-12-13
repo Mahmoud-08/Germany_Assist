@@ -66,3 +66,16 @@ export async function verifyPassword(
     return false;
   }
 }
+
+// GM-57. Login for a name that does not exist (or a Google-only account) used to return at once,
+// while a real account spent ~50 ms hashing. Anyone with a stopwatch could list usernames. Now the
+// "no such user" path hashes too, against a fixed throwaway hash, so both take about the same time.
+// Computed once, on first use (the promise is kept), never stored anywhere.
+let dummyHash: Promise<string> | undefined;
+
+// Always false: a real password can never be "accepted" by the dummy.
+export async function verifyAgainstDummy(password: string): Promise<false> {
+  dummyHash ??= hashPassword('dummy password, never matches an account');
+  await verifyPassword(password, await dummyHash);
+  return false;
+}

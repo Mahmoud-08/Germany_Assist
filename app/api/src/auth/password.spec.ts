@@ -1,4 +1,4 @@
-import { hashPassword, verifyPassword } from './password';
+import { hashPassword, verifyAgainstDummy, verifyPassword } from './password';
 
 describe('password hashing', () => {
   it('writes a PHC string with the argon2id settings', async () => {
@@ -30,5 +30,15 @@ describe('password hashing', () => {
       await verifyPassword('x', '$argon2id$v=19$m=1,t=1,p=1$c2FsdA$aGFzaA'),
     ).toBe(false); // memory too small for argon2
     expect(await verifyPassword('x', '$bcrypt$whatever')).toBe(false);
+  });
+});
+
+describe('verifyAgainstDummy (GM-57)', () => {
+  it('always says no, and takes the time of a real hash check', async () => {
+    await verifyAgainstDummy('warm up'); // first call also builds the dummy hash
+    const t0 = Date.now();
+    expect(await verifyAgainstDummy('anything')).toBe(false);
+    // argon2 with 19 MiB takes tens of ms; a skipped hash would be < 1 ms.
+    expect(Date.now() - t0).toBeGreaterThan(5);
   });
 });

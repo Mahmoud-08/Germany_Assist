@@ -191,10 +191,13 @@ describe('Auth (e2e)', () => {
         .get('/auth/me')
         .set('Authorization', `Bearer ${body.accessToken}`)
         .expect(200);
+      // Since GM-57 every refresh rotates the token: the browser now holds the NEW cookie.
+      const newCookie = cookiePair(refreshCookie(res));
+      expect(newCookie).not.toBe(cookie);
 
       const out = await http()
         .post('/auth/logout')
-        .set('Cookie', cookie)
+        .set('Cookie', newCookie)
         .expect(204);
       // The browser is told to drop the cookie (an expiry date in the past).
       expect(refreshCookie(out)).toMatch(/Expires=Thu, 01 Jan 1970/);
