@@ -124,3 +124,31 @@ describe('logOut', () => {
     expect(auth.getAuth()).toEqual({ status: 'out' });
   });
 });
+
+describe('signedOut and updateUser (GM-57)', () => {
+  it('signedOut forgets the login without calling the API', async () => {
+    const auth = await loadAuth();
+    auth.signedIn({ accessToken: 'A1', user: USER });
+    auth.signedOut();
+    expect(auth.getAuth()).toEqual({ status: 'out' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('updateUser changes the name but keeps the same login token', async () => {
+    const auth = await loadAuth();
+    auth.signedIn({ accessToken: 'A1', user: USER });
+    auth.updateUser({ id: 'u1', username: 'new_name' });
+    expect(auth.getAuth()).toEqual({
+      status: 'in',
+      user: { id: 'u1', username: 'new_name' },
+      accessToken: 'A1',
+    });
+  });
+
+  it('updateUser does nothing when nobody is logged in', async () => {
+    const auth = await loadAuth();
+    auth.signedOut();
+    auth.updateUser({ id: 'u1', username: 'ghost' });
+    expect(auth.getAuth()).toEqual({ status: 'out' });
+  });
+});

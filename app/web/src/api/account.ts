@@ -1,5 +1,5 @@
 import { authFetch } from '../lib/auth';
-import { readError, type Profile } from './client';
+import { readError, type AuthUser, type Profile } from './client';
 
 // The signed-in user's own data (GM-42). Mirrors app/api/src/me/me.controller.ts. Every call goes
 // through authFetch, which adds the login token (and refreshes it once if it just expired).
@@ -46,3 +46,37 @@ export const removeFromMyShortlist = (programId: string) =>
 
 export const clearMyShortlist = () =>
   call<ShortlistResponse>('shortlist', { method: 'DELETE' });
+
+// --- Account settings (GM-57): /auth routes that need a login -----------------------------------
+// Same pattern as above, different prefix. A wrong current password comes back as a 400 with
+// { fields }, so it shows under the right input; it is never a 401 (that would mean "logged out").
+async function authCall<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await authFetch(`${API_URL}/auth/${path}`, {
+    credentials: 'include',
+    ...init,
+  });
+  if (!response.ok) throw await readError(response);
+  return response.status === 204 ? (undefined as T) : response.json();
+}
+
+export interface AccountInfo extends AuthUser {
+  hasPassword: boolean;
+  hasRecoveryCode: boolean;
+}
+
+export const getAccount = (signal?: AbortSignal) =>
+  authCall<AccountInfo>('account', { signal });
+
+export const changeUsername = (username: string) =>
+  authCall<AuthUser>('change-username', json('POST', { username }));
+
+export const changePassword = (currentPassword: string, newPassword: string) =>
+  authCall<void>('change-password', json('POST', { currentPassword, newPassword }));
+
+export const newRecoveryCode = (password: string) =>
+  authCall<{ recoveryCode: string }>('recovery-code', json('POST', { password }));
+
+export const logoutEverywhere = () => authCall<void>('logout-all', { method: 'POST' });
+
+export const deleteAccount = (confirmUsername: string, password?: string) =>
+  authCall<void>('delete-account', json('POST', { confirmUsername, password }));

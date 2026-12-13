@@ -6,8 +6,8 @@ export function RegisterPage() {
     <main className="mx-auto flex w-full max-w-md flex-col gap-6">
       <PageHeader eyebrow="Account" title="Create an account">
         <p className="card-meta">
-          A username and a password, nothing else. We don't ask for your email, so keep your password
-          safe: it can't be reset.
+          A username and a password, nothing else. We don't ask for your email, so after sign-up you
+          get a recovery code: it is the only way back in if you forget your password.
         </p>
       </PageHeader>
       <AuthForm mode="register" />

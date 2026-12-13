@@ -48,6 +48,17 @@ export function signedIn({ accessToken, user }: LoginResponse) {
   setState({ status: 'in', user, accessToken });
 }
 
+// After the server ended this login (log out everywhere, delete account): forget it here too.
+// The profile and checklist stores empty themselves when they see the change (see account.ts).
+export function signedOut() {
+  setState({ status: 'out' });
+}
+
+// The username changed on the account page: same login, new name in the header.
+export function updateUser(user: AuthUser) {
+  if (state.status === 'in') setState({ ...state, user });
+}
+
 // One refresh at a time. React's StrictMode runs start-up effects twice, and two failed calls at
 // once (say both see a 401) would just repeat work: everyone waiting gets the same answer.
 let refreshing: Promise<boolean> | null = null;

@@ -62,7 +62,8 @@ export function AppShell() {
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 sm:flex-row sm:items-center sm:justify-between">
           <span className="eyebrow">Germany_Assist · Cairo → Germany</span>
           <span className="card-meta">
-            Every fact links to its source. Only the university decides who is admitted.
+            Every fact links to its source. Only the university decides who is admitted.{' '}
+            <Link to="/privacy">Privacy</Link>
           </span>
         </div>
       </footer>
@@ -78,7 +79,7 @@ function Account() {
 
   if (auth.status === 'loading') return null;
   if (auth.status === 'out') {
-    const onAuthPage = ['/login', '/register', '/choose-username'].includes(location.pathname);
+    const onAuthPage = ['/login', '/register', '/choose-username', '/forgot-password'].includes(location.pathname);
     return (
       <Link
         to="/login"
@@ -91,7 +92,9 @@ function Account() {
   }
   return (
     <>
-      <span className="font-mono text-mono-sm text-on-surface-variant">{auth.user.username}</span>
+      <Link to="/account" className="font-mono text-mono-sm" title="Account settings">
+        {auth.user.username}
+      </Link>
       {/* logOut never leaves you logged in here, even if the API can't be reached. */}
       <button type="button" onClick={() => void logOut().catch(() => {})}>
         Log out

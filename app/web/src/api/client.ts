@@ -476,6 +476,11 @@ export interface LoginResponse {
   user: AuthUser;
 }
 
+// Registering also returns the recovery code, once (GM-57): the only way back in without email.
+export interface RegisterResponse extends LoginResponse {
+  recoveryCode: string;
+}
+
 export type GoogleResponse =
   | ({ needsUsername: false } & LoginResponse)
   | { needsUsername: true; signupTicket: string };
@@ -494,7 +499,20 @@ async function postAuth<T>(path: string, body?: unknown): Promise<T> {
 }
 
 export const register = (username: string, password: string) =>
-  postAuth<LoginResponse>('register', { username, password });
+  postAuth<RegisterResponse>('register', { username, password });
+
+// Forgot the password: the recovery code from sign-up is the proof. Answers with a NEW code (the
+// used one is dead). Does not log you in.
+export const resetPassword = (
+  username: string,
+  recoveryCode: string,
+  newPassword: string,
+) =>
+  postAuth<{ recoveryCode: string }>('reset-password', {
+    username,
+    recoveryCode,
+    newPassword,
+  });
 
 export const login = (username: string, password: string) =>
   postAuth<LoginResponse>('login', { username, password });

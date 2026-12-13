@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, Navigate, useLocation } from 'react-router';
 import { login, register, ValidationError } from '../api/client';
 import { nextPath, signedIn, useAuth } from '../lib/auth';
@@ -20,20 +21,34 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Set (before signedIn runs) when this very form just created the account. The recovery code is
+  // in this one answer only, so the redirect below must carry it to the "save your code" page.
+  const [newCode, setNewCode] = useState<string | null>(null);
+
   // Logged in: go on to the page the user came from. This is also what happens right after a
   // successful submit (signedIn() changes the status, React re-renders, this line redirects).
-  if (auth.status === 'in') return <Navigate to={next} replace />;
+  if (auth.status === 'in') {
+    return newCode ? (
+      <Navigate to="/recovery-code" replace state={{ recoveryCode: newCode, next }} />
+    ) : (
+      <Navigate to={next} replace />
+    );
+  }
 
   async function submit() {
     setBusy(true);
     setError(null);
     setFields({});
     try {
-      const result =
-        mode === 'login'
-          ? await login(username, password)
-          : await register(username, password);
-      signedIn(result); // the redirect above takes it from here
+      if (mode === 'login') {
+        signedIn(await login(username, password)); // the redirect above takes it from here
+      } else {
+        const result = await register(username, password);
+        // flushSync = draw with the code NOW. Otherwise signedIn could re-render first, without
+        // the code, and the redirect would go to the profile and lose it for good.
+        flushSync(() => setNewCode(result.recoveryCode));
+        signedIn(result);
+      }
     } catch (e) {
       if (e instanceof ValidationError) setFields(e.fields);
       else setError(e instanceof Error ? e.message : String(e));
@@ -98,6 +113,12 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           <div role="alert" className="error">
             <p>{error}</p>
           </div>
+        )}
+
+        {!isRegister && (
+          <p className="card-meta">
+            <Link to="/forgot-password">Forgot your password?</Link>
+          </p>
         )}
 
         <div className="form-actions">

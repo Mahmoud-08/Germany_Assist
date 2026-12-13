@@ -1,14 +1,18 @@
 import { Link, Route, Routes } from 'react-router';
 import { RequireAuth } from './components/RequireAuth';
 import { AppShell } from './layouts/AppShell';
+import { AccountPage } from './pages/AccountPage';
 import { ChecklistPage } from './pages/ChecklistPage';
 import { ChooseUsernamePage } from './pages/ChooseUsernamePage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { MatchesPage } from './pages/MatchesPage';
+import { PrivacyPage } from './pages/PrivacyPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ProgramDetailPage } from './pages/ProgramDetailPage';
 import { ProgramListPage } from './pages/ProgramListPage';
+import { RecoveryCodePage } from './pages/RecoveryCodePage';
 import { RegisterPage } from './pages/RegisterPage';
 
 // Every page is nested in AppShell (header, navigation, footer); AppShell shows the open page
@@ -25,10 +29,14 @@ function App() {
           <Route path="/checklist" element={<ChecklistPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/matches" element={<MatchesPage />} />
+          <Route path="/account" element={<AccountPage />} />
         </Route>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/choose-username" element={<ChooseUsernamePage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/recovery-code" element={<RecoveryCodePage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route
           path="*"
           element={
