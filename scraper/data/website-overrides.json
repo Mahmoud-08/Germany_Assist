@@ -1,0 +1,10 @@
+{
+  "_readme": "GM-68: program websites whose DAAD address is dead (404) or wrong. Key: DAAD number. The fetch and the extraction use this address instead of DAAD's; DAAD's own address stays in the database (the DAAD sync would overwrite an edit there). Every entry says where the new address was found and when. Remove an entry when DAAD fixes its address.",
+  "overrides": {
+    "8265": {
+      "url": "https://www.uni-weimar.de/en/civil-and-environmental-engineering/studies/master-degree-programmes/digital-engineering/",
+      "found": "2026-12-14, web search: the faculty was renamed from civil-engineering to civil-and-environmental-engineering; the course-of-study and curriculum pages are under the new path",
+      "checked": false
+    }
+  }
+}

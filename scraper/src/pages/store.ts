@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import type pg from 'pg';
 import type { PageLink } from './extract.js';
+import { websiteOf } from './overrides.js';
 import type { FetchFailure } from './types.js';
 
 // All SQL for the page tables lives here. The tables are defined in app/api/prisma/schema.prisma (the
@@ -127,10 +128,15 @@ export function createStore(pool: pg.Pool) {
   return {
     // Every distinct program website we know about.
     async programUrls(): Promise<string[]> {
-      const { rows } = await pool.query<{ official_url: string }>(
-        'select distinct official_url from program where official_url is not null order by official_url',
-      );
-      return rows.map((r) => r.official_url);
+      const { rows } = await pool.query<{
+        daad_ref: string | null;
+        official_url: string | null;
+      }>('select daad_ref, official_url from program');
+      // GM-68: an override replaces a dead DAAD address (data/website-overrides.json).
+      const urls = rows
+        .map((r) => websiteOf(r.daad_ref, r.official_url))
+        .filter((u): u is string => u !== null);
+      return [...new Set(urls)].sort();
     },
 
     // Program websites: a row for each URL that has none yet (depth 0). Safe to repeat. Returns how
@@ -230,12 +236,18 @@ export function createStore(pool: pg.Pool) {
     // GM-67: the website page of a program, by DAAD number or program id. The row is created if
     // the program's website was never fetched. Null when there is no such program or no website.
     async programWebsitePage(ref: string): Promise<PageRow | null> {
-      const { rows } = await pool.query<{ official_url: string | null }>(
-        `select official_url from program
+      const { rows } = await pool.query<{
+        daad_ref: string | null;
+        official_url: string | null;
+      }>(
+        `select daad_ref, official_url from program
          where daad_ref = $1 or id::text = $1 limit 1`,
         [ref],
       );
-      const url = rows[0]?.official_url ? pageUrl(rows[0].official_url) : null;
+      const raw = rows[0]
+        ? websiteOf(rows[0].daad_ref, rows[0].official_url)
+        : null;
+      const url = raw ? pageUrl(raw) : null;
       if (!url) return null;
       const [linked] = await upsertPages([url], 0);
       return linked.page;

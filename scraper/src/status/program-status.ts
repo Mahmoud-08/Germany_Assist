@@ -1,5 +1,6 @@
 import type pg from 'pg';
 import { NEXT_ACTION } from '../pages/next-actions.js';
+import { websiteOf } from '../pages/overrides.js';
 import { pageUrl } from '../pages/store.js';
 import type { FetchFailure } from '../pages/types.js';
 
@@ -119,9 +120,15 @@ export async function loadProgramRows(
      where pr.delisted_at is null
      order by u.name, pr.name`,
   );
+  // GM-68: an override replaces a dead DAAD address (data/website-overrides.json).
+  const siteOf = (p: (typeof programs.rows)[number]) =>
+    websiteOf(p.daad_ref, p.official_url);
   // Website page rows, by their normalized address (see pageUrl).
   const urls = programs.rows
-    .map((p) => (p.official_url ? pageUrl(p.official_url) : null))
+    .map((p) => {
+      const site = siteOf(p);
+      return site ? pageUrl(site) : null;
+    })
     .filter((u): u is string => u !== null);
   const pages = await pool.query<{
     url: string;
@@ -173,15 +180,14 @@ export async function loadProgramRows(
   }
 
   return programs.rows.map((p) => {
-    const page = p.official_url
-      ? byUrl.get(pageUrl(p.official_url) ?? '')
-      : undefined;
+    const site = siteOf(p);
+    const page = site ? byUrl.get(pageUrl(site) ?? '') : undefined;
     return {
       programId: p.id,
       daadRef: p.daad_ref,
       name: p.name,
       university: p.university,
-      officialUrl: p.official_url,
+      officialUrl: site,
       websitePageId: page?.id ?? null,
       websiteStatus: page?.status ?? null,
       websiteFailure: page?.failure ?? null,

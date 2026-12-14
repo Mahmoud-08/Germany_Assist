@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
+import { websiteOf } from '../pages/overrides.js';
 import { pageUrl } from '../pages/store.js';
 import type { Topic } from './schema.js';
 import type { PageCandidate, SkippedPage } from './select-pages.js';
@@ -97,14 +98,22 @@ export function createExtractStore(pool: pg.Pool) {
     // The program and every stored page within two links of its website, each with the text of
     // its latest version. A page reached two ways keeps the shorter way and the better score.
     async programInput(programId: string): Promise<ProgramInput | null> {
-      const programs = await pool.query<ProgramInfo>(
-        `select pr.id, pr.name, u.name as university, pr.official_url as "officialUrl"
+      const programs = await pool.query<
+        ProgramInfo & { daadRef: string | null }
+      >(
+        `select pr.id, pr.name, u.name as university, pr.daad_ref as "daadRef", pr.official_url as "officialUrl"
          from program pr join university u on u.id = pr.university_id
          where pr.id = $1`,
         [programId],
       );
-      const program = programs.rows[0];
-      if (!program) return null;
+      const row = programs.rows[0];
+      if (!row) return null;
+      // GM-68: an override replaces a dead DAAD address (data/website-overrides.json).
+      const { daadRef, ...rest } = row;
+      const program: ProgramInfo = {
+        ...rest,
+        officialUrl: websiteOf(daadRef, rest.officialUrl),
+      };
       // The page rows hold normalized addresses (see pageUrl), DAAD's address may not be.
       const rootUrl = program.officialUrl ? pageUrl(program.officialUrl) : null;
       const roots = rootUrl
@@ -280,8 +289,9 @@ export function createExtractStore(pool: pg.Pool) {
       const programs = await pool.query<{
         id: string;
         name: string;
+        daad_ref: string | null;
         official_url: string | null;
-      }>('select id, name, official_url from program order by name');
+      }>('select id, name, daad_ref, official_url from program order by name');
       const known = new Set(
         (
           await pool.query<{ url: string }>(
@@ -291,7 +301,8 @@ export function createExtractStore(pool: pg.Pool) {
       );
       const withoutWebsite = {
         rows: programs.rows.filter((p) => {
-          const url = p.official_url ? pageUrl(p.official_url) : null;
+          const site = websiteOf(p.daad_ref, p.official_url);
+          const url = site ? pageUrl(site) : null;
           return !url || !known.has(url);
         }),
       };
