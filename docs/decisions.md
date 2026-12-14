@@ -514,3 +514,6 @@
 - **The refresh cookie stays `SameSite=Strict`, so web app and API must be on the same site in production.** Reason: strictest setting, fits `app.` and `api.` subdomains. Decide the domains in GM-59; Lax would be the fallback.
 - **`npm audit fix` without `--force`; the web `react-router` was moved from 8.5.0 to 8.5.4 by hand.** Reason: the advisory fix was a patch release of the same major. The API's last 3 high items come from the Prisma command line tool (a ReDoS in `effect`, build-time only) and npm's offered fix is a downgrade; written in `security-checklist.md` instead of forcing it.
 - **The privacy page states only what the code does (no analytics, no external fonts, localStorage holds only the theme) and promises nothing about backups.** Reason: trust rule: no claim we have not checked.
+
+## GM-65 Finish the steps and documents content
+- **A missing location, cost or time is filled from an official page or from someone who did it, otherwise the screen says "not known".** Reason: students need the full path, and a guessed address or fee is worse than an honest gap.
