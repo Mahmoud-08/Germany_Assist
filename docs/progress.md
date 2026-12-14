@@ -1,10 +1,25 @@
 # Progress
 
-Last updated: 2026-12-14 (GM-41, GM-42 and GM-57 are committed and pushed on `feat/gm-57-account-security`, not merged into main yet. GM-65 added.)
+Last updated: 2026-12-14 (GM-65 is committed and pushed on `feat/gm-65-steps-content`, PR not merged yet. GM-41, GM-42 and GM-57 are merged into main, PRs #48 and #49.)
 
 **Split (owner, 2026-12-14):** the owner's friend is working on data extraction from program websites (GM-31 to 34).
 
-**New ticket GM-65, finish the steps and documents content** (locations, missing costs and times, where to get each document): `docs/gm-65-content.md`. Not started.
+## GM-65 Steps and documents: where, how much, how long, how (branch `feat/gm-65-steps-content`, cut from main; committed and pushed)
+- **What it does:** each checklist step can show **places** (a link to the place's Google Maps listing, its Arabic name, hours, its own source; no typed addresses), **links** (booking pages, official pages, provider examples) and a **fee or time with its own source** ("from experience" when first-hand). Every document says **where to get it**. Every web address on screen (tips, quotes, sources, program pages) is a link with a short label such as `mfa.gov.eg`. Content is now 19 steps and 20 documents. Plan and ticket: `docs/gm-65-content.md`.
+- **Where:** `app/api/content/*.yaml`; `content.schema.ts` (new strict shapes and cross-checks) and `content.sync.ts`; web `components/PlaceList.tsx`, `StepLinks.tsx`, `LinkedText.tsx`, `lib/links.ts`, `ChecklistStepItem.tsx`, `ChecklistDocumentItem.tsx`. No migration; ERD v0.16. API code unchanged apart from the content module (it passes the YAML through).
+- **New official facts (read 2026-12-14):** the Foreign Ministry's office list (9 in Cairo, Giza, Alexandria, with its own map links) and EGP 115 ordinary attestation; government universities: faculty then secretary-general (confirms our two stamp steps); Supreme Council and TLScontact legalization centre addresses (the map listings match them); legalization fee now EGP 1,830 + 295.
+- **Conflict the owner must settle:** the Foreign Ministry says **private**-university certificates need the **Ministry of Higher Education**; our first-hand note said the **Supreme Council of Universities**. The step shows both with a warning.
+- **New step** `s2c_equivalence_certificate` and document (private graduates, uni-assist only). Phase renamed to "Your Egyptian papers".
+- **Still not known, shown as such:** where the Ministry of Higher Education office is, whether German exams are held at the Goethe-Institut's listed building, which university office issues each paper, most stamp fees and times, legalization processing time and appointment waits, translator price, visa insurance cost, whether the visa needs the high-school certificate.
+- **Links not opened:** British Council IELTS (timeout) and Goethe B1 (refused); Goethe B2/C1 pages not found. The app says "not opened by us yet".
+- **Tests:** API unit 460 (+10), e2e 137 (+1), web 99 (+10: link labels and splitting); lint (1 old warning in `main.ts`) and builds pass; `import:content` keeps the same counts.
+- **Browser check in real Chrome** (script in the session scratchpad, not committed; test copies on 3002 and 5175, throwaway account deleted by the script): **27 of 27**, dark, light and 375 px wide, including "no raw address as link text". All 13 map links were opened and show a named listing.
+- **Check yourself:** the Armed Forces office link is the ministry's own, but Google names that listing "مجمع خدمات أمن الحربي" (a military services complex). Google has two Goethe listings next door to each other; we link "Goethe-Institut Kairo".
+- **Not checked:** Safari and Firefox; the owner has not read the English or the Arabic (only Arabic place names show in the app, no language switch yet).
+- **Teammate after pulling:** `npm run import:content` (the API reads the YAML at start, so restart it too).
+- **Open, owner:** open the PR and merge it; read the English and Arabic in the two YAML files.
+- **Postponed to GM-66 (owner):** the 29 first-hand questions in `docs/gm-65-first-hand.md` (question 1, the private-university stamp, matters most). Until then the app shows those facts as "not known", and both offices for the stamp.
+- **Next:** GM-43 (per-account progress on the checklist) or GM-59 (deployment).
 
 ## GM-57 Account security pass (branch `feat/gm-57-account-security`, cut from `feat/gm-42-account-data`; committed and pushed)
 - **What it does:** closes every gap left after GM-41 and GM-42 (the board's GM-57 "rate limits, privacy note, account deletion, written checklist"). Full list with status and where each is tested: **`docs/security-checklist.md`**.

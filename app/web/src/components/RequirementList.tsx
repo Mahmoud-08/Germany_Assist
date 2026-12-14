@@ -1,5 +1,6 @@
 import type { Requirement } from '../api/client';
 import { REQUIREMENT_LABEL, STATUS_LABEL } from '../labels';
+import { LinkedText } from './LinkedText';
 import { SourceNote } from './SourceNote';
 
 // One readable line from the free-form `value` JSON. null means "nothing more to say":
@@ -44,7 +45,11 @@ export function RequirementList({
                 {' · '}
                 {STATUS_LABEL[r.status]}
               </p>
-              {describe(r) && <p>{describe(r)}</p>}
+              {describe(r) && (
+                <p>
+                  <LinkedText text={describe(r) ?? ''} />
+                </p>
+              )}
               <SourceNote source={r.source} />
             </li>
           ))}

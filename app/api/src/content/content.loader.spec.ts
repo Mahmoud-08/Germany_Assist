@@ -168,6 +168,119 @@ describe('the real content files', () => {
   });
 });
 
+describe('places, links and where_to_get (GM-65)', () => {
+  const placeSource =
+    'source: { url: first-hand, quote: Q, checked_at: "2026-10-26" }';
+  const withPlace = (fields: string) =>
+    steps(step('a', `\n    places:\n      - { ${fields} }`));
+
+  const map = 'map_url: "https://www.google.com/maps/place/X"';
+
+  it('accepts a place with a map link, and one that only says who to ask', () => {
+    const onMap = `name: N, name_ar: ع, ${map}, ${placeSource}`;
+    expect(
+      parseContent(withPlace(onMap), noDocuments).steps[0].places,
+    ).toHaveLength(1);
+    const notKnown = `name: N, name_ar: ع, ask: Who to ask, ${placeSource}`;
+    expect(
+      parseContent(withPlace(notKnown), noDocuments).steps[0].places[0].map_url,
+    ).toBeUndefined();
+  });
+
+  it('rejects a place with no map link and nobody to ask', () => {
+    const fields = `name: N, name_ar: ع, ${placeSource}`;
+    expect(() => parseContent(withPlace(fields), noDocuments)).toThrow(
+      /give map_url, or ask/,
+    );
+  });
+
+  it('rejects a typed address, so the map stays the only location', () => {
+    const fields = `name: N, name_ar: ع, address: A, ${map}, ${placeSource}`;
+    expect(() => parseContent(withPlace(fields), noDocuments)).toThrow(
+      /address/,
+    );
+  });
+
+  it('rejects a place without a source', () => {
+    expect(() => parseContent(withPlace('name: N'), noDocuments)).toThrow(
+      /steps\.0\.places\.0\.source/,
+    );
+  });
+
+  it('rejects a typo in a place, so a link cannot vanish quietly', () => {
+    const fields = `name: N, name_ar: ع, ${map}, map_ulr: A, ${placeSource}`;
+    expect(() => parseContent(withPlace(fields), noDocuments)).toThrow(
+      /map_ulr/,
+    );
+  });
+
+  it('rejects links without links_kind', () => {
+    const links =
+      '\n    links:\n      - { name: N, url: "https://example.org" }';
+    expect(() => parseContent(steps(step('a', links)), noDocuments)).toThrow(
+      /links and links_kind go together/,
+    );
+  });
+
+  it('rejects a time source when there is no time', () => {
+    const extra = `\n    estimated_days_source: { url: first-hand, quote: Q, checked_at: "2026-10-26" }`;
+    expect(() => parseContent(steps(step('a', extra)), noDocuments)).toThrow(
+      /estimated_days_source without estimated_days/,
+    );
+  });
+
+  describe('in the real files', () => {
+    const real = () => loadContent(join(__dirname, '..', '..', 'content'));
+
+    it('gives every step that means going somewhere a place', () => {
+      const inPerson = [
+        's2b_supreme_council_stamp',
+        's2c_equivalence_certificate',
+        's3_highschool_certificate',
+        's4_foreign_ministry',
+        's6_tls_legalization_booking',
+        's7_embassy_legalization',
+        'v1_visa_appointment',
+      ];
+      const byKey = new Map(real().steps.map((s) => [s.key, s]));
+      for (const key of inPerson) {
+        expect([key, byKey.get(key)?.places.length]).not.toEqual([key, 0]);
+        expect(byKey.has(key)).toBe(true);
+      }
+    });
+
+    it('has a Google Maps link, or says who to ask, for every place', () => {
+      const places = real().steps.flatMap((step) => step.places);
+      expect(places.filter((p) => !p.map_url && !p.ask)).toEqual([]);
+      const maps = /^https:\/\/(www\.google\.com\/maps\/|maps\.app\.goo\.gl\/)/;
+      expect(places.filter((p) => p.map_url && !maps.test(p.map_url))).toEqual(
+        [],
+      );
+    });
+
+    it('leaves out a where_to_get source only for things that need no research', () => {
+      const selfEvident = [
+        'admission_letter',
+        'anabin_printouts',
+        'biometric_photos',
+        'cv',
+        'experience_certificates',
+        'health_insurance_proof',
+        'language_certificate',
+        'motivation_letter',
+        'passport',
+        'recommendation_letters',
+        'videx_form',
+      ];
+      const unsourced = real()
+        .documents.filter((d) => d.where_to_get && !d.where_to_get.source)
+        .map((d) => d.key)
+        .sort();
+      expect(unsourced).toEqual(selfEvident);
+    });
+  });
+});
+
 describe('universities', () => {
   const uni = (key: string, extra = '') => `
   - key: ${key}

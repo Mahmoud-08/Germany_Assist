@@ -22,8 +22,52 @@ const cost = z
     min: z.number().nonnegative(),
     max: z.number().nonnegative(),
     currency: z.enum(['EUR', 'EGP']),
+    // GM-65: only when the fee comes from somewhere else than the step's own source. A first-hand
+    // fee on an official step must not look official.
+    source: source.optional(),
   })
   .refine((c) => c.min <= c.max, 'cost.min must not be above cost.max');
+
+// GM-65: a building the student has to go to. The location is its Google Maps listing, never a
+// typed address. No map_url = the screen says "not known" and shows `ask`. Strict, so a typo
+// cannot silently drop a link.
+const place = z
+  .object({
+    name: z.string().min(1),
+    name_ar: z.string().min(1), // Egyptian places show in Arabic in both languages
+    map_url: z.url().optional(),
+    hours: z.string().min(1).optional(),
+    ask: z.string().min(1).optional(), // who to ask for what we do not know
+    ask_ar: z.string().min(1).optional(),
+    source,
+  })
+  .strict()
+  .refine(
+    (p) => p.map_url !== undefined || p.ask !== undefined,
+    'give map_url, or ask (who knows where it is)',
+  );
+
+// GM-65: pages the student opens. `checked_at` missing = we have not opened it ourselves.
+const link = z
+  .object({
+    name: z.string().min(1),
+    url: z.url(),
+    checked_at: isoDate.optional(),
+  })
+  .strict();
+
+// What the links are, so the screen can head them honestly.
+export const linkKinds = ['booking', 'official', 'provider_examples'] as const;
+
+// GM-65: where a document comes from. `source` may be left out only for things that need no
+// research ("you write it yourself"); a test lists which documents those are.
+const whereToGet = z
+  .object({
+    office: z.string().min(1),
+    how: z.string().min(1).optional(),
+    source: source.optional(),
+  })
+  .strict();
 
 // Arabic version of our own text (GM-18b). Every part is optional: a missing part falls back to
 // English. Not translated, on purpose: source quotes, URLs, German and official terms.
@@ -40,6 +84,13 @@ const stepAr = z.object({
 const documentAr = z.object({
   name: z.string().min(1).optional(),
   notes: z.string().min(1).optional(),
+  where_to_get: z
+    .object({
+      office: z.string().min(1),
+      how: z.string().min(1).optional(),
+    })
+    .strict()
+    .optional(),
 });
 
 // anabin's rating of an institution (GM-23b). Backend only: the API never sends it to the web.
@@ -76,6 +127,10 @@ const step = z.object({
   where: z.string().min(1).optional(),
   cost: cost.optional(), // omitted = unknown
   estimated_days: z.number().int().positive().optional(), // omitted = unknown
+  estimated_days_source: source.optional(), // same idea as cost.source
+  places: z.array(place).default([]),
+  links: z.array(link).default([]),
+  links_kind: z.enum(linkKinds).optional(),
   depends_on: z.array(key).default([]), // all of these must be done first
   depends_on_any: z.array(key).default([]), // at least one of these must be done first
   applies_to: z.string().min(1).optional(), // e.g. "private universities only" (display text)
@@ -93,6 +148,7 @@ const document = z.object({
   needs_translation: yesNoUnknown.default('unknown'),
   needs_attestation: yesNoUnknown.default('unknown'),
   notes: z.string().min(1).optional(),
+  where_to_get: whereToGet.optional(), // omitted = not known
   steps: z.array(key).default([]), // steps that produce or process this document
   ar: documentAr.optional(),
   source,
@@ -167,6 +223,23 @@ export function checkContent({
         problems.push(`step "${s.key}": unknown step "${dep}" in depends_on`);
       }
       if (dep === s.key) problems.push(`step "${s.key}": depends on itself`);
+    }
+  }
+  for (const s of steps) {
+    if (s.links.length > 0 !== (s.links_kind !== undefined)) {
+      problems.push(`step "${s.key}": links and links_kind go together`);
+    }
+    if (s.estimated_days_source && s.estimated_days === undefined) {
+      problems.push(
+        `step "${s.key}": estimated_days_source without estimated_days`,
+      );
+    }
+  }
+  for (const d of documents) {
+    if (d.ar?.where_to_get && !d.where_to_get) {
+      problems.push(
+        `document "${d.key}": ar.where_to_get without where_to_get`,
+      );
     }
   }
   // A shifted or missing Arabic tip would show the wrong advice, so the lists must match in length.

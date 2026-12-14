@@ -6,6 +6,11 @@
 # - source.url "first-hand" = the owner's own experience, no official page yet. Such steps have no verified_at.
 # - verified_at is set only when an official page confirms the step.
 # - depends_on: all must be done first. depends_on_any: at least one.
+# - places (GM-65): a building you go to. map_url = its own Google Maps listing (or the pin the
+#   office itself publishes). No typed addresses. No map_url = give `ask`: who knows where it is.
+# - cost.source / estimated_days_source (GM-65): set when that one number comes from somewhere else
+#   than the step's own source, so a first-hand number never looks official.
+# - links (GM-65): pages to open. No checked_at = we have not opened it ourselves.
 # - The anabin / ZAB steps (phase 5) teach the student how to check their own university and degree.
 #   The guide behind them is written for visas and work, so none of them has verified_at; whether a
 #   German university asks for the same proof is not confirmed (see docs/egypt-process.md).
@@ -107,9 +112,9 @@ steps:
   # --- Phase 10: papers from the university and the exams office ---
   - key: s1_university_stamp
     title: University stamp on your certificates
-    phase: Documents from your university
+    phase: Your Egyptian papers
     phase_order: 10
-    where: Your university
+    where: Your university (which office differs between universities)
     estimated_days: 14
     tips:
       - "First-hand: about 1 to 2 weeks."
@@ -118,8 +123,8 @@ steps:
       - "TLScontact accepts university certificates and transcripts in English only if they were issued originally in English and not translated inside the university. A paper translated at the university can be refused at the legalization step."
     ar:
       title: "ختم الجامعة على شهاداتك"
-      where_ar: "جامعتك"
-      phase: "مستندات من جامعتك"
+      where_ar: "جامعتك (المكتب يختلف من جامعة لأخرى)"
+      phase: "أوراقك المصرية"
       tips:
         - "من واقع التجربة: من أسبوع إلى أسبوعين تقريبًا."
         - "اطلب الأوراق باللغة الإنجليزية، صادرة كأصل بالإنجليزية (غير مترجمة داخل الجامعة)، وموجّهة إلى ألمانيا."
@@ -132,56 +137,138 @@ steps:
 
   - key: s2_registrar_stamp
     title: University registrar stamp
-    phase: Documents from your university
+    phase: Your Egyptian papers
     phase_order: 10
-    where: The registrar's office (أمين الجامعة)
+    where: The university secretary-general's office
     applies_to: Public universities only
     when: { university_kind: public }
     depends_on: [s1_university_stamp]
+    tips:
+      - "The Foreign Ministry asks for two endorsements on government-university certificates: the faculty first, then the university secretary-general."
+    verified_at: "2026-12-14"
     ar:
       title: "ختم أمين الجامعة"
-      where_ar: "مكتب أمين الجامعة"
-      phase: "مستندات من جامعتك"
+      where_ar: "مكتب أمين عام الجامعة"
+      phase: "أوراقك المصرية"
       applies_to: "الجامعات الحكومية فقط"
+      tips:
+        - "تطلب وزارة الخارجية اعتمادين لشهادات الجامعات الحكومية: الكلية أولًا، ثم أمين عام الجامعة."
     source:
-      url: first-hand
-      quote: Owner's own experience (2026-10-26). No official page found.
-      checked_at: "2026-10-26"
+      url: https://www.mfa.gov.eg/ar/RatificationOffices/AuthenticationProcedure
+      quote: "اعتماد الكلية ثم اعتماد امين عام الجامعة - الشهادات الجامعية الحكومية بجميع مراحلها"
+      checked_at: "2026-12-14"
 
+  # The key still says "supreme council": the documents point at it. The Foreign Ministry names the
+  # Ministry of Higher Education, the owner's experience names the Supreme Council. Both are shown.
   - key: s2b_supreme_council_stamp
-    title: Supreme Council of Universities stamp
-    phase: Documents from your university
+    title: Higher Education stamp (private universities)
+    phase: Your Egyptian papers
     phase_order: 10
-    where: Supreme Council of Universities (المجلس الأعلى للجامعات)
+    where: Ministry of Higher Education and Scientific Research
     applies_to: Private universities only (replaces the registrar stamp)
     when: { university_kind: private }
     depends_on: [s1_university_stamp]
     tips:
-      - uni-assist's Egypt page says private-university graduates may also need an equivalence certificate from the Ministry of Higher Education (if the program is not on the Supreme Council accreditation list, or studies ended more than 5 years ago). That is a separate document.
+      - "The Foreign Ministry lists the Ministry of Higher Education and Scientific Research as the endorsement for private-university certificates."
+    warnings:
+      - "Ask your university where it sends its graduates before you go. The Foreign Ministry names the Ministry of Higher Education, but in the experience we have (October 2026) the stamp was done at the Supreme Council of Universities."
+    places:
+      - name: Supreme Council of Universities (where it was done in the experience we have)
+        name_ar: "المجلس الأعلى للجامعات"
+        map_url: https://www.google.com/maps/place/Supreme+Council+of+Universities/data=!4m2!3m1!1s0x145846dbaf0fe3d3:0x76c089654d18aba
+        source: &scu_contact
+          url: https://scu.eg/contact/
+          quote: "مبنى المجلس الأعلى للجامعات، مقر جامعة القاهرة (الحرم الجامعى)،الجيــزة"
+          checked_at: "2026-12-14"
+      - name: Ministry of Higher Education office for attesting private-university certificates
+        name_ar: "مكتب وزارة التعليم العالي لاعتماد شهادات الجامعات الخاصة"
+        ask: Ask your university's student affairs office which building to go to.
+        ask_ar: "اسأل شؤون الطلاب بجامعتك عن المبنى الذي تذهب إليه."
+        source:
+          url: https://www.mfa.gov.eg/ar/RatificationOffices/AuthenticationProcedure
+          quote: "وزارة التعليم العالى والبحث العلمي - شهادات الجامعات الخاصة"
+          checked_at: "2026-12-14"
+    verified_at: "2026-12-14"
     ar:
-      title: "ختم المجلس الأعلى للجامعات"
-      where_ar: "المجلس الأعلى للجامعات"
-      phase: "مستندات من جامعتك"
+      title: "ختم التعليم العالي (الجامعات الخاصة)"
+      where_ar: "وزارة التعليم العالي والبحث العلمي"
+      phase: "أوراقك المصرية"
       applies_to: "الجامعات الخاصة فقط (بدل ختم أمين الجامعة)"
       tips:
-        - "تذكر صفحة مصر على موقع uni-assist أن خريجي الجامعات الخاصة قد يحتاجون أيضًا إلى شهادة معادلة من وزارة التعليم العالي (إذا لم يكن البرنامج في قائمة اعتماد المجلس الأعلى للجامعات، أو إذا مرّ أكثر من 5 سنوات على انتهاء الدراسة). هذه وثيقة منفصلة."
+        - "تذكر وزارة الخارجية أن اعتماد شهادات الجامعات الخاصة يكون من وزارة التعليم العالي والبحث العلمي."
+      warnings:
+        - "اسأل جامعتك أين ترسل خريجيها قبل الذهاب. وزارة الخارجية تذكر وزارة التعليم العالي، لكن في التجربة التي لدينا (أكتوبر 2026) تم الختم في المجلس الأعلى للجامعات."
     source:
-      url: first-hand
-      quote: Owner's knowledge (2026-10-26), not confirmed by an official page. The uni-assist Egypt page (https://www.uni-assist.de/en/tools/info-country-by-country/details-country/country/eg) only covers the equivalence certificate.
-      checked_at: "2026-10-26"
+      url: https://www.mfa.gov.eg/ar/RatificationOffices/AuthenticationProcedure
+      quote: "وزارة التعليم العالى والبحث العلمي - شهادات الجامعات الخاصة"
+      checked_at: "2026-12-14"
+
+  - key: s2c_equivalence_certificate
+    title: Certificate of equivalence (only some private graduates)
+    phase: Your Egyptian papers
+    phase_order: 10
+    where: Online with the Supreme Council of Universities, which equates degrees
+    applies_to: Private universities, only if your degree program is not on the Supreme Council's accredited list or you finished more than 5 years ago (uni-assist rule)
+    when: { university_kind: private, route: [uni_assist, unknown] }
+    tips:
+      - "uni-assist asks for a certificate from the Ministry of Higher Education and Scientific Research saying your degree equals a bachelor's from a state university at the time you studied."
+      - "First check whether your university and degree program are listed. If they are and you finished 5 years ago or less, skip this step."
+      - "The Supreme Council of Universities says it is the only body in Egypt that equates degrees. It has a department for private and civil (ahliya) universities and an online application system."
+    warnings:
+      - "Not known yet: which documents to bring, the fee and how long it takes."
+    links_kind: official
+    links:
+      - name: Supreme Council online equivalence system (apply)
+        url: https://equ.scu.eg/
+        checked_at: "2026-12-14"
+      - name: Search the equivalence directory of private and civil universities
+        url: http://univeq.scu.eg/Home.php
+        checked_at: "2026-12-14"
+      - name: uni-assist's page for applicants from Egypt
+        url: https://www.uni-assist.de/en/tools/info-country-by-country/details-country/country/eg/
+        checked_at: "2026-12-14"
+    places:
+      - name: Supreme Council of Universities, private universities department (3rd floor)
+        name_ar: "المجلس الأعلى للجامعات - إدارة الجامعات والمعاهد الخاصة (الدور الثالث)"
+        map_url: https://www.google.com/maps/place/Supreme+Council+of+Universities/data=!4m2!3m1!1s0x145846dbaf0fe3d3:0x76c089654d18aba
+        source: *scu_contact
+    verified_at: "2026-12-14"
+    ar:
+      title: "شهادة المعادلة (لبعض خريجي الجامعات الخاصة فقط)"
+      where_ar: "أونلاين مع المجلس الأعلى للجامعات، الجهة التي تعادل الدرجات"
+      phase: "أوراقك المصرية"
+      applies_to: "الجامعات الخاصة فقط، إذا لم يكن برنامجك في قائمة اعتماد المجلس الأعلى للجامعات أو مرّ أكثر من 5 سنوات على تخرجك (شرط uni-assist)"
+      tips:
+        - "يطلب uni-assist شهادة من وزارة التعليم العالي والبحث العلمي تفيد أن درجتك تعادل بكالوريوس من جامعة حكومية وقت دراستك."
+        - "تحقق أولًا من أن جامعتك وبرنامجك مدرجان. إذا كانا مدرجين ولم يمرّ أكثر من 5 سنوات فتخطَّ هذه الخطوة."
+        - "يذكر المجلس الأعلى للجامعات أنه الجهة الوحيدة في مصر التي تعادل الدرجات العلمية. لديه إدارة للجامعات الخاصة والأهلية ونظام تقديم إلكتروني."
+      warnings:
+        - "غير معروف حتى الآن: المستندات المطلوبة والرسوم والمدة."
+    source:
+      url: https://www.uni-assist.de/en/tools/info-country-by-country/details-country/country/eg/
+      quote: "a certificate of equivalence from the Ministry of Higher Education and Scientific Research in Egypt, which states that your degree is equivalent to a bachelor's degree (lisans/bakkalureus) completed at a state university during the time of your studies."
+      checked_at: "2026-12-14"
 
   - key: s3_highschool_certificate
     title: Get your high-school certificate
-    phase: Documents from your university
+    phase: Your Egyptian papers
     phase_order: 10
-    where: "الإدارة العامة للامتحانات (General Exams Administration), 26MM+MWQ, Amin Samy, Al Inshaa WA Al Munirah, El Sayeda Zeinab, Cairo Governorate 4262020"
+    where: General Exams Administration
     estimated_days: 1
     tips:
       - First-hand - same day.
+    places:
+      - name: General Exams Administration
+        name_ar: "الإدارة العامة للامتحانات"
+        map_url: https://www.google.com/maps/place/%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9+%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9+%D9%84%D9%84%D8%A7%D9%85%D8%AA%D8%AD%D8%A7%D9%86%D8%A7%D8%AA/data=!4m2!3m1!1s0x145840cb44334df1:0x6e331189340e480
+        source:
+          url: first-hand
+          quote: Owner's own experience (2026-10-26). No official page found.
+          checked_at: "2026-10-26"
     ar:
       title: "استخراج شهادة الثانوية العامة"
-      where_ar: "الإدارة العامة للامتحانات، أمين سامي، الإنشاء والمنيرة، السيدة زينب، محافظة القاهرة (الكود 26MM+MWQ، الرمز البريدي 4262020)"
-      phase: "مستندات من جامعتك"
+      where_ar: "الإدارة العامة للامتحانات"
+      phase: "أوراقك المصرية"
       tips:
         - "من واقع التجربة: في نفس اليوم."
     source:
@@ -260,35 +347,63 @@ steps:
     title: Book a language test
     phase: Applying
     phase_order: 20
-    where: The test provider's booking page (links in the tips)
+    where: With the test provider (booking pages below)
     applies_to: Programs that ask for a test (which test and level is per program)
     when: { language_test: true }
     tips:
-      - "IELTS (IDP Egypt): https://ielts.idp.com/egypt/test-dates"
-      - "IELTS (British Council Egypt): https://www.britishcouncil.org.eg/en/exam/ielts/why-take"
-      - "TOEFL iBT: https://www.ets.org/toefl/test-takers/ibt/register.html"
-      - "Goethe-Zertifikat B1 (Cairo, Hurghada): https://www.goethe.de/ins/eg/de/sta/kai/prf/gzb1.cfm"
       - Some programs take a medium of instruction letter instead of a test. Some want an English test and a German level.
+      - "DSH is taken at a German university, usually after you apply there. TU Dresden, for example, asks for conditional admission first."
     warnings:
-      - Only the IDP link was opened. The other three were not checked, so click each once. Fees and dates change, so they are not listed here.
-      - Other tests (TestDaF, telc, DSH) and other levels (B2, C1) are not researched.
+      - The British Council and Goethe links have not been opened (those sites did not load for us), so click them once. Fees and dates change, so they are not listed here.
+      - The Goethe B2 and C1 booking pages were not found. Start from the Goethe page below.
+    links_kind: booking
+    links:
+      - name: IELTS (IDP Egypt)
+        url: https://ielts.idp.com/egypt/test-dates
+        checked_at: "2026-10-26"
+      - name: IELTS (British Council Egypt)
+        url: https://www.britishcouncil.org.eg/en/exam/ielts/why-take
+      - name: TOEFL iBT (ETS)
+        url: https://www.ets.org/toefl/test-takers/ibt/register.html
+        checked_at: "2026-12-14"
+      - name: Goethe-Zertifikat B1 (Cairo, Hurghada)
+        url: https://www.goethe.de/ins/eg/de/sta/kai/prf/gzb1.cfm
+      - name: TestDaF dates and registration
+        url: https://www.testdaf.de/de/teilnehmende/mein-testdaf/testdaf-termine-und-anmeldung/
+        checked_at: "2026-12-14"
+      - name: telc exam centre search
+        url: https://www.telc.net/sprachpruefungen/pruefungszentrum-finden/
+        checked_at: "2026-12-14"
+      - name: DSH, example from TU Dresden
+        url: https://tu-dresden.de/gsw/slk/lsk/die-einrichtung/dsh?set_language=en
+        checked_at: "2026-12-14"
+      - name: Duolingo English Test
+        url: https://englishtest.duolingo.com/
+        checked_at: "2026-12-14"
+    places:
+      - name: Goethe-Institut Cairo (German exams)
+        name_ar: "معهد جوته بالقاهرة (امتحانات الألمانية)"
+        map_url: https://www.google.com/maps/place/Goethe-Institut+Kairo/data=!4m2!3m1!1s0x145846d5dd4ed013:0x54d9d096301e4753
+        ask: Check in your booking that your exam is held at this address.
+        ask_ar: "تأكد من حجزك أن امتحانك في هذا العنوان."
+        source:
+          url: https://www.goethe.de/ins/eg/de/sta/kai/prf/gzb1.cfm
+          quote: The Google Maps listing is the institute. Its exam page did not open from here, so the exam hall is not confirmed.
+          checked_at: "2026-12-14"
     ar:
       title: "احجز اختبار لغة"
-      where_ar: "صفحة الحجز الخاصة بجهة الاختبار (الروابط في النصائح)"
+      where_ar: "لدى الجهة المقدِّمة للاختبار (روابط الحجز أدناه)"
       phase: "التقديم"
       applies_to: "البرامج التي تطلب اختبارًا (نوع الاختبار والمستوى يختلف حسب البرنامج)"
       tips:
-        - "IELTS (IDP مصر): https://ielts.idp.com/egypt/test-dates"
-        - "IELTS (المجلس الثقافي البريطاني مصر): https://www.britishcouncil.org.eg/en/exam/ielts/why-take"
-        - "TOEFL iBT: https://www.ets.org/toefl/test-takers/ibt/register.html"
-        - "Goethe-Zertifikat B1 (القاهرة، الغردقة): https://www.goethe.de/ins/eg/de/sta/kai/prf/gzb1.cfm"
         - "بعض البرامج تقبل خطاب لغة التدريس بدل الاختبار، وبعضها يطلب اختبارًا بالإنجليزية ومستوى بالألمانية."
+        - "اختبار DSH يُؤدى في جامعة ألمانية، وعادةً بعد التقديم إليها. جامعة TU Dresden مثلًا تشترط القبول المشروط أولًا."
       warnings:
-        - "فُتح رابط IDP فقط. الروابط الثلاثة الأخرى لم تُراجَع، فافتح كلًا منها مرة. الرسوم والمواعيد تتغير ولذلك لم تُذكر هنا."
-        - "اختبارات أخرى (TestDaF وtelc وDSH) ومستويات أخرى (B2 وC1) لم تُبحث."
+        - "روابط المجلس الثقافي البريطاني وجوته لم تُفتح (لم تُحمَّل لدينا)، فافتحها مرة. الرسوم والمواعيد تتغير ولذلك لم تُذكر هنا."
+        - "لم نجد صفحات حجز Goethe B2 وC1. ابدأ من صفحة جوته أدناه."
     source:
       url: https://ielts.idp.com/egypt/test-dates
-      quote: IDP Egypt test dates and booking page, opened 2026-10-26. The other links come from search results and were not opened. Test patterns per program are first-hand (owner, 2026-10-26).
+      quote: IDP Egypt test dates and booking page, opened 2026-10-26. Test patterns per program are first-hand (owner, 2026-10-26).
       checked_at: "2026-10-26"
 
   - key: u3_certified_copies_post
@@ -323,22 +438,115 @@ steps:
     title: Egyptian Foreign Ministry pre-authentication
     phase: Legalization for the visa
     phase_order: 30
-    where: "Foreign Ministry legalization offices (several in Cairo, some outside). Owner used: مكتب توثيق الخارجية بالميريلاند (Maryland office), 102 Shehab Al Din Khafaga, El-Bostan, Heliopolis, Cairo Governorate 4460132"
+    where: Any Foreign Ministry attestation office
+    cost:
+      min: 115
+      max: 115
+      currency: EGP
+      source:
+        url: https://www.mfa.gov.eg/ar/RatificationOffices/AuthenticationProcedure
+        quote: "قيمة التصديق العادى ١١٥ جنيها."
+        checked_at: "2026-12-14"
     estimated_days: 1
+    estimated_days_source:
+      url: first-hand
+      quote: Owner's own experience (2026-10-26) - done the same day.
+      checked_at: "2026-10-26"
     depends_on_any: [s2_registrar_stamp, s2b_supreme_council_stamp, s3_highschool_certificate]
     tips:
-      - "First-hand: same day. The fee is not published (unknown)."
+      - "First-hand: same day."
+      - "The ministry lists EGP 115 for an ordinary attestation and EGP 410 for a commercial one. It does not name certificates."
     warnings:
       - The ministry note must not be older than one year. If the embassy step is delayed, it can expire.
       - "The note must be legible and contain: registry number, date, issuing authority, signature and seal of the ministry official, name and title of the original issuer. Otherwise it is rejected and you need a new appointment."
       - The embassy can only legalize if it holds a specimen of that official's signature and seal.
+    links_kind: official
+    links:
+      - name: All attestation offices, including other governorates (Foreign Ministry)
+        url: https://www.mfa.gov.eg/ar/RatificationOffices/Details
+        checked_at: "2026-12-14"
+    # Cairo, Giza and Alexandria as the Foreign Ministry lists them. Map links are the ministry's own,
+    # except Giza Chamber (its pin was bare coordinates) and San Stefano (its pin opened an empty map):
+    # those two are the Google Maps listings (checked 2026-12-14).
+    places:
+      - name: Maryland office, Heliopolis (Cairo)
+        name_ar: "مكتب الميريلاند"
+        hours: "9:00 to 15:00"
+        map_url: https://maps.app.goo.gl/o7pGH5Y7QzgR5ga19
+        source:
+          url: https://www.mfa.gov.eg/ar/RatificationOffices/Details
+          quote: "الميريلاند - سور حديقة الميريلاند – مصر الجديدة، ٩ صباحا إلي ٣ مساء"
+          checked_at: "2026-12-14"
+      - name: Armed Forces office, Nasr City (Cairo)
+        name_ar: "مكتب القوات المسلحة"
+        hours: "9:00 to 14:00"
+        map_url: https://maps.app.goo.gl/8iygdmFbcvNnnP187
+        source:
+          url: https://www.mfa.gov.eg/ar/RatificationOffices/Details
+          quote: "القوات المسلحة - ميدان هشام بركات – مدينة نصر، ٩ صباحا إلي ٢ مساء"
+          checked_at: "2026-12-14"
+      - name: Investment Authority office (Cairo)
+        name_ar: "مكتب الاستثمار"
+        map_url: https://maps.app.goo.gl/ns9dG8PFKoGXxKDo6
+        source:
+          url: https://www.mfa.gov.eg/ar/RatificationOffices/Details
+          quote: "الاستثمار - شارع صلاح سالم – مبنى هيئة الاستثمار"
+          checked_at: "2026-12-14"
+      - name: Torgoman office (Cairo)
+        name_ar: "مكتب الترجمان"
+        map_url: https://maps.app.goo.gl/jKg8pzGme4i2bXv76
+        source:
+          url: https://www.mfa.gov.eg/ar/RatificationOffices/Details
+          quote: "الترجمان - الترجمان جروب – ميناء القاهرة البرى"
+          checked_at: "2026-12-14"
+      - name: Ahmed Orabi office (Giza)
+        name_ar: "مكتب أحمد عرابي"
+        hours: "9:00 to 15:00"
+        map_url: https://maps.app.goo.gl/1TLCgGV1qaT2cB7Z8
+        source:
+          url: https://www.mfa.gov.eg/ar/RatificationOffices/Details
+          quote: "احمد عرابى - شارع احمد عرابي ٩٦، ٩ صباحا إلي ٣ مساء"
+          checked_at: "2026-12-14"
+      - name: Giza Chamber of Commerce office
+        name_ar: "مكتب غرفة الجيزة"
+        hours: "9:00 to 13:30"
+        map_url: https://www.google.com/maps/place/Giza+Chamber+of+Commerce/data=!4m2!3m1!1s0x145846e0dbb17bb3:0xb8996a397fae739e
+        source:
+          url: https://www.mfa.gov.eg/ar/RatificationOffices/Details
+          quote: "غرفة الجيزة - مبنى الغرفة التجارية – ميدان الجيزة، ٩ صباحا إلي ١ ونصف مساء"
+          checked_at: "2026-12-14"
+      - name: 6th of October office (Giza)
+        name_ar: "مكتب ٦ أكتوبر"
+        hours: "9:00 to 15:00"
+        map_url: https://maps.app.goo.gl/NjiG6eeyU15EPhBt8
+        source:
+          url: https://www.mfa.gov.eg/ar/RatificationOffices/Details
+          quote: "٦ أكتوبر - الحي السابع جامعة ٦ أكتوبر، ٩ صباحا إلي ٣ مساء"
+          checked_at: "2026-12-14"
+      - name: San Stefano office (Alexandria)
+        name_ar: "مكتب سان ستيفانو"
+        hours: "9:00 to 15:00"
+        map_url: https://www.google.com/maps/place/%D9%85%D9%83%D8%AA%D8%A8+%D8%AA%D8%B5%D8%AF%D9%8A%D9%82%D8%A7%D8%AA+%D9%88%D8%B2%D8%A7%D8%B1%D8%A9+%D8%A7%D9%84%D8%AE%D8%A7%D8%B1%D8%AC%D9%8A%D8%A9/data=!4m2!3m1!1s0x14f5c599984bbdb5:0x4e564924812c8c91
+        source:
+          url: https://www.mfa.gov.eg/ar/RatificationOffices/Details
+          quote: "سان ستيفانو - عمارات الأوقاف – سان ستيفانو، ٩ صباحا إلي ٣ مساء"
+          checked_at: "2026-12-14"
+      - name: Smouha office (Alexandria)
+        name_ar: "مكتب سموحة"
+        hours: "9:00 to 14:00"
+        map_url: https://maps.app.goo.gl/b7w4PvGEuwzYUqfE8
+        source:
+          url: https://www.mfa.gov.eg/ar/RatificationOffices/Details
+          quote: "سموحة - مبنى مديرية الإسكان، ٩ صباحا إلي ٢ مساء"
+          checked_at: "2026-12-14"
     verified_at: "2026-10-26"
     ar:
       title: "تصديق وزارة الخارجية المصرية (التوثيق المسبق)"
-      where_ar: "مكاتب توثيق وزارة الخارجية (عدة مكاتب في القاهرة وبعضها خارجها). المكتب الذي جرّبناه: مكتب توثيق الخارجية بالميريلاند، 102 شهاب الدين خفاجة، البستان، مصر الجديدة، محافظة القاهرة 4460132"
+      where_ar: "أي مكتب تصديقات تابع لوزارة الخارجية"
       phase: "التصديق للتأشيرة"
       tips:
-        - "من واقع التجربة: في نفس اليوم. الرسوم غير منشورة (غير معروفة)."
+        - "من واقع التجربة: في نفس اليوم."
+        - "تذكر الوزارة 115 جنيهًا للتصديق العادي و410 جنيهات للتصديق التجاري، ولا تذكر الشهادات بالاسم."
       warnings:
         - "يجب ألا يزيد عمر ختم الوزارة على سنة. إذا تأخرت خطوة السفارة فقد تنتهي صلاحيته."
         - "يجب أن يكون الختم واضحًا ويتضمن: رقم السجل، التاريخ، الجهة المصدرة، توقيع وختم موظف الوزارة، واسم وصفة مُصدر الوثيقة الأصلية. وإلا يُرفض وستحتاج إلى موعد جديد."
@@ -353,14 +561,23 @@ steps:
     phase: Legalization for the visa
     phase_order: 30
     where: A translator recognised by the German Embassy in Cairo (list on the embassy site)
+    estimated_days: 7
+    estimated_days_source:
+      url: first-hand
+      quote: Owner's own experience (2026-10-26) - a few days, less than a week.
+      checked_at: "2026-10-26"
     applies_to: High-school certificate only (university papers in English need no translation)
     depends_on: [s4_foreign_ministry]
     tips:
       - "First-hand: a few days, less than a week. Price not published; each translator sets their own."
-      - "List of recognised translators: https://kairo.diplo.de/eg-de/service/1496312-1496312"
       - The embassy no longer adds a translator confirmation. The translator's own recognised stamp is what counts.
     warnings:
       - An Arabic certificate translated into English cannot be legalized. It must be German.
+    links_kind: official
+    links:
+      - name: The embassy's list of recognised translators
+        url: https://kairo.diplo.de/eg-de/service/1496312-1496312
+        checked_at: "2026-10-26"
     verified_at: "2026-10-26"
     ar:
       title: "الترجمة الألمانية لشهادة الثانوية العامة"
@@ -369,7 +586,6 @@ steps:
       applies_to: "شهادة الثانوية فقط (شهادات الجامعة بالإنجليزية لا تحتاج ترجمة)"
       tips:
         - "من واقع التجربة: بضعة أيام، أقل من أسبوع. السعر غير منشور، وكل مترجم يحدد سعره."
-        - "قائمة المترجمين المعتمدين: https://kairo.diplo.de/eg-de/service/1496312-1496312"
         - "لم تعد السفارة تضيف تأكيدًا للمترجم. المعتبر هو ختم المترجم المعتمد نفسه."
       warnings:
         - "الشهادة العربية المترجمة إلى الإنجليزية لا يمكن تصديقها. يجب أن تكون الترجمة إلى الألمانية."
@@ -382,24 +598,36 @@ steps:
     title: Book the TLScontact legalization appointment
     phase: Legalization for the visa
     phase_order: 30
-    where: Online, then the TLScontact El-Sheikh Zayed legalization centre (Sunday to Thursday, 08:00 to 14:00)
+    where: Online, then the TLScontact legalization centre in El-Sheikh Zayed
     depends_on: [s4_foreign_ministry]
     tips:
       - "Create an account, enter the data of the person whose documents are submitted, book, print the confirmation, submit at the centre, collect later by courier."
       - High-school certificate - finish the German translation before you go.
       - "A representative can submit with a signed authorization letter plus original and copy of their ID."
+      - "TLScontact announced a queue-based appointment system from 10 August 2026. How long you wait for a slot is not stated, so check the site regularly."
     warnings:
       - "Allocated appointments must be paid within 24 hours, calendar bookings within 3 hours."
       - Arriving more than 15 minutes late means a new booking.
+    places:
+      - &tls_legalization_centre
+        name: TLScontact German document legalization centre
+        name_ar: "مركز TLScontact لتصديق الوثائق الألمانية"
+        map_url: https://www.google.com/maps/place/TLScontact+%E2%80%93+Visa+Application+Centre+Cairo+-+Germany%2FBelgium%2FFrance/data=!4m2!3m1!1s0x14585b003c214d71:0x649ffdf1b63efb39
+        hours: "Appointments Sunday to Thursday 08:00 to 14:00 (until 14:30 in Ramadan)"
+        source:
+          url: https://legalization-de.tlscontact.com/en-us/country/eg/vac/egCAI2de/contact
+          quote: "Building B9, the 3rd floor, Capital Business Park, Western Periphery of El-Sheikh Zayed City, 6th of October, Egypt"
+          checked_at: "2026-12-14"
     verified_at: "2026-10-26"
     ar:
       title: "احجز موعد التصديق في TLScontact"
-      where_ar: "أونلاين، ثم مركز TLScontact للتصديق في الشيخ زايد (من الأحد إلى الخميس، 08:00 إلى 14:00)"
+      where_ar: "أونلاين، ثم مركز TLScontact للتصديق في الشيخ زايد"
       phase: "التصديق للتأشيرة"
       tips:
         - "أنشئ حسابًا، وأدخل بيانات صاحب المستندات المقدَّمة، واحجز، واطبع التأكيد، وسلّم المستندات في المركز، ثم تُسلَّم لك لاحقًا بخدمة التوصيل."
         - "شهادة الثانوية العامة: أنهِ الترجمة الألمانية قبل الذهاب."
         - "يمكن لمن ينوب عنك التقديم بتفويض موقّع مع أصل وصورة من بطاقته الشخصية."
+        - "أعلنت TLScontact عن نظام لتوزيع المواعيد بقائمة انتظار بدءًا من 10 أغسطس 2026. مدة انتظار الموعد غير مذكورة، فراجع الموقع باستمرار."
       warnings:
         - "المواعيد المخصصة يجب دفعها خلال 24 ساعة، وحجوزات التقويم خلال 3 ساعات."
         - "التأخر أكثر من 15 دقيقة يعني حجزًا جديدًا."
@@ -416,24 +644,28 @@ steps:
     cost: { min: 36, max: 36, currency: EUR }
     depends_on: [s6_tls_legalization_booking]
     tips:
-      - "Cost is per document: EUR 31 legalization (EGP 1,820) plus EUR 5 TLScontact service fee (EGP 300). The EGP amount moves with the exchange rate."
+      - "Cost is per document: EUR 31 legalization (EGP 1,830) plus EUR 5 TLScontact service fee (EGP 295). The EGP amount moves with the exchange rate."
       - "Egypt is not part of the Hague Apostille Convention, so an apostille is not enough."
+      - "Your documents come back to you by TLScontact's courier."
     warnings:
       - "Not known yet: the processing time, and whether a copy service (EUR 21 per original) is added to a university certificate."
-    verified_at: "2026-10-26"
+    places:
+      - *tls_legalization_centre
+    verified_at: "2026-12-14"
     ar:
       title: "تصديق السفارة الألمانية"
       where_ar: "السفارة الألمانية بالقاهرة، ويُقدَّم الطلب في مركز TLScontact"
       phase: "التصديق للتأشيرة"
       tips:
-        - "التكلفة لكل مستند: 31 يورو رسوم التصديق (1,820 جنيهًا) بالإضافة إلى 5 يورو رسوم خدمة TLScontact (300 جنيه). المبلغ بالجنيه يتغير مع سعر الصرف."
+        - "التكلفة لكل مستند: 31 يورو رسوم التصديق (1,830 جنيهًا) بالإضافة إلى 5 يورو رسوم خدمة TLScontact (295 جنيهًا). المبلغ بالجنيه يتغير مع سعر الصرف."
         - "مصر ليست طرفًا في اتفاقية لاهاي للأبوستيل، فلا يكفي الأبوستيل."
+        - "تُعاد إليك المستندات عبر خدمة التوصيل التابعة لـ TLScontact."
       warnings:
         - "غير معروف حتى الآن: مدة المعالجة، وهل تُضاف خدمة النسخ (21 يورو لكل أصل) إلى شهادة الجامعة."
     source:
       url: https://legalization-de.tlscontact.com/en-us/country/eg/vac/egCAI2de/application-fees
-      quote: TLScontact fees page, read 2026-10-26 - EUR 31 legalisation (EGP 1,820), EUR 5 service fee (EGP 300) per document. Embassy page (date shown 30.06.2026) agrees.
-      checked_at: "2026-10-26"
+      quote: TLScontact fees page, read 2026-12-14 - EUR 31 legalisation (EGP 1,830), EUR 5 service fee (EGP 295) per document. The embassy page (date shown 30.06.2026) gives the same euro amounts.
+      checked_at: "2026-12-14"
 
   # --- Phase 40: money, insurance and the visa ---
   - key: b1_blocked_account
@@ -450,6 +682,14 @@ steps:
     warnings:
       - Open the account in good time before the visa appointment. Only the official confirmation of the opening, with the amount paid in and the amount available per month, is accepted.
       - The required amount changes with German rules (it was 934 in 2022). Re-check the embassy sheet.
+    links_kind: provider_examples
+    links:
+      - name: Fintiba (blocked account)
+        url: https://www.fintiba.com/blocked-account-germany
+        checked_at: "2026-12-14"
+      - name: Expatrio (blocked account)
+        url: https://www.expatrio.com/
+        checked_at: "2026-12-14"
     verified_at: "2026-10-26"
     ar:
       title: "فتح حساب مغلق (Sperrkonto)"
@@ -480,6 +720,14 @@ steps:
     warnings:
       - Travel or incoming insurance can exclude long stays. Read the policy terms before you buy one for the visa.
       - Cost of the visa-period insurance is unknown.
+    links_kind: provider_examples
+    links:
+      - name: DR-WALTER (student health insurance)
+        url: https://www.dr-walter.com/
+        checked_at: "2026-12-14"
+      - name: MAWISTA (student health insurance)
+        url: https://www.mawista.com/de/versicherungsprodukte/studentenversicherung.html
+        checked_at: "2026-12-14"
     verified_at: "2026-10-26"
     ar:
       title: "التأمين الصحي للتأشيرة"
@@ -501,7 +749,7 @@ steps:
     title: Book and attend the visa appointment
     phase: Visa
     phase_order: 40
-    where: TLScontact visa application centre (not the embassy)
+    where: TLScontact visa application centre in El-Sheikh Zayed (not the embassy)
     cost: { min: 5880, max: 5880, currency: EGP }
     estimated_days: 35
     depends_on: [s7_embassy_legalization, b1_blocked_account, h1_health_insurance]
@@ -510,19 +758,29 @@ steps:
       - "Bring: passport, VIDEX form, 2 biometric photos (not older than 6 months), health insurance, CV, motivation letter, last diploma with performance record (legalized), admission letter, B1 German proof (or proof of English-language instruction for English-taught studies), proof of funds. Originals plus one single-sided copy of each."
       - "Processing is about 4 to 5 weeks. The embassy's Arabic page says national visas can take from several weeks to months, because local authorities in Germany take part."
       - Do not contact the embassy about status during normal processing.
+      - "TLScontact announced a queue-based appointment system for student visas from 10 August 2026. How long you wait for a slot is not stated."
     warnings:
       - Your travel date may not be more than two weeks before the start of lectures.
       - "Not known yet: whether the embassy still asks for the high-school certificate (the sheet says only the last degree)."
+    places:
+      - name: TLScontact Visa Application Centre, El-Sheikh Zayed
+        name_ar: "مركز TLScontact لطلبات التأشيرة، الشيخ زايد"
+        map_url: https://www.google.com/maps/place/TLScontact+%E2%80%93+Visa+Application+Centre+Cairo+-+Germany%2FBelgium%2FFrance/data=!4m2!3m1!1s0x14585b003c214d71:0x649ffdf1b63efb39
+        source:
+          url: https://legalization-de.tlscontact.com/visa/eg/egCAI2de/home
+          quote: "Student visa applications at the TLScontact Visa Application Centre in Sheikh Zayed."
+          checked_at: "2026-12-14"
     verified_at: "2026-10-26"
     ar:
       title: "احجز موعد التأشيرة واحضره"
-      where_ar: "مركز TLScontact لتقديم طلبات التأشيرة (وليس السفارة)"
+      where_ar: "مركز TLScontact لتقديم طلبات التأشيرة في الشيخ زايد (وليس السفارة)"
       phase: "التأشيرة"
       tips:
         - "الرسوم: التأشيرة 75 يورو (4,410 جنيهات، تُحصَّل لصالح السفارة) بالإضافة إلى رسوم خدمة TLScontact قدرها 1,470 جنيهًا. الإجمالي 5,880 جنيهًا. المبالغ بالجنيه تتغير مع سعر الصرف. كلتا الرسمين غير قابلة للاسترداد."
         - "أحضر: جواز السفر، نموذج VIDEX، صورتين بيومتريتين (لا تزيد عن 6 أشهر)، التأمين الصحي، السيرة الذاتية، خطاب الدافع، آخر شهادة مع كشف الدرجات (مصدّقة)، خطاب القبول، إثبات لغة ألمانية B1 (أو إثبات التدريس بالإنجليزية للدراسة بالإنجليزية)، إثبات القدرة المالية. الأصول مع صورة واحدة من وجه واحد لكل مستند."
         - "المعالجة حوالي 4 إلى 5 أسابيع. الصفحة العربية للسفارة تقول إن تأشيرات الدراسة قد تستغرق من عدة أسابيع إلى شهور لأن جهات محلية في ألمانيا تشارك."
         - "لا تتصل بالسفارة لمعرفة الحالة أثناء المعالجة العادية."
+        - "أعلنت TLScontact عن نظام لتوزيع مواعيد تأشيرات الطلاب بقائمة انتظار بدءًا من 10 أغسطس 2026. مدة انتظار الموعد غير مذكورة."
       warnings:
         - "يجب ألا يسبق تاريخ سفرك بداية المحاضرات بأكثر من أسبوعين."
         - "غير معروف حتى الآن: هل ما زالت السفارة تطلب شهادة الثانوية (الورقة تذكر آخر شهادة فقط)."

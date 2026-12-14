@@ -468,7 +468,7 @@ model Document {
   needsTranslation YesNoUnknown @default(unknown) @map("needs_translation")
   needsAttestation YesNoUnknown @default(unknown) @map("needs_attestation")
   notes            String?      @db.Text
-  details          Json? // display-only extras; today only { ar: { name, notes } }
+  details          Json? // display-only extras: { ar, whereToGet } (content.sync.ts)
   sourceId         String       @map("source_id") @db.Uuid
   source           Source       @relation(fields: [sourceId], references: [id])
 

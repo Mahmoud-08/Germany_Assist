@@ -71,8 +71,7 @@ export function ChecklistPage() {
         <p className="card-meta max-w-prose">
           Steps marked &quot;Depends on your university&quot; differ between public
           and private universities: public ones get the registrar stamp, private
-          ones the Supreme Council of Universities stamp. Do the one that matches
-          your university.
+          ones a Higher Education stamp. Do the ones that match your university.
         </p>
         {checklist && <PhaseTrack phases={groupByPhase(checklist.steps).map((g) => g.phase)} />}
       </section>

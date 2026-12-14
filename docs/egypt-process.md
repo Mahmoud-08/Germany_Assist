@@ -3,6 +3,8 @@
 Status: **draft, owner has not verified yet.** Last researched 2026-10-26.
 Every field is `yes`, `no` or `unknown`. "First-hand" means it comes from the owner's own experience and has no official page yet.
 
+**Newer facts (GM-65, 2026-12-14) are in `app/api/content/steps.yaml` and `documents.yaml`, each with its own source.** Where this file differs, the YAML wins: addresses, the Foreign Ministry fee (EGP 115) and office list, who endorses private-university certificates, and the TLScontact fees.
+
 ## Entry template
 
 Matches `Step` and `Document` in `app/api/prisma/schema.prisma`.

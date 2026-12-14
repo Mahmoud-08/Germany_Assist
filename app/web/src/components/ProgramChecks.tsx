@@ -1,5 +1,7 @@
 import type { ProgramCheck } from '../api/client';
 import { formatDate } from '../labels';
+import { linkLabels } from '../lib/links';
+import { LinkedText } from './LinkedText';
 
 // Trust rule: say what was read. There are two checks. "Matching requirements" is about what the
 // student HAS (English, German, grade, GRE, degree): with a date, anything the full list does not
@@ -64,7 +66,9 @@ export function ProgramChecks({
             </p>
             <ul>
               {openQuestions.map((question) => (
-                <li key={question}>{question}</li>
+                <li key={question}>
+                  <LinkedText text={question} />
+                </li>
               ))}
             </ul>
           </div>
@@ -74,6 +78,7 @@ export function ProgramChecks({
 }
 
 function Pages({ sources }: { sources: string[] }) {
+  const labels = linkLabels(sources);
   return (
     <>
       Read:{' '}
@@ -81,22 +86,10 @@ function Pages({ sources }: { sources: string[] }) {
         <span key={url}>
           {i > 0 && ', '}
           <a href={url} target="_blank" rel="noreferrer">
-            {hostOf(url)}
+            {labels[i]}
           </a>
         </span>
       ))}
     </>
   );
-}
-
-// "www.example.org/rules.pdf" is easier to read than a long URL, and two pages on one site stay
-// apart. The full address is the link target.
-function hostOf(url: string): string {
-  try {
-    const { hostname, pathname } = new URL(url);
-    const text = `${hostname}${pathname === '/' ? '' : pathname}`;
-    return text.length > 50 ? `${text.slice(0, 49)}…` : text;
-  } catch {
-    return url;
-  }
 }

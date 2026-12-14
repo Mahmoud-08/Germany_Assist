@@ -1,6 +1,6 @@
 # GM-65: Finish the steps and documents content
 
-Status: not started (written 2026-12-14). Starts in plan mode.
+Status: built 2026-12-14 on `feat/gm-65-steps-content`. **Still open (owner):** fill in `docs/gm-65-first-hand.md`, read the new English and Arabic, commit and merge. The gap tables below describe the state **before** the ticket.
 
 ## Goal
 A student reads the checklist and knows, for every step and document, **where to go, what it costs, how long it takes and how to get it**, or sees plainly that we do not know.
@@ -50,17 +50,17 @@ Never a guessed address, fee or number of days.
 1. **Official research (Claude):** addresses first, then fees and times. Sites that block automated access are listed for the owner to open.
 2. **First-hand sheet (owner):** Claude writes one fill-in list of the questions no official page answers. The owner answers from experience and asks friends who did it. Blank answers become "not known".
 3. **Build:**
-   - `places` on a step: name, Arabic address, map link, source, date checked.
+   - `places` on a step: name, Arabic name, Google Maps link, source, date checked (owner, 2026-12-14: no typed addresses).
    - `where_to_get` on a document: office and short instructions (English and Arabic).
    - Both go in the existing `details` JSONB, so **no migration**.
-   - Content validation, API and checklist screen show them, with "Open in Maps".
+   - Content validation, API and checklist screen show them, each place as a link to its map listing.
 4. **Review (owner):** read the new English and Arabic.
 5. **Test:** content validation tests, `npm run import:content` twice with no duplicates, web tests, browser check of the checklist plus a manual test list.
 
 **Proposed limit:** university offices are described once in general terms, not collected for each of the listed universities.
 
 ## Done when
-- Every step that means going somewhere has a place with an Arabic address and a source, or says "not known".
+- Every step that means going somewhere has a place with a Google Maps link and a source, or says "not known".
 - Every document says where to get it, or "not known".
 - Every missing cost and time above is filled or deliberately left "not known".
 - Every language link was opened once.

@@ -229,14 +229,43 @@ export interface ContentSource {
   checked_at: string; // YYYY-MM-DD
 }
 
+// A building the student goes to (GM-65). `map_url` is its Google Maps listing; without one the
+// location is not known and `ask` says who to ask.
+export interface ContentPlace {
+  name: string;
+  name_ar: string;
+  map_url?: string;
+  hours?: string;
+  ask?: string;
+  ask_ar?: string;
+  source: ContentSource;
+}
+
+export interface ContentLink {
+  name: string;
+  url: string;
+  checked_at?: string; // missing = we have not opened it ourselves
+}
+
+export type ContentLinkKind = 'booking' | 'official' | 'provider_examples';
+
 export interface ContentStep {
   key: string;
   title: string;
   phase: string;
   phase_order: number;
   where?: string;
-  cost?: { min: number; max: number; currency: 'EUR' | 'EGP' };
+  cost?: {
+    min: number;
+    max: number;
+    currency: 'EUR' | 'EGP';
+    source?: ContentSource; // only when the fee is not from the step's own source
+  };
   estimated_days?: number; // the upper end of what we know
+  estimated_days_source?: ContentSource;
+  places: ContentPlace[];
+  links: ContentLink[];
+  links_kind?: ContentLinkKind;
   applies_to?: string;
   tips: string[];
   warnings: string[];
@@ -251,6 +280,8 @@ export interface ContentDocument {
   needs_translation: YesNoUnknown;
   needs_attestation: YesNoUnknown;
   notes?: string;
+  // GM-65: missing = we do not know where to get it.
+  where_to_get?: { office: string; how?: string; source?: ContentSource };
   source: ContentSource;
 }
 

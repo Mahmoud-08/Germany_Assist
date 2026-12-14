@@ -517,3 +517,11 @@
 
 ## GM-65 Finish the steps and documents content
 - **A missing location, cost or time is filled from an official page or from someone who did it, otherwise the screen says "not known".** Reason: students need the full path, and a guessed address or fee is worse than an honest gap.
+- **A fee or a time gets its own source when it differs from the step's.** Reason: a first-hand number on a step marked "confirmed by an official page" would look official.
+- **A location is a link to the place's Google Maps listing; no addresses are typed in (owner).** Reason: the listing is what the student navigates with. The Foreign Ministry's own pins are kept, except two that showed bare coordinates or an empty map (Giza Chamber, San Stefano). No listing = "not known" and who to ask.
+- **Web addresses show as a short label (`mfa.gov.eg`), also inside tips and source quotes (owner).** Reason: a raw "https://..." line is noise. Only the display changes: the stored quote stays exact and the link points to the full address.
+- **Private-university stamp: both offices are shown.** The Foreign Ministry's page names the Ministry of Higher Education; the owner's experience is the Supreme Council of Universities. Reason: the official page wins for what to say, but dropping the first-hand report before someone confirms could send a student to the wrong building.
+- **The equivalence certificate is its own step, only for private graduates applying through uni-assist.** Reason: it is a separate paper with its own office, and uni-assist asks for it only in two cases.
+- **Translators and test centres are official links, not copied lists; blocked account and insurance providers are named as examples.** Reason (owner): short lists age badly; students still need somewhere to start. Coracle is not listed: its page says it takes no new applications. TK is not listed for the visa period: statutory insurance starts after enrolment.
+- **A link we could not open says "not opened by us yet".** Reason: trust rule; Goethe refused and the British Council timed out.
+- **Legalization fee updated to EGP 1,830 + 295 (read 2026-12-14, was 1,820 + 300).** Reason: the page changed; the date shown tells the student how old the number is.

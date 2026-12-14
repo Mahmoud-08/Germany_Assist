@@ -1,5 +1,7 @@
 import type { ContentSource } from '../api/client';
 import { formatDate } from '../labels';
+import { linkLabel } from '../lib/links';
+import { LinkedText } from './LinkedText';
 
 // Same job as SourceNote, for checklist content (steps and documents). "first-hand" is not a
 // URL: it means the owner's own experience, so we print it as text and never as a link.
@@ -22,11 +24,14 @@ export function ContentSourceNote({
             : 'Not confirmed by an official page yet.'}
         </p>
       )}
-      <blockquote>{source.quote}</blockquote>
+      {/* dir=auto: some quotes are Arabic and read right to left. */}
+      <blockquote dir="auto">
+        <LinkedText text={source.quote} />
+      </blockquote>
       <p>
         {isLink ? (
           <a href={source.url} target="_blank" rel="noreferrer">
-            {source.url}
+            {linkLabel(source.url)}
           </a>
         ) : (
           'First-hand experience'
