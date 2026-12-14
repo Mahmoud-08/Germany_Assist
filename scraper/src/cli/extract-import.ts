@@ -10,7 +10,7 @@
 //   "inputHash": "...", "answer": { ...the answer shape from extract/schema.ts... } }
 // programId and inputHash come from meta.json (see `npm run extract:export`). If the stored pages
 // changed since the export the hash no longer matches and the file is rejected.
-import 'dotenv/config';
+import '../env.js';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 import { loadConfig } from '../config.js';

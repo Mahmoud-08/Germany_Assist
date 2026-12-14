@@ -152,19 +152,30 @@ model Page {
 
 // One row per distinct extracted text of a page. The hash is of the extracted text (not the raw
 // HTML, which changes on every load), so fetching an unchanged page again only bumps lastSeenAt.
+// GM-67: how a page version got here. A person can always see that a page was supplied by hand.
+enum PageOrigin {
+  // plain HTTP fetch
+  fetch
+  // rendered in Chrome (pages that need JavaScript)
+  browser
+  // saved by a person into _inbox/drop/ (blocked or login pages)
+  manual
+}
+
 model PageVersion {
-  id          String   @id @default(uuid()) @db.Uuid
-  pageId      String   @map("page_id") @db.Uuid
-  page        Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
-  contentHash String   @map("content_hash")
+  id          String     @id @default(uuid()) @db.Uuid
+  pageId      String     @map("page_id") @db.Uuid
+  page        Page       @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  contentHash String     @map("content_hash")
   title       String?
-  text        String   @db.Text
-  links       Json     @default("[]")
-  contentType String   @map("content_type")
-  httpStatus  Int      @map("http_status")
-  rawGzip     Bytes    @map("raw_gzip")
-  fetchedAt   DateTime @map("fetched_at")
-  lastSeenAt  DateTime @map("last_seen_at")
+  text        String     @db.Text
+  links       Json       @default("[]")
+  contentType String     @map("content_type")
+  httpStatus  Int        @map("http_status")
+  rawGzip     Bytes      @map("raw_gzip")
+  fetchedAt   DateTime   @map("fetched_at")
+  lastSeenAt  DateTime   @map("last_seen_at")
+  origin      PageOrigin @default(fetch)
 
   extractedFacts ExtractedFact[]
 
@@ -206,6 +217,8 @@ enum ExtractedTopic {
   ects
   application_route
   document
+  // GM-67: the admissions office email, only as a page writes it.
+  admissions_contact
 }
 
 // One run of the extraction for one program. The input hash (prompt version, model, the page

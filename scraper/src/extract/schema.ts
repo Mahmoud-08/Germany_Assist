@@ -144,23 +144,63 @@ const routeFact = z.object({
     ),
 });
 
+// GM-67: the owner's fixed checklist of standard application items (the page section in GM-68
+// shows each one as Required, Optional, Not required or Not stated), plus `other` for anything
+// else a page names. Language levels, GRE, ECTS and the route keep their own topics for the
+// matching engine; the items here say whether a PROOF of them has to be handed in.
 export const DOCUMENT_KINDS = [
+  'degree_certificate',
+  'transcript',
+  'english_proof',
+  'german_proof',
+  'aps',
+  'uni_assist_vpd',
+  'gre_gmat',
   'cv',
   'motivation_letter',
   'recommendation',
-  'transcript',
-  'degree_certificate',
-  'language_certificate',
-  'aps',
-  'vpd',
+  'module_descriptions',
+  'ects_rules',
+  'work_experience',
+  'aptitude_test_interview',
+  'application_fee',
+  'certified_copies_translations',
   'passport',
   'other',
 ] as const;
 
 const documentFact = z.object({
   ...base,
-  nameAsWritten: z.string(),
   kind: z.enum(DOCUMENT_KINDS),
+  nameAsWritten: z
+    .string()
+    .describe('The item as the page names it, in its original language'),
+  description: z
+    .string()
+    .describe(
+      'One short sentence in English: what exactly is asked for (e.g. "Certified copy, in German or English")',
+    ),
+  optional: z
+    .boolean()
+    .describe(
+      'true only when the page says the item is optional, recommended or "if available"; false when it is required',
+    ),
+});
+
+// GM-67: the admissions office's email address, only as a page writes it.
+const admissionsContactFact = z.object({
+  ...base,
+  email: z
+    .string()
+    .describe(
+      'The email address exactly as written on the page; it must appear inside the quote',
+    ),
+  officeAsWritten: z
+    .string()
+    .nullable()
+    .describe(
+      'The office as the page names it, e.g. "International Office", or null',
+    ),
 });
 
 // One list per topic. A topic that no page mentions stays an empty list.
@@ -173,6 +213,7 @@ export const AnswerSchema = z.object({
   ects: z.array(ectsFact),
   application_route: z.array(routeFact),
   document: z.array(documentFact),
+  admissions_contact: z.array(admissionsContactFact),
 });
 
 export type Answer = z.infer<typeof AnswerSchema>;
@@ -191,7 +232,9 @@ export type DropReason =
   | 'quote_too_short'
   | 'quote_too_long'
   | 'quote_not_found'
-  | 'value_invalid';
+  | 'value_invalid'
+  // GM-67: a program gets one admissions contact; any further one is dropped.
+  | 'extra_contact';
 
 type Checked =
   | { ok: true; value: Record<string, unknown> | null }
@@ -291,6 +334,42 @@ function checkEcts(f: z.infer<typeof ectsFact>): Checked {
   };
 }
 
+function checkDocument(f: z.infer<typeof documentFact>): Checked {
+  if (!nonEmpty(f.nameAsWritten) || !nonEmpty(f.description)) return invalid;
+  // "Optional" and "not required" contradict each other: a page that says an item is not needed
+  // gives status "no", and there is nothing left to be optional about.
+  if (f.status === 'no' && f.optional) return invalid;
+  return {
+    ok: true,
+    value: {
+      kind: f.kind,
+      nameAsWritten: f.nameAsWritten.trim(),
+      description: f.description.trim(),
+      optional: f.optional,
+    },
+  };
+}
+
+// A plain address, nothing around it. Deliberately simple: the real check is the next one.
+const EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i;
+
+function checkAdmissionsContact(
+  f: z.infer<typeof admissionsContactFact>,
+): Checked {
+  const email = f.email.trim().replace(/^mailto:/i, '');
+  if (!EMAIL.test(email)) return invalid;
+  // The address must be inside the quote, and the quote is checked against the page text later
+  // (quote-check.ts), so together: the address is really on the page. Never a guessed address.
+  if (!f.quote.toLowerCase().includes(email.toLowerCase())) return invalid;
+  return {
+    ok: true,
+    value: compact({
+      email: email.toLowerCase(),
+      officeAsWritten: f.officeAsWritten?.trim() || null,
+    }),
+  };
+}
+
 // Checks the value of one fact of the given topic. The quote and page are checked elsewhere
 // (quote-check.ts), because that needs the stored page text.
 export function checkFactValue(
@@ -316,13 +395,11 @@ export function checkFactValue(
       const f = fact as z.infer<typeof routeFact>;
       return { ok: true, value: { route: f.route, vpd: f.vpd } };
     }
-    case 'document': {
-      const f = fact as z.infer<typeof documentFact>;
-      if (!nonEmpty(f.nameAsWritten)) return invalid;
-      return {
-        ok: true,
-        value: { nameAsWritten: f.nameAsWritten.trim(), kind: f.kind },
-      };
-    }
+    case 'document':
+      return checkDocument(fact as z.infer<typeof documentFact>);
+    case 'admissions_contact':
+      return checkAdmissionsContact(
+        fact as z.infer<typeof admissionsContactFact>,
+      );
   }
 }

@@ -8,7 +8,8 @@ import { CS_SPECIALTIES, ENGINEERING_AREAS } from './taxonomy.js';
 //
 // Raise PROMPT_VERSION when the text changes in a way that matters, so a report can tell runs
 // apart. The input hash covers the full text anyway, so any edit means "new input".
-export const PROMPT_VERSION = 2;
+// v3 (GM-67): the fixed list of standard application items and the admissions email.
+export const PROMPT_VERSION = 3;
 
 export const SYSTEM_PROMPT = `You read the stored web pages and PDF documents of ONE German master's program and report what they say about admission, so that an applicant from Egypt (outside the EU, with an Egyptian bachelor's degree) can be told truthfully whether they qualify. Your answer is checked by code and read by people. A wrong fact can cost a student an application; a missing fact only means "ask the university". So when in doubt, leave it out.
 
@@ -45,7 +46,30 @@ degree_field: which bachelor's degrees give access.
   - boardDecides: true only if THIS page says an examination board or committee decides about other or related degrees. False if the page does not say so (do not guess it from other pages: each fact describes its own page).
 ects: the minimum ECTS credits of the bachelor's degree (e.g. 180), and the usual number if the page gives a higher one (e.g. "usually 210").
 application_route: how applicants from outside the EU apply: through uni-assist, directly to the university, or both (say which in the note). vpd: whether a uni-assist VPD is required ("yes"), explicitly not ("no"), or not said ("unknown").
-document: each document the application requires (CV, motivation letter, letters of recommendation, transcript, degree certificate, language certificate, APS certificate, VPD, passport, other). One fact per document.
+document: every item the application asks the applicant to hand in, do or pay. One fact per item. Go through EVERY standard kind below and look for it on all pages; report each one a page mentions. Use "other" for any further item (e.g. a portfolio, a project description, a health certificate).
+  - status yes: a page says it must be handed in (or done, or paid). status no: a page says EXPLICITLY it is not needed (e.g. "no GRE required", "an APS certificate is not necessary", "no application fee"). Never "no" because a page is silent: an item no page mentions gets no fact at all.
+  - optional: true only if the page says the item is optional, recommended, an advantage, or "if available"; then status is yes. False when it is required.
+  - nameAsWritten: the item as the page names it, original language. description: one short English sentence on what exactly is asked (form, language, certified or not, length, deadline if the page gives one).
+  Standard kinds:
+  degree_certificate: the bachelor's degree certificate (or a provisional certificate if not finished yet)
+  transcript: transcript of records / grade list (Notenspiegel, Transcript of Records)
+  english_proof: a certificate proving English skills (also when replaced by a medium-of-instruction letter)
+  german_proof: a certificate proving German skills
+  aps: the APS certificate (Akademische Prüfstelle)
+  uni_assist_vpd: an application through uni-assist or a uni-assist VPD (Vorprüfungsdokumentation)
+  gre_gmat: a GRE or GMAT score report
+  cv: curriculum vitae / Lebenslauf
+  motivation_letter: letter of motivation / statement of purpose / Motivationsschreiben
+  recommendation: letters of recommendation / references (Empfehlungsschreiben, Gutachten)
+  module_descriptions: module descriptions / course descriptions / module handbook of the bachelor
+  ects_rules: a document showing the credits (ECTS) earned, or a credit conversion form
+  work_experience: proof of work experience or internships
+  aptitude_test_interview: an aptitude test, assessment, selection interview or Eignungsfeststellungsverfahren
+  application_fee: a fee to apply (not the semester fee)
+  certified_copies_translations: certified (beglaubigte) copies, or certified translations of documents
+  passport: passport or ID copy
+
+admissions_contact: the ONE email address an applicant should write to with questions about applying to THIS program, the one most likely to answer. Choose in this order: the address a page names as the contact for this program (program coordinator, program advisor, the program's own admission contact, even a person's address); then the faculty's or department's study office for this program; then the university's general admissions or international office. Report one fact only, the best one. Only an address written on a page, inside the quote, letter for letter. Never build an address from a name or a domain. officeAsWritten: the person's role or the office as the page names it (e.g. "Program coordinator", "International Office"), or null. Leave it empty if no page gives an address.
 
 FIELD NAMES (use these exact names in acceptedFields)
 Computer science: ${CS_SPECIALTIES.join('; ')}

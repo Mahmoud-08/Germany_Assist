@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './env.js';
 import { loadConfig } from './config.js';
 import pg from 'pg';
 import { createClaudeClient } from './extract/claude.js';

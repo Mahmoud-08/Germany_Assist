@@ -1,7 +1,7 @@
 // What the extraction (GM-31) has done so far. Reads the database only.
 //
 //   npm run extract:report
-import 'dotenv/config';
+import '../env.js';
 import pg from 'pg';
 import { loadConfig } from '../config.js';
 import { createExtractStore } from '../extract/store.js';

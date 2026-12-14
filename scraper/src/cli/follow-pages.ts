@@ -10,7 +10,7 @@
 // not followed. The worker (`npm run dev`) does the fetching, and every page it fetches follows its
 // own links, so one run of this command plus the worker walks all the way down.
 // Safe to run again: rows, links and queue entries are never doubled.
-import 'dotenv/config';
+import '../env.js';
 import pg from 'pg';
 import { loadConfig } from '../config.js';
 import { createFetchPage } from '../jobs/fetch-page.js';

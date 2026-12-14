@@ -14,6 +14,10 @@
     "pages:enqueue": "tsx src/cli/enqueue-pages.ts",
     "pages:follow": "tsx src/cli/follow-pages.ts",
     "pages:report": "tsx src/cli/pages-report.ts",
+    "pages:fetch": "tsx src/cli/pages-fetch.ts",
+    "pages:drop": "tsx src/cli/pages-drop.ts",
+    "pages:trail": "tsx src/cli/pages-trail.ts",
+    "programs:status": "tsx src/cli/programs-status.ts",
     "extract:enqueue": "tsx src/cli/extract-enqueue.ts",
     "extract:run": "tsx src/cli/extract-run.ts",
     "extract:report": "tsx src/cli/extract-report.ts",
@@ -26,6 +30,7 @@
     "dotenv": "18.0.9",
     "pg": "8.23.1",
     "pg-boss": "12.38.0",
+    "playwright-core": "1.66.0",
     "robots-parser": "3.0.1",
     "unpdf": "2.1.0",
     "zod": "4.6.7"

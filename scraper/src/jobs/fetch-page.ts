@@ -38,6 +38,8 @@ export interface FetchPageDeps {
   backoff?: (attempt: number, retryAfterMs?: number) => number;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
+  // GM-67: recorded on every stored version; 'browser' when fetchImpl is the Chrome fetch.
+  origin?: 'fetch' | 'browser';
 }
 
 const DEFAULT_GAP_MS = 3000;
@@ -66,6 +68,7 @@ export function createFetchPage(deps: FetchPageDeps): JobDefinition {
     backoff = waitBeforeRetryMs,
     now = () => Date.now(),
     sleep = (ms) => new Promise<void>((r) => setTimeout(r, ms)),
+    origin = 'fetch',
   } = deps;
 
   // Sites that told us to slow down (429, 503): host -> time before which we do not ask again.
@@ -149,6 +152,7 @@ export function createFetchPage(deps: FetchPageDeps): JobDefinition {
       httpStatus: outcome.status,
       rawBody: outcome.body,
       finalUrl: outcome.finalUrl,
+      origin,
     });
     log.info(isNew ? 'page stored (new version)' : 'page unchanged', {
       url: page.url,
@@ -182,6 +186,7 @@ export function createFetchPage(deps: FetchPageDeps): JobDefinition {
         httpStatus: outcome.status,
         rawBody: outcome.body,
         finalUrl: outcome.finalUrl,
+        origin,
       },
       scanned
         ? {

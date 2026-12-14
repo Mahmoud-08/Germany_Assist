@@ -15,6 +15,7 @@ const empty: Answer = {
   ects: [],
   application_route: [],
   document: [],
+  admissions_contact: [],
 };
 
 // Every program has one stored page, so run.ts always reaches the model.

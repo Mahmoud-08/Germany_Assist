@@ -9,7 +9,7 @@
 // Safe to run again at any time: pages already fetched are skipped, and a page already waiting in
 // the queue is not queued twice. This command only fills the queue; `npm run dev` (the worker)
 // does the fetching.
-import 'dotenv/config';
+import '../env.js';
 import pg from 'pg';
 import { loadConfig } from '../config.js';
 import { enqueuePage, FETCH_PAGE_QUEUE } from '../pages/enqueue.js';

@@ -122,6 +122,15 @@ export function checkFacts(
         drop('quote_not_found');
         continue;
       }
+      // One contact per program (owner, 2026-12-11): the model ranks them best first, so the
+      // first one that passes every check is kept and the rest are counted, not stored.
+      if (
+        topic === 'admissions_contact' &&
+        facts.some((f) => f.topic === 'admissions_contact')
+      ) {
+        drop('extra_contact');
+        continue;
+      }
       facts.push({
         topic,
         status: fact.status,

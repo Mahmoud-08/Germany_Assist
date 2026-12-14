@@ -37,6 +37,7 @@ const empty: Answer = {
   ects: [],
   application_route: [],
   document: [],
+  admissions_contact: [],
 };
 
 const goodAnswer: Answer = {

@@ -11,7 +11,7 @@
 //   input.md           the program and its pages, cited by id P1, P2, ...
 //   meta.json          the input hash, the program id and the page list: the answer file needs these
 // Reads the database only. No network, no cost.
-import 'dotenv/config';
+import '../env.js';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';

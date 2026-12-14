@@ -14,7 +14,7 @@
 // The dry run reads the database only: no network, no cost. Running the command twice is
 // harmless: a program already waiting is not queued again, and the job skips a program whose
 // exact input already has a successful run.
-import 'dotenv/config';
+import '../env.js';
 import pg from 'pg';
 import { costUsd } from '../extract/client.js';
 import {

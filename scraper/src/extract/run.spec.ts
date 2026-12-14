@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { ExtractClient, ExtractReply } from './client.js';
 import { SYSTEM_PROMPT, inputHash } from './prompt.js';
-import { extractProgram, type RunDeps } from './run.js';
+import { checkFacts, extractProgram, type RunDeps } from './run.js';
+import type { ChosenPage } from './select-pages.js';
 import type { Answer } from './schema.js';
 import type { ExtractionToSave, ProgramInput } from './store.js';
 
@@ -49,6 +50,7 @@ const empty: Answer = {
   ects: [],
   application_route: [],
   document: [],
+  admissions_contact: [],
 };
 
 const goodAnswer: Answer = {
@@ -266,8 +268,10 @@ describe('extractProgram', () => {
             quote: 'Master Computer Science',
             pageId: 'P9',
             note: null,
-            nameAsWritten: 'CV',
             kind: 'cv',
+            nameAsWritten: 'CV',
+            description: 'A curriculum vitae.',
+            optional: false,
           },
         ],
       }),
@@ -372,5 +376,71 @@ describe('extractProgram', () => {
     });
     expect(saved).toEqual([]);
     expect(calls()).toBe(0);
+  });
+});
+
+describe('checkFacts: one admissions contact per program (GM-67)', () => {
+  const text =
+    'Questions about the program: Dr. A. Coordinator, a.coord@uni-example.de. General questions: international@uni-example.de';
+  const page = {
+    id: 'P1',
+    versionId: 'v1',
+    url: 'https://uni-example.de',
+    isPdf: false,
+    level: 0,
+    text,
+  } as unknown as ChosenPage;
+  const contact = (quote: string, email: string) => ({
+    status: 'yes' as const,
+    quote,
+    pageId: 'P1',
+    note: null,
+    email,
+    officeAsWritten: null,
+  });
+
+  it('keeps the first valid address and counts the others', () => {
+    const { facts, dropped } = checkFacts(
+      {
+        ...empty,
+        admissions_contact: [
+          contact(
+            'Questions about the program: Dr. A. Coordinator, a.coord@uni-example.de',
+            'a.coord@uni-example.de',
+          ),
+          contact(
+            'General questions: international@uni-example.de',
+            'international@uni-example.de',
+          ),
+        ],
+      },
+      [page],
+    );
+    expect(facts.map((f) => f.value)).toEqual([
+      { email: 'a.coord@uni-example.de' },
+    ]);
+    expect(dropped).toEqual({ extra_contact: 1 });
+  });
+
+  it('falls back to the next one when the first is invented', () => {
+    const { facts } = checkFacts(
+      {
+        ...empty,
+        admissions_contact: [
+          contact(
+            'Questions about the program: admission@uni-example.de',
+            'admission@uni-example.de',
+          ),
+          contact(
+            'General questions: international@uni-example.de',
+            'international@uni-example.de',
+          ),
+        ],
+      },
+      [page],
+    );
+    expect(facts.map((f) => f.value)).toEqual([
+      { email: 'international@uni-example.de' },
+    ]);
   });
 });

@@ -43,6 +43,7 @@ const empty: Answer = {
   ects: [],
   application_route: [],
   document: [],
+  admissions_contact: [],
 };
 
 // P-ids follow the order of select-pages.ts: website, then link score, then depth.

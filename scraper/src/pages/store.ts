@@ -34,10 +34,17 @@ export interface NewVersion {
   // The bytes as fetched (HTML or PDF); kept gzip-compressed in raw_gzip.
   rawBody: Buffer;
   finalUrl: string;
+  // GM-67: how we got it. Left out: a plain fetch.
+  origin?: PageOrigin;
 }
+
+// Same words as the PageOrigin enum in app/api/prisma/schema.prisma.
+export type PageOrigin = 'fetch' | 'browser' | 'manual';
 
 export interface EnqueueFilter {
   url?: string;
+  // GM-67: only pages that failed for this reason (e.g. needs_browser for the Chrome run).
+  failure?: FetchFailure;
   limit?: number;
   // Also take pages that were fetched before (a deliberate re-fetch).
   refetch?: boolean;
@@ -212,6 +219,28 @@ export function createStore(pool: pg.Pool) {
       return rows[0] ?? null;
     },
 
+    async getById(id: string): Promise<PageRow | null> {
+      const { rows } = await pool.query<PageRow>(
+        `select ${PAGE_COLUMNS} from page where id = $1`,
+        [id],
+      );
+      return rows[0] ?? null;
+    },
+
+    // GM-67: the website page of a program, by DAAD number or program id. The row is created if
+    // the program's website was never fetched. Null when there is no such program or no website.
+    async programWebsitePage(ref: string): Promise<PageRow | null> {
+      const { rows } = await pool.query<{ official_url: string | null }>(
+        `select official_url from program
+         where daad_ref = $1 or id::text = $1 limit 1`,
+        [ref],
+      );
+      const url = rows[0]?.official_url ? pageUrl(rows[0].official_url) : null;
+      if (!url) return null;
+      const [linked] = await upsertPages([url], 0);
+      return linked.page;
+    },
+
     async markAttempt(id: string): Promise<void> {
       await pool.query(
         `update page set attempts = attempts + 1, last_attempt_at = ${NOW_UTC} where id = $1`,
@@ -232,8 +261,8 @@ export function createStore(pool: pg.Pool) {
     ): Promise<boolean> {
       const { rows } = await pool.query<{ created: boolean }>(
         `insert into page_version
-           (id, page_id, content_hash, title, text, links, content_type, http_status, raw_gzip, fetched_at, last_seen_at)
-         values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, ${NOW_UTC}, ${NOW_UTC})
+           (id, page_id, content_hash, title, text, links, content_type, http_status, raw_gzip, fetched_at, last_seen_at, origin)
+         values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, ${NOW_UTC}, ${NOW_UTC}, $10::"PageOrigin")
          on conflict (page_id, content_hash) do update set last_seen_at = ${NOW_UTC}
          returning (xmax = 0) as created`,
         [
@@ -246,6 +275,7 @@ export function createStore(pool: pg.Pool) {
           v.contentType,
           v.httpStatus,
           gzipSync(v.rawBody),
+          v.origin ?? 'fetch',
         ],
       );
       await pool.query(
@@ -286,7 +316,12 @@ export function createStore(pool: pg.Pool) {
     async claimForEnqueue(filter: EnqueueFilter): Promise<PageRow[]> {
       const params: unknown[] = [];
       const conditions: string[] = [];
-      if (filter.refetch) {
+      if (filter.failure) {
+        params.push(filter.failure);
+        conditions.push(
+          `status = 'failed' and failure = $${params.length}::"FetchFailure"`,
+        );
+      } else if (filter.refetch) {
         conditions.push('true');
       } else if (filter.retryFailed) {
         conditions.push("(status = 'queued' or failure = 'temporary')");

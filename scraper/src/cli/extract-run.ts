@@ -11,7 +11,7 @@
 // read them. So when the daily quotas run out it stops, and the same command after the reset
 // (10:00 Cairo time) continues where it stopped. It does NOT start the worker's other jobs (the
 // DAAD sync), so it is safe to run on its own.
-import 'dotenv/config';
+import '../env.js';
 import pg from 'pg';
 import { loadConfig, requireApiKey } from '../config.js';
 import { runBatch, type ProgramResult } from '../extract/batch.js';
@@ -135,7 +135,7 @@ async function main() {
     if (summary.stopped) {
       console.log(`  STOPPED: ${summary.stopped}`);
       console.log(
-        '  Check GEMINI_API_KEY in scraper/.env. A GEMINI_API_KEY set in Windows itself wins over the file (dotenv never overwrites it): remove that one, or make it the same key.',
+        '  Check GEMINI_API_KEY in scraper/.env (the file wins over a key set in Windows, see src/env.ts).',
       );
       process.exitCode = 1;
     }

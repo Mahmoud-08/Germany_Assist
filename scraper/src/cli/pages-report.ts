@@ -2,7 +2,7 @@
 // list of failed pages with the reason and what to do about each (the "stuck list").
 //
 //   npm run pages:report
-import 'dotenv/config';
+import '../env.js';
 import pg from 'pg';
 import { loadConfig } from '../config.js';
 import { NEXT_ACTION } from '../pages/next-actions.js';
