@@ -17,6 +17,7 @@ import { loadConfig, requireApiKey } from '../config.js';
 import { runBatch, type ProgramResult } from '../extract/batch.js';
 import { createClaudeClient } from '../extract/claude.js';
 import { createGeminiClient } from '../extract/gemini.js';
+import { createGroqClient, GROQ_PREFIX } from '../extract/groq.js';
 import { PROMPT_VERSION } from '../extract/prompt.js';
 import { createExtractStore } from '../extract/store.js';
 import { secondsUntilQuotaReset } from '../jobs/extract-program.js';
@@ -97,13 +98,23 @@ async function main() {
     );
     if (options.dryRun || todo.length === 0) return;
 
-    const lanes = models.map(({ model, rpm }) => ({
-      model,
-      client:
-        config.EXTRACT_PROVIDER === 'gemini'
-          ? createGeminiClient(key, { rpm })
-          : createClaudeClient(key),
-    }));
+    // GM-68: a "groq/..." lane talks to Groq with its own key; the others to the main provider.
+    const lanes = models.map(({ model, rpm }) =>
+      model.startsWith(GROQ_PREFIX)
+        ? {
+            model,
+            keyGroup: 'groq',
+            client: createGroqClient(config.GROQ_API_KEY!, { rpm }),
+          }
+        : {
+            model,
+            keyGroup: config.EXTRACT_PROVIDER,
+            client:
+              config.EXTRACT_PROVIDER === 'gemini'
+                ? createGeminiClient(key, { rpm })
+                : createClaudeClient(key),
+          },
+    );
     let n = 0;
     const summary = await runBatch(
       {
@@ -135,7 +146,7 @@ async function main() {
     if (summary.stopped) {
       console.log(`  STOPPED: ${summary.stopped}`);
       console.log(
-        '  Check GEMINI_API_KEY in scraper/.env (the file wins over a key set in Windows, see src/env.ts).',
+        '  Check the key named above in scraper/.env (GEMINI_API_KEY or GROQ_API_KEY; the file wins over a key set in Windows, see src/env.ts).',
       );
       process.exitCode = 1;
     }

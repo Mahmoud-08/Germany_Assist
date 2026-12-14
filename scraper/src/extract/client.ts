@@ -65,7 +65,8 @@ const CLAUDE_PRICES: Record<
 // Gemini runs on the free tier only (owner's rule: never billing), so it costs nothing.
 // Null when we hold no price for the model (the report then says the cost is unknown).
 export function costUsd(model: string, usage: Usage): number | null {
-  if (model.startsWith('gemini-')) return 0;
+  // Groq lanes (GM-68) run on its free tier too.
+  if (model.startsWith('gemini-') || model.startsWith('groq/')) return 0;
   const price = CLAUDE_PRICES[model];
   if (!price) return null;
   return (

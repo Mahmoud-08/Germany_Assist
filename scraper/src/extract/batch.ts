@@ -16,6 +16,9 @@ import { extractProgram, type RunDeps, type RunOutcome } from './run.js';
 export interface Lane {
   model: string;
   client: ExtractClient;
+  // Lanes that share an API key (GM-68: "gemini" or "groq"). A refused key stops only the lanes
+  // of its group. Left out: one group for all lanes.
+  keyGroup?: string;
 }
 
 export type ProgramResult =
@@ -28,8 +31,8 @@ export interface BatchSummary {
   left: string[];
   // Lanes that hit their daily quota.
   outOfQuota: string[];
-  // Set when the whole run stopped early (the key was refused): every lane stopped, the rest is
-  // in `left`.
+  // Set when a key was refused: the lanes of that key stopped (all lanes, if they share one key).
+  // Programs nobody could read are in `left`.
   stopped?: string;
 }
 
@@ -64,6 +67,8 @@ export async function runBatch(
   const results: ProgramResult[] = [];
   const outOfQuota: string[] = [];
   let stopped: string | undefined;
+  // Key groups whose key was refused: their lanes read nothing more.
+  const refused = new Set<string>();
   // Programs a lane is reading right now: one may come back to the queue.
   let inFlight = 0;
 
@@ -72,9 +77,13 @@ export async function runBatch(
     deps.onResult?.(result);
   };
 
-  async function lane({ model, client }: Lane): Promise<void> {
+  async function lane({
+    model,
+    client,
+    keyGroup = 'all',
+  }: Lane): Promise<void> {
     for (;;) {
-      if (stopped) return;
+      if (refused.has(keyGroup)) return;
       const programId = queue.shift();
       if (programId === undefined) {
         // Nothing to take. If another lane is still reading, its program may come back: wait.
@@ -93,9 +102,11 @@ export async function runBatch(
         record({ programId, model, seconds: seconds(), outcome });
       } catch (error) {
         if (error instanceof ApiKeyError) {
-          // Every lane uses the same key: stop the whole run, read nothing more.
+          // Every lane with this key would fail the same way: stop them all, read nothing more
+          // with it. Lanes with another key go on.
           queue.unshift(programId);
-          stopped = error.message;
+          refused.add(keyGroup);
+          stopped = stopped ? `${stopped}; ${error.message}` : error.message;
           return;
         }
         if (error instanceof DailyQuotaError) {

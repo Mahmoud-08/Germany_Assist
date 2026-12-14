@@ -111,3 +111,20 @@ describe('loadConfig', () => {
     expect(() => requireApiKey(claude)).toThrow(/console.anthropic.com/);
   });
 });
+
+describe('Groq lanes (GM-68)', () => {
+  const base = {
+    DATABASE_URL: 'postgresql://u:p@localhost:15433/db',
+    EXTRACT_MODELS: 'gemini-3.8-flash:5,groq/openai/gpt-oss-120b:30',
+  };
+  it('accepts a groq/ model next to Gemini when GROQ_API_KEY is set', () => {
+    const config = loadConfig({ ...base, GROQ_API_KEY: 'k' });
+    expect(config.EXTRACT_MODELS.map((m) => m.model)).toEqual([
+      'gemini-3.8-flash',
+      'groq/openai/gpt-oss-120b',
+    ]);
+  });
+  it('refuses a groq/ model without GROQ_API_KEY and names it', () => {
+    expect(() => loadConfig(base)).toThrow(/GROQ_API_KEY/);
+  });
+});

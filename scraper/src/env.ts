@@ -7,7 +7,11 @@ import { config, parse } from 'dotenv';
 // value set on purpose for one command wins). For the API keys it is a trap (GM-66): Windows had
 // an old GEMINI_API_KEY in the user's own settings, it silently won over the file, and Google
 // answered "API key not valid". So for the keys only, the file wins. Nothing in Windows changes.
-export const KEYS_FROM_FILE = ['GEMINI_API_KEY', 'ANTHROPIC_API_KEY'] as const;
+export const KEYS_FROM_FILE = [
+  'GEMINI_API_KEY',
+  'ANTHROPIC_API_KEY',
+  'GROQ_API_KEY',
+] as const;
 
 // The variables to set so the file's keys win. Pure, so it can be tested without files.
 export function keysToOverride(

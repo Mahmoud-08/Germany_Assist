@@ -19,6 +19,9 @@ const schema = z
     // variable or commit them.
     GEMINI_API_KEY: z.string().min(1).optional(),
     ANTHROPIC_API_KEY: z.string().min(1).optional(),
+    // GM-68: Groq's free tier as extra lanes in the batch run (models named "groq/..." in
+    // EXTRACT_MODELS). Only needed when such a lane is listed.
+    GROQ_API_KEY: z.string().min(1).optional(),
     // The model that reads the pages. Left out: the provider's default (below).
     EXTRACT_MODEL: z.string().min(1).optional(),
     // GM-66: requests per minute we allow ourselves. The free-tier limits are per account (Google
@@ -59,11 +62,26 @@ const schema = z
         message:
           'must be a model of EXTRACT_PROVIDER (gemini-... or claude-...)',
       });
-    if (env.EXTRACT_MODELS.some((m) => !m.model.startsWith(prefix)))
+    // A "groq/..." lane is its own provider (GM-68), allowed next to the Gemini lanes.
+    if (
+      env.EXTRACT_MODELS.some(
+        (m) => !m.model.startsWith(prefix) && !m.model.startsWith('groq/'),
+      )
+    )
       ctx.addIssue({
         code: 'custom',
         path: ['EXTRACT_MODELS'],
-        message: 'every model must be a model of EXTRACT_PROVIDER',
+        message: 'every model must be a model of EXTRACT_PROVIDER, or groq/...',
+      });
+    if (
+      env.EXTRACT_MODELS.some((m) => m.model.startsWith('groq/')) &&
+      !env.GROQ_API_KEY
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['GROQ_API_KEY'],
+        message:
+          'a groq/... model is listed in EXTRACT_MODELS: add GROQ_API_KEY to scraper/.env (free key at console.groq.com/keys)',
       });
   });
 
@@ -81,7 +99,7 @@ export function parseModelList(raw: string): ModelLimit[] | null {
     .filter(Boolean);
   const list: ModelLimit[] = [];
   for (const part of parts) {
-    const m = part.match(/^([a-z0-9.-]+):(\d+)$/i);
+    const m = part.match(/^([a-z0-9./-]+):(\d+)$/i);
     if (!m || Number(m[2]) < 1) return null;
     if (list.some((l) => l.model === m[1])) return null;
     list.push({ model: m[1], rpm: Number(m[2]) });

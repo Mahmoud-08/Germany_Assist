@@ -203,3 +203,28 @@ describe('runBatch', () => {
     expect(most).toBe(3);
   });
 });
+
+describe('runBatch with two keys (GM-68)', () => {
+  it('a refused Groq key stops only the Groq lane; Gemini reads everything', async () => {
+    const refused: ExtractClient = {
+      extract: () => Promise.reject(new ApiKeyError('Groq 401')),
+    };
+    const summary = await run(
+      [
+        {
+          model: 'groq/openai/gpt-oss-120b',
+          client: refused,
+          keyGroup: 'groq',
+        },
+        { model: 'gemini-3.8-flash', client: answers, keyGroup: 'gemini' },
+      ],
+      ids(4),
+    );
+    expect(summary.stopped).toMatch(/Groq 401/);
+    expect(summary.left).toEqual([]);
+    expect(summary.results).toHaveLength(4);
+    expect(new Set(summary.results.map((r) => r.model))).toEqual(
+      new Set(['gemini-3.8-flash']),
+    );
+  });
+});
