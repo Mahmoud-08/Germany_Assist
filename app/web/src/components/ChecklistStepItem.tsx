@@ -1,6 +1,9 @@
-import type { ChecklistStep } from '../api/client';
+import type { ChecklistStep, ContentSource } from '../api/client';
 import { formatCost, formatDays } from '../labels';
 import { ContentSourceNote } from './ContentSourceNote';
+import { LinkedText } from './LinkedText';
+import { PlaceList } from './PlaceList';
+import { StepLinks } from './StepLinks';
 
 interface Props {
   item: ChecklistStep;
@@ -15,6 +18,20 @@ function conditionalReason(facts: ChecklistStep['unknownFacts']): string {
   if (facts.includes('university_status'))
     return 'Check your university in anabin';
   return 'Depends on your university';
+}
+
+// A number with its own source (GM-65): a first-hand fee on an official step is marked, so it
+// never looks official.
+function OwnSource({ source }: { source?: ContentSource }) {
+  if (!source) return null;
+  return (
+    <>
+      {source.url === 'first-hand' && (
+        <span className="card-meta"> · from experience</span>
+      )}
+      <ContentSourceNote source={source} />
+    </>
+  );
 }
 
 export function ChecklistStepItem({ item, programNames }: Props) {
@@ -43,34 +60,46 @@ export function ChecklistStepItem({ item, programNames }: Props) {
             <>
               <dt>Where</dt>
               <dd>
-                {step.where}
+                <LinkedText text={step.where} />
                 {/* Egyptian places show in Arabic in both languages (when we have it). */}
                 {step.ar?.where_ar && (
-                  <span lang="ar" dir="rtl">
+                  <>
                     {' · '}
-                    {step.ar.where_ar}
-                  </span>
+                    <span lang="ar" dir="rtl">
+                      <LinkedText text={step.ar.where_ar} />
+                    </span>
+                  </>
                 )}
               </dd>
             </>
           )}
           <dt>Cost</dt>
-          <dd>{formatCost(step.cost)}</dd>
+          <dd>
+            {formatCost(step.cost)}
+            <OwnSource source={step.cost?.source} />
+          </dd>
           <dt>Time</dt>
-          <dd>{formatDays(step.estimated_days)}</dd>
+          <dd>
+            {formatDays(step.estimated_days)}
+            <OwnSource source={step.estimated_days_source} />
+          </dd>
           {step.applies_to && (
             <>
               <dt>Applies to</dt>
-              <dd>{step.applies_to}</dd>
+              <dd>
+                <LinkedText text={step.applies_to} />
+              </dd>
             </>
           )}
         </dl>
+
+        <PlaceList places={step.places} />
 
         {step.warnings.length > 0 && (
           <ul className="warnings">
             {step.warnings.map((w) => (
               <li key={w}>
-                <strong>Warning:</strong> {w}
+                <strong>Warning:</strong> <LinkedText text={w} />
               </li>
             ))}
           </ul>
@@ -78,10 +107,14 @@ export function ChecklistStepItem({ item, programNames }: Props) {
         {step.tips.length > 0 && (
           <ul className="tips">
             {step.tips.map((t) => (
-              <li key={t}>{t}</li>
+              <li key={t}>
+                <LinkedText text={t} />
+              </li>
             ))}
           </ul>
         )}
+
+        <StepLinks links={step.links} kind={step.links_kind} />
 
         <ContentSourceNote
           source={step.source}

@@ -1,10 +1,36 @@
-import type { ChecklistDocument } from '../api/client';
+import type { ChecklistDocument, ContentDocument } from '../api/client';
 import { STATUS_LABEL } from '../labels';
 import { ContentSourceNote } from './ContentSourceNote';
+import { LinkedText } from './LinkedText';
 
 interface Props {
   item: ChecklistDocument;
   stepTitles: Map<string, string>; // step key -> title
+}
+
+// GM-65: which office or person gives you this paper. It has its own source, because the
+// document's source is about stamps and translation.
+function WhereToGet({ where }: { where: ContentDocument['where_to_get'] }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="eyebrow">Where to get it</p>
+      {where ? (
+        <>
+          <p>
+            <LinkedText text={where.office} />
+          </p>
+          {where.how && (
+            <p className="card-meta">
+              <LinkedText text={where.how} />
+            </p>
+          )}
+          {where.source && <ContentSourceNote source={where.source} />}
+        </>
+      ) : (
+        <p>Not known yet.</p>
+      )}
+    </div>
+  );
 }
 
 export function ChecklistDocumentItem({ item, stepTitles }: Props) {
@@ -27,7 +53,12 @@ export function ChecklistDocumentItem({ item, stepTitles }: Props) {
           </>
         )}
       </dl>
-      {document.notes && <p>{document.notes}</p>}
+      {document.notes && (
+        <p>
+          <LinkedText text={document.notes} />
+        </p>
+      )}
+      <WhereToGet where={document.where_to_get} />
       <ContentSourceNote source={document.source} />
     </li>
   );
