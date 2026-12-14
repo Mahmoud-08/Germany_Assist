@@ -98,6 +98,37 @@ describe('Checklist (e2e)', () => {
     expect(JSON.stringify(body)).not.toMatch(/anabinStatus|akadimiyya/i);
   });
 
+  it('sends places, links, number sources and where to get documents (GM-65)', async () => {
+    const res = await post({ programIds: [] }).expect(200);
+    const body = res.body as {
+      steps: Array<{
+        step: {
+          key: string;
+          places: Array<{ name_ar?: string; map_url?: string }>;
+          links: unknown[];
+          cost?: { source?: { url: string } };
+          estimated_days_source?: { url: string };
+        };
+      }>;
+      documents: Array<{
+        document: { key: string; where_to_get?: { office: string } };
+      }>;
+    };
+    const ministry = body.steps.find(
+      (s) => s.step.key === 's4_foreign_ministry',
+    )!.step;
+    expect(ministry.places.length).toBeGreaterThan(1);
+    expect(ministry.places[0].name_ar).toBeDefined();
+    expect(ministry.places[0].map_url).toBeDefined();
+    expect(ministry.links).toHaveLength(1);
+    expect(ministry.cost?.source?.url).toContain('mfa.gov.eg');
+    expect(ministry.estimated_days_source?.url).toBe('first-hand');
+    const transcript = body.documents.find(
+      (d) => d.document.key === 'transcript',
+    );
+    expect(transcript?.document.where_to_get?.office).toBeDefined();
+  });
+
   it('rejects a university key that is not in the list', async () => {
     await post({ profile: { university: 'nope' }, programIds: [] }).expect(400);
   });

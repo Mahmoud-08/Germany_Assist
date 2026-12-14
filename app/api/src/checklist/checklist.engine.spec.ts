@@ -23,6 +23,8 @@ const step = (key: string, extra: Partial<StepItem> = {}): StepItem => ({
   depends_on_any: [],
   tips: [],
   warnings: [],
+  places: [],
+  links: [],
   source,
   ...extra,
 });

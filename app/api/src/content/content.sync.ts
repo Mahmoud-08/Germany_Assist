@@ -32,6 +32,11 @@ function stepDetails(s: StepItem): Prisma.InputJsonObject {
     dependsOnAny: s.depends_on_any.length > 0 ? s.depends_on_any : undefined,
     tips: s.tips.length > 0 ? s.tips : undefined,
     warnings: s.warnings.length > 0 ? s.warnings : undefined,
+    places: s.places.length > 0 ? s.places : undefined,
+    links: s.links.length > 0 ? s.links : undefined,
+    linksKind: s.links_kind,
+    costSource: s.cost?.source,
+    estimatedDaysSource: s.estimated_days_source,
     ar: arDetails(s.ar),
   };
   for (const [name, value] of Object.entries(optional)) {
@@ -121,13 +126,19 @@ async function syncDocuments(
 
   for (const d of documents) {
     const ar = arDetails(d.ar);
+    const details: Record<string, unknown> = {};
+    if (ar) details.ar = ar;
+    if (d.where_to_get) details.whereToGet = d.where_to_get;
     const fields = {
       name: d.name,
       needsTranslation: d.needs_translation,
       needsAttestation: d.needs_attestation,
       notes: d.notes ?? null,
       // Prisma needs the explicit "no value" for a JSON column, not null.
-      details: ar ? { ar } : Prisma.DbNull,
+      details:
+        Object.keys(details).length > 0
+          ? (details as Prisma.InputJsonObject)
+          : Prisma.DbNull,
     };
     const source = sourceData(d);
     if (existingKeys.has(d.key)) {

@@ -12,10 +12,20 @@ documents:
     ar:
       name: "شهادة التخرج"
       notes: "يجب أن تصدرها الجامعة بالإنجليزية، لا أن تُترجم داخلها."
+      where_to_get:
+        office: "جامعتك. المكتب الذي يصدرها غير معروف بعد."
+        how: "اطلبها بالإنجليزية، صادرة كأصل بالإنجليزية وموجّهة إلى ألمانيا."
     source: &tls_university
       url: https://legalization-de.tlscontact.com/en-us/country/eg/vac/egCAI2de/application-process
       quote: "Original certificates which are issued in English can be legalized without translation (e.g. university certificates)."
       checked_at: "2026-10-26"
+    where_to_get:
+      office: "Your university. Which office issues it is not known yet."
+      how: "Ask for it in English, issued as an English original and addressed to Germany."
+      source:
+        url: first-hand
+        quote: "Owner's own experience (2026-10-26) - these papers come from the university."
+        checked_at: "2026-10-26"
 
   - key: transcript
     name: Transcript
@@ -26,7 +36,17 @@ documents:
     ar:
       name: "كشف الدرجات (Transcript)"
       notes: "يجب أن تصدره الجامعة بالإنجليزية، لا أن يُترجم داخلها."
+      where_to_get:
+        office: "جامعتك. المكتب الذي يصدرها غير معروف بعد."
+        how: "اطلبها بالإنجليزية، صادرة كأصل بالإنجليزية وموجّهة إلى ألمانيا."
     source: *tls_university
+    where_to_get:
+      office: "Your university. Which office issues it is not known yet."
+      how: "Ask for it in English, issued as an English original and addressed to Germany."
+      source:
+        url: first-hand
+        quote: "Owner's own experience (2026-10-26) - these papers come from the university."
+        checked_at: "2026-10-26"
 
   - key: medium_of_instruction
     name: Medium of instruction (MOI) letter
@@ -37,7 +57,15 @@ documents:
     ar:
       name: "خطاب لغة التدريس (MOI)"
       notes: "مثل شهادة التخرج. ويمكن أن يكون أيضًا إثبات اللغة للبرامج الإنجليزية وللتأشيرة."
+      where_to_get:
+        office: "جامعتك. المكتب الذي يصدرها غير معروف بعد."
     source: *tls_university
+    where_to_get:
+      office: "Your university. Which office issues it is not known yet."
+      source:
+        url: first-hand
+        quote: "Owner's own experience (2026-10-26) - these papers come from the university."
+        checked_at: "2026-10-26"
 
   - key: course_descriptions
     name: Course descriptions
@@ -48,10 +76,18 @@ documents:
     ar:
       name: "توصيف المقررات"
       notes: "مثل شهادة التخرج. غير معروف هل تعدّها السفارة وثيقة رسمية."
+      where_to_get:
+        office: "جامعتك. المكتب الذي يصدرها غير معروف بعد."
     source:
       url: first-hand
       quote: Owner's own experience (2026-10-26). No official page lists it.
       checked_at: "2026-10-26"
+    where_to_get:
+      office: "Your university. Which office issues it is not known yet."
+      source:
+        url: first-hand
+        quote: "Owner's own experience (2026-10-26) - these papers come from the university."
+        checked_at: "2026-10-26"
 
   - key: grading_system
     name: Grading system
@@ -62,10 +98,39 @@ documents:
     ar:
       name: "نظام الدرجات"
       notes: "مثل شهادة التخرج. غير معروف هل تعدّه السفارة وثيقة رسمية."
+      where_to_get:
+        office: "جامعتك. المكتب الذي يصدرها غير معروف بعد."
     source:
       url: first-hand
       quote: Owner's own experience (2026-10-26). No official page lists it.
       checked_at: "2026-10-26"
+    where_to_get:
+      office: "Your university. Which office issues it is not known yet."
+      source:
+        url: first-hand
+        quote: "Owner's own experience (2026-10-26) - these papers come from the university."
+        checked_at: "2026-10-26"
+
+  - key: equivalence_certificate
+    name: Certificate of equivalence (only some private graduates)
+    needs_attestation: unknown
+    needs_translation: unknown
+    notes: uni-assist asks for it from some private-university graduates. See the step for who.
+    steps: [s2c_equivalence_certificate]
+    ar:
+      name: "شهادة المعادلة (لبعض خريجي الجامعات الخاصة فقط)"
+      notes: "يطلبها uni-assist من بعض خريجي الجامعات الخاصة. راجع الخطوة لمعرفة من."
+      where_to_get:
+        office: "وزارة التعليم العالي والبحث العلمي؛ والمجلس الأعلى للجامعات هو الذي يعادل الدرجات."
+        how: "راجع خطوة شهادة المعادلة للنظام الإلكتروني."
+    source: &uni_assist_egypt
+      url: https://www.uni-assist.de/en/tools/info-country-by-country/details-country/country/eg/
+      quote: "a certificate of equivalence from the Ministry of Higher Education and Scientific Research in Egypt, which states that your degree is equivalent to a bachelor's degree (lisans/bakkalureus) completed at a state university during the time of your studies."
+      checked_at: "2026-12-14"
+    where_to_get:
+      office: "Ministry of Higher Education and Scientific Research; the Supreme Council of Universities equates degrees."
+      how: "See the certificate of equivalence step for the online system."
+      source: *uni_assist_egypt
 
   - key: highschool_certificate
     name: High-school certificate
@@ -76,10 +141,20 @@ documents:
     ar:
       name: "شهادة الثانوية العامة"
       notes: "الأصل بالعربية. تُترجم إلى الألمانية (وليس الإنجليزية). مطلوبة في كل البرامج التي رآها صاحب المشروع؛ وهل تحتاجها التأشيرة غير معروف."
+      where_to_get:
+        office: "الإدارة العامة للامتحانات، القاهرة"
+        how: "العنوان في خطوة \"استخراج شهادة الثانوية العامة\"."
     source:
       url: https://legalization-de.tlscontact.com/en-us/country/eg/vac/egCAI2de/application-process
       quote: "However Arabic certificates that were translated into English cannot be legalized, in this case they need to be translated into German from the certified translators."
       checked_at: "2026-10-26"
+    where_to_get:
+      office: "General Exams Administration, Cairo"
+      how: "See the step \"Get your high-school certificate\" for the address."
+      source:
+        url: first-hand
+        quote: "Owner's own experience (2026-10-26). No official page found."
+        checked_at: "2026-10-26"
 
   - key: cv
     name: CV
@@ -89,10 +164,14 @@ documents:
     ar:
       name: "السيرة الذاتية (CV)"
       notes: "بدون أختام. كون البرنامج يطلبها يتوقف على البرنامج."
+      where_to_get:
+        office: "تكتبها بنفسك."
     source: &no_stamps
       url: first-hand
       quote: Owner's own experience (2026-10-26) - these documents need no stamps.
       checked_at: "2026-10-26"
+    where_to_get:
+      office: "You write it yourself."
 
   - key: language_certificate
     name: Language certificate
@@ -102,7 +181,13 @@ documents:
     ar:
       name: "شهادة اللغة"
       notes: "بدون أختام. نوع الاختبار والمستوى يختلف حسب البرنامج."
+      where_to_get:
+        office: "الجهة المقدِّمة للاختبار، بعد أدائه."
+        how: "راجع خطوة \"احجز اختبار لغة\"."
     source: *no_stamps
+    where_to_get:
+      office: "The test provider, after you take the test."
+      how: "See the step \"Book a language test\"."
 
   - key: motivation_letter
     name: Motivation letter
@@ -112,7 +197,11 @@ documents:
     ar:
       name: "خطاب الدافع"
       notes: "بدون أختام. كون البرنامج يطلبه يتوقف على البرنامج."
+      where_to_get:
+        office: "تكتبه بنفسك."
     source: *no_stamps
+    where_to_get:
+      office: "You write it yourself."
 
   - key: recommendation_letters
     name: Recommendation letters
@@ -122,7 +211,11 @@ documents:
     ar:
       name: "خطابات التوصية"
       notes: "بدون أختام. كون البرنامج يطلبها يتوقف على البرنامج."
+      where_to_get:
+        office: "من أساتذة أو أصحاب عمل يوافقون على كتابتها لك."
     source: *no_stamps
+    where_to_get:
+      office: "Professors or employers who agree to write one for you."
 
   - key: experience_certificates
     name: Experience certificates
@@ -132,7 +225,11 @@ documents:
     ar:
       name: "شهادات الخبرة"
       notes: "بدون أختام. كون البرنامج يطلبها يتوقف على البرنامج."
+      where_to_get:
+        office: "من الأماكن التي عملت أو تدربت فيها."
     source: *no_stamps
+    where_to_get:
+      office: "The places where you worked or trained."
 
   # --- Visa documents (GM-18). Source: Cairo embassy study-visa sheet. The sheet names legalization only for diplomas, so the other items stay "unknown" for attestation and translation, not "no". ---
   - key: passport
@@ -142,10 +239,16 @@ documents:
     ar:
       name: "جواز السفر"
       notes: "الأصل مع صورة واحدة من وجه واحد. ليس شهادة دراسية، فقاعدة التصديق عند السفارة لا تذكره."
+      where_to_get:
+        office: "أحد مكاتب الجوازات المصرية (وزارة الداخلية)."
+        how: "لم نجمع العناوين هنا."
     source: &visa_sheet
       url: https://kairo.diplo.de/resource/blob/2573898/8ad1d8de5b6d7cbe9309f3fbd6d3af18/240714-studium-englisch-data.pdf
       quote: German Embassy Cairo study visa sheet (STAND 02/2025) - required documents - passport, VIDEX application form, 2 biometric photos, health insurance, CV, motivation letter, last diploma with performance record, admission letter, B1 German proof, proof of funds. Originals plus one single-sided photocopy of each.
       checked_at: "2026-10-26"
+    where_to_get:
+      office: "An Egyptian passport office (Ministry of Interior)."
+      how: "Addresses are not collected here."
 
   - key: videx_form
     name: VIDEX visa application form
@@ -154,7 +257,11 @@ documents:
     ar:
       name: "نموذج طلب التأشيرة VIDEX"
       notes: "يُملأ أونلاين لموعد التأشيرة. الورقة لا تذكر المزيد عنه."
+      where_to_get:
+        office: "تملؤه بنفسك أونلاين (نموذج VIDEX)."
     source: *visa_sheet
+    where_to_get:
+      office: "You fill it in online yourself (the VIDEX form)."
 
   - key: biometric_photos
     name: Biometric photos (2)
@@ -163,7 +270,13 @@ documents:
     ar:
       name: "صور بيومترية (2)"
       notes: "لا يزيد عمرها عن 6 أشهر."
+      where_to_get:
+        office: "استوديو تصوير."
+        how: "اطلب صورًا بيومترية للتأشيرة."
     source: *visa_sheet
+    where_to_get:
+      office: "A photo studio."
+      how: "Ask for biometric visa photos."
 
   - key: admission_letter
     name: Admission letter (Zulassungsbescheid)
@@ -172,7 +285,11 @@ documents:
     ar:
       name: "خطاب القبول (Zulassungsbescheid)"
       notes: "يوضح تاريخ بدء المحاضرات ولغة التدريس. يجب ألا يسبق تاريخ سفرك بداية المحاضرات بأكثر من أسبوعين."
+      where_to_get:
+        office: "ترسله الجامعة الألمانية عند قبولك."
     source: *visa_sheet
+    where_to_get:
+      office: "The German university sends it when it admits you."
 
   - key: proof_of_funds
     name: Proof of funds
@@ -181,7 +298,14 @@ documents:
     ar:
       name: "إثبات القدرة المالية"
       notes: "992 يورو شهريًا على الأقل (11,904 يورو لسنة). تأكيد حساب مغلق، أو خطاب منحة من جهة ألمانية رسمية (مثل DAAD)، أو Verpflichtungserklärung من شخص في ألمانيا. لا يُقبل إلا التأكيد الرسمي لفتح الحساب مع المبلغ المودَع والمبلغ المتاح شهريًا."
+      where_to_get:
+        office: "مزوّد حساب مغلق، أو جهة منح، أو شخص في ألمانيا."
+        how: "راجع خطوة \"فتح حساب مغلق\"."
     source: *visa_sheet
+    where_to_get:
+      office: "A blocked account provider, a scholarship body, or a person in Germany."
+      how: "See the step \"Open a blocked account\"."
+      source: *visa_sheet
 
   - key: health_insurance_proof
     name: Health insurance proof
@@ -190,7 +314,11 @@ documents:
     ar:
       name: "إثبات التأمين الصحي"
       notes: "صالح في جميع دول شنغن، بتغطية لا تقل عن 30,000 يورو، دون استثناء أي علاج، وساري من يوم دخولك ألمانيا."
+      where_to_get:
+        office: "شركة التأمين التي تشتري منها الوثيقة."
     source: *visa_sheet
+    where_to_get:
+      office: "The insurer you buy the policy from."
 
   - key: visa_language_proof
     name: Language proof for the visa
@@ -199,7 +327,12 @@ documents:
     ar:
       name: "إثبات اللغة للتأشيرة"
       notes: "شهادة B1 ألمانية من مركز اختبار معتمد. للدراسة بالإنجليزية يكفي أيضًا إثبات أن لغة التدريس في المدرسة أو الجامعة كانت الإنجليزية (ولذلك يهم خطاب لغة التدريس)."
+      where_to_get:
+        office: "مركز اختبار معتمد (ألمانية B1)، أو جامعتك (خطاب MOI)."
     source: *visa_sheet
+    where_to_get:
+      office: "A recognised test centre (B1 German), or your university (MOI letter)."
+      source: *visa_sheet
 
   - key: anabin_printouts
     name: anabin print-outs (university and degree)
@@ -210,7 +343,13 @@ documents:
     ar:
       name: "مطبوعات anabin (الجامعة والدرجة العلمية)"
       notes: "اطبع أو احفظ صفحة جامعتك وصفحة درجتك العلمية من anabin. يقول الدليل الرسمي إن النتيجتين الإيجابيتين معًا يمكن استخدامهما كإثبات معادلة عند التقديم للتأشيرة."
+      where_to_get:
+        office: "تطبعها بنفسك من anabin.kmk.org."
+        how: "راجع خطوات \"تحقق من جامعتك\"."
     source:
       url: https://www.make-it-in-germany.com/fileadmin/1_Rebrush_2022/a_Fachkraefte/PDF-Dateien/1_Arbeiten_in_DE/2023_Jan_MiiG_Anleitung_anabin-Datenbank_DE.pdf
       quote: "können dann zusammen als Äquivalenznachweis bei der Beantragung des Visums verwendet werden."
       checked_at: "2026-10-26"
+    where_to_get:
+      office: "You print them from anabin.kmk.org."
+      how: "See the steps under \"Check your university\"."
