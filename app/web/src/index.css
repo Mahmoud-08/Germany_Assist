@@ -262,6 +262,20 @@
   .badge-unverified {
     @apply bg-surface-high;
   }
+  /* GM-68: the status of a document in "Additional documents". Text says it; color only helps. */
+  .doc-status {
+    @apply font-semibold;
+  }
+  .doc-status-required {
+    @apply text-on-surface underline decoration-ubahn-gold decoration-2 underline-offset-4;
+  }
+  .doc-status-unclear {
+    @apply text-on-surface-variant italic;
+  }
+  .doc-status-not_required,
+  .doc-status-optional {
+    @apply text-on-surface-variant;
+  }
   /* The "stamp": Stitch's tilted success badge, kept for what the API calls verified. */
   .badge-verified {
     @apply -rotate-2 border-2 border-success text-success uppercase;

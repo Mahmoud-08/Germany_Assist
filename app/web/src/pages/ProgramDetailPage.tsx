@@ -9,6 +9,7 @@ import { RequirementList } from '../components/RequirementList';
 import { ProgramChecks } from '../components/ProgramChecks';
 import { ShortlistButton } from '../components/ShortlistButton';
 import { SourceNote } from '../components/SourceNote';
+import { UniversityDocuments } from '../components/UniversityDocuments';
 import { LineBadge } from '../components/ui/LineBadge';
 import { delistedNote, MODE_LABEL, TERM_LABEL } from '../labels';
 import { contactEmailOf } from '../lib/contactEmail';
@@ -132,6 +133,7 @@ function ProgramDetailView({ program }: { program: ProgramDetail }) {
             <ContactLinks
               website={university.website}
               email={contactEmailOf(program.extra)}
+              admissions={program.universityDocuments.admissionsContact}
             />
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -201,6 +203,7 @@ function ProgramDetailView({ program }: { program: ProgramDetail }) {
           </section>
           <AdmissionTest requirements={admissionTests} />
           <RequirementList requirements={otherRequirements} />
+          <UniversityDocuments docs={program.universityDocuments} />
         </div>
       </div>
     </>
@@ -210,14 +213,22 @@ function ProgramDetailView({ program }: { program: ProgramDetail }) {
 // GM-65: the two contacts from the program's DAAD page, next to the official programme page
 // button. The university's homepage (the university's name in DAAD's contact box) and the
 // program's contact address (DAAD's "Email" button). A contact we don't have is simply not shown.
+// GM-68: plus the admissions contact the university's own pages name, with its quote.
 function ContactLinks({
   website,
   email,
+  admissions,
 }: {
   website: string | null;
   email: string | null;
+  admissions: ProgramDetail['universityDocuments']['admissionsContact'];
 }) {
-  if (!website && !email) return null;
+  // The same address as DAAD's is shown once.
+  const extra =
+    admissions && admissions.email.toLowerCase() !== email?.toLowerCase()
+      ? admissions
+      : null;
+  if (!website && !email && !extra) return null;
   return (
     <ul aria-label="Contact" className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-label-md">
       {website && (
@@ -238,6 +249,19 @@ function ContactLinks({
           <a href={`mailto:${email}`} className="inline-flex items-center gap-1.5 break-all">
             <Mail size={16} aria-hidden />
             {email}
+          </a>
+        </li>
+      )}
+      {extra && (
+        <li>
+          <a
+            href={`mailto:${extra.email}`}
+            className="inline-flex items-center gap-1.5 break-all"
+            title={`From the university's page: "${extra.quote}"`}
+          >
+            <Mail size={16} aria-hidden />
+            {extra.office ? `${extra.office}: ` : 'Admissions: '}
+            {extra.email}
           </a>
         </li>
       )}

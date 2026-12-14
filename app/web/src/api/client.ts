@@ -142,6 +142,48 @@ export interface Deadline {
   source: SourceInfo;
 }
 
+// GM-68: the owner's fixed checklist, filled from the university's own pages. Same words as
+// app/api/src/programs/university-documents.ts.
+export type DocumentItemStatus =
+  | 'required'
+  | 'optional'
+  | 'not_required'
+  | 'unclear'
+  | 'not_stated';
+
+export interface DocumentSource {
+  status: 'yes' | 'no' | 'unknown';
+  nameAsWritten: string;
+  description: string;
+  optional: boolean;
+  quote: string;
+  url: string;
+  pdfPage: number | null;
+  fetchedAt: string;
+}
+
+export interface DocumentItem {
+  kind: string;
+  // Only for items outside the standard list: the name as the page gives it.
+  name: string | null;
+  status: DocumentItemStatus;
+  sources: DocumentSource[];
+}
+
+export interface UniversityDocuments {
+  readAt: string | null;
+  model: string | null;
+  items: DocumentItem[];
+  extras: DocumentItem[];
+  admissionsContact: {
+    email: string;
+    office: string | null;
+    quote: string;
+    url: string;
+    fetchedAt: string;
+  } | null;
+}
+
 export interface ProgramDetail {
   id: string;
   daadRef: string | null;
@@ -169,6 +211,8 @@ export interface ProgramDetail {
   stepsSources: string[];
   // Things we could not settle about the steps, to confirm with the university.
   openQuestions: string[];
+  // GM-68: documents read from the university's own pages (unverified, quote-checked).
+  universityDocuments: UniversityDocuments;
   extra: Record<string, unknown> | null;
   university: {
     id: string;
