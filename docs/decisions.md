@@ -485,3 +485,13 @@
 - **"Already done" means a succeeded run with the current prompt version, by any model.** Reason: the input hash includes the model, so with several models a program would be read twice and quota wasted.
 - **A refused key stops the whole batch at once and stores nothing.** Reason: found in the real run: Google answers a bad key with 400, which was stored as 5 failed runs; every program would fail the same way.
 - **The full run waits for the GM-67 prompt.** Reason: a full run now would be thrown away when the prompt changes, and cost another day of quota.
+
+## GM-67: wider document list, admissions contact, failures, manual drop, Chrome
+
+- **The document list is the owner's 17 standard items plus `other`, each Required, Optional or Not required with a quote.** Reason: students must see every item; "Not required" only when a page says so, silence stays "Not stated".
+- **One admissions email per program, the one most likely to answer (owner, 2026-12-11): the program's own contact first, then the faculty's study office, then the general office.** A person's address is fine. The address must be inside the checked quote. Reason: students need one place to ask, not a list.
+- **The API keys come from `scraper/.env` even when Windows has its own (`src/env.ts`); other settings keep dotenv's normal rule.** Reason: an old Windows key silently won in GM-66; Windows itself is left alone.
+- **Pages are fetched by `pages:fetch` in its own process, never by starting the worker.** Reason: the worker also starts the hourly DAAD sync.
+- **The Chrome fallback uses `playwright-core` with the installed Chrome (14 MB), not full Playwright (about 150 MB).** PDFs never go through Chrome. Reason: Chrome's PDF viewer gave back the viewer instead of the file (8 "Invalid PDF structure" in the first real run).
+- **Every page version records how it was obtained: `fetch`, `browser` or `manual`.** Reason: a page saved by a person must always be visible as such.
+- **Status and failures are computed from the database each time (`programs:status`), never kept in a file.** Reason: it stays right after a crash or a re-run.
