@@ -3,6 +3,14 @@ import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { LANGUAGE_FILTERS, ListProgramsQuery } from './dto/list-programs.query';
 import { openQuestionsOf } from './open-questions';
+import {
+  buildUniversityDocuments,
+  type UniversityDocuments,
+} from './university-documents';
+
+// GM-68: the extraction's facts start with prompt version 3 (the owner's 17-item checklist).
+// Older runs used other document kinds, so they are not shown.
+const FIRST_CHECKLIST_PROMPT = 3;
 
 // We pick exactly which columns leave the API (select), instead of returning whole rows.
 // That keeps internal fields such as Source.contentHash private.
@@ -223,6 +231,53 @@ export class ProgramsService {
       throw new NotFoundException(`Program ${id} not found`);
     }
     // `extra` stays as stored; the open questions are also sent as a clean list for the page.
-    return { ...program, openQuestions: openQuestionsOf(program.extra) };
+    return {
+      ...program,
+      openQuestions: openQuestionsOf(program.extra),
+      universityDocuments: await this.universityDocuments(id),
+    };
+  }
+
+  // GM-68: the documents read from the university's own pages, from the newest successful run.
+  private async universityDocuments(
+    programId: string,
+  ): Promise<UniversityDocuments> {
+    const run = await this.prisma.extraction.findFirst({
+      where: {
+        programId,
+        status: 'succeeded',
+        promptVersion: { gte: FIRST_CHECKLIST_PROMPT },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        finishedAt: true,
+        model: true,
+        facts: {
+          where: { topic: { in: ['document', 'admissions_contact'] } },
+          select: {
+            topic: true,
+            status: true,
+            value: true,
+            quote: true,
+            pdfPage: true,
+            pageVersion: {
+              select: { fetchedAt: true, page: { select: { url: true } } },
+            },
+          },
+        },
+      },
+    });
+    return buildUniversityDocuments(
+      run,
+      (run?.facts ?? []).map((f) => ({
+        topic: f.topic,
+        status: f.status,
+        value: f.value,
+        quote: f.quote,
+        pdfPage: f.pdfPage,
+        url: f.pageVersion.page.url,
+        fetchedAt: f.pageVersion.fetchedAt,
+      })),
+    );
   }
 }

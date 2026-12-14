@@ -15,6 +15,7 @@ describe('ProgramsService', () => {
       findMany: jest.fn(),
       findUnique: jest.fn(),
     },
+    extraction: { findFirst: jest.fn() },
     // the real $transaction receives the already-started queries and waits for all of them
     $transaction: jest.fn((queries: Promise<unknown>[]) =>
       Promise.all(queries),
@@ -29,6 +30,7 @@ describe('ProgramsService', () => {
     jest.clearAllMocks();
     prisma.program.count.mockResolvedValue(5);
     prisma.program.findMany.mockResolvedValue([]);
+    prisma.extraction.findFirst.mockResolvedValue(null);
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -245,10 +247,12 @@ describe('ProgramsService', () => {
     it('returns the program when it exists', async () => {
       prisma.program.findUnique.mockResolvedValue({ id: 'abc', name: 'AI' });
 
-      await expect(service.findOne('abc')).resolves.toEqual({
+      await expect(service.findOne('abc')).resolves.toMatchObject({
         id: 'abc',
         name: 'AI',
         openQuestions: [],
+        // Not read from the university site yet: all 17 items "not stated".
+        universityDocuments: { readAt: null, admissionsContact: null },
       });
       expect(prisma.program.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({ where: { id: 'abc' } }),
