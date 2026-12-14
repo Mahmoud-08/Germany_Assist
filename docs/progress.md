@@ -1,8 +1,12 @@
 # Progress
 
-Last updated: 2026-12-14 (GM-57 account security on `feat/gm-57-account-security`, cut from `feat/gm-42-account-data`; GM-41 and GM-42 are committed on that branch, GM-57 is coded and tested but NOT committed yet.)
+Last updated: 2026-12-14 (GM-41, GM-42 and GM-57 are committed and pushed on `feat/gm-57-account-security`, not merged into main yet. GM-65 added.)
 
-## GM-57 Account security pass (branch `feat/gm-57-account-security`, cut from `feat/gm-42-account-data`; not committed yet)
+**Split (owner, 2026-12-14):** the owner's friend is working on data extraction from program websites (GM-31 to 34).
+
+**New ticket GM-65, finish the steps and documents content** (locations, missing costs and times, where to get each document): `docs/gm-65-content.md`. Not started.
+
+## GM-57 Account security pass (branch `feat/gm-57-account-security`, cut from `feat/gm-42-account-data`; committed and pushed)
 - **What it does:** closes every gap left after GM-41 and GM-42 (the board's GM-57 "rate limits, privacy note, account deletion, written checklist"). Full list with status and where each is tested: **`docs/security-checklist.md`**.
 - **Rate limits** (`@nestjs/throttler`, in memory): login 10 per username per 15 min and 20 per IP per minute, register 5 per IP per hour, reset 5 per hour, password-checking routes 10 per account per hour. Unknown names count the same. `src/auth/rate-limit.ts`; env-tunable (`RATE_LIMIT_*`), `TRUST_PROXY` for deployment.
 - **Login timing:** an unknown name or Google-only account still spends one argon2 hash (`verifyAgainstDummy` in `password.ts`).
