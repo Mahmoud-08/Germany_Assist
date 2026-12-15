@@ -47,6 +47,20 @@ describe('parseContent', () => {
     ).toThrow(/unknown step "missing"/);
   });
 
+  it('accepts a choose_one group of two, and rejects a group of one (GM-43)', () => {
+    const two = parseContent(
+      steps(
+        step('a', '\n    choose_one: pick'),
+        step('b', '\n    choose_one: pick'),
+      ),
+      noDocuments,
+    );
+    expect(two.steps.map((s) => s.choose_one)).toEqual(['pick', 'pick']);
+    expect(() =>
+      parseContent(steps(step('a', '\n    choose_one: pick')), noDocuments),
+    ).toThrow(/choose_one "pick": needs at least two steps/);
+  });
+
   it('rejects an unknown step in a document', () => {
     expect(() =>
       parseContent(

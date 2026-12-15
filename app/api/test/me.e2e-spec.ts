@@ -78,6 +78,10 @@ describe('Account data /me (e2e)', () => {
       ['put', `/me/shortlist/${PID}`],
       ['delete', `/me/shortlist/${PID}`],
       ['delete', '/me/shortlist'],
+      ['get', '/me/progress'],
+      ['put', '/me/progress/a1_anabin_university'],
+      ['delete', '/me/progress/a1_anabin_university'],
+      ['delete', '/me/progress'],
     ] as const)('%s %s without a token is 401', async (method, path) => {
       await http()[method](path).expect(401);
     });
@@ -211,6 +215,128 @@ describe('Account data /me (e2e)', () => {
         .set(as(u.token))
         .expect(404);
       await http().put('/me/shortlist/not-a-uuid').set(as(u.token)).expect(400);
+    });
+  });
+
+  // GM-43: ticked checklist steps, by step key.
+  describe('progress', () => {
+    const A1 = 'a1_anabin_university';
+    const A2 = 'a2_anabin_degree';
+
+    it('is empty for a new account, and reading creates nothing', async () => {
+      const u = await newUser('pempty');
+      const res = await http().get('/me/progress').set(as(u.token)).expect(200);
+      expect(res.body).toEqual({ stepKeys: [] });
+      expect(await prisma.userProfile.count({ where: { userId: u.id } })).toBe(
+        0,
+      );
+    });
+
+    it('ticks steps in order, ticking twice changes nothing, and a new request still sees them', async () => {
+      const u = await newUser('ptick');
+      await http().put(`/me/progress/${A1}`).set(as(u.token)).expect(200);
+      await http().put(`/me/progress/${A2}`).set(as(u.token)).expect(200);
+      const again = await http()
+        .put(`/me/progress/${A1}`)
+        .set(as(u.token))
+        .expect(200);
+      expect(again.body).toEqual({ stepKeys: [A1, A2] });
+      const res = await http().get('/me/progress').set(as(u.token)).expect(200);
+      expect(res.body).toEqual({ stepKeys: [A1, A2] });
+    });
+
+    it('un-ticks one step (also one that was never ticked) and resets all', async () => {
+      const u = await newUser('puntick');
+      await http().put(`/me/progress/${A1}`).set(as(u.token)).expect(200);
+      await http().put(`/me/progress/${A2}`).set(as(u.token)).expect(200);
+      const one = await http()
+        .delete(`/me/progress/${A1}`)
+        .set(as(u.token))
+        .expect(200);
+      expect(one.body).toEqual({ stepKeys: [A2] });
+      await http().delete(`/me/progress/${A1}`).set(as(u.token)).expect(200);
+      const all = await http()
+        .delete('/me/progress')
+        .set(as(u.token))
+        .expect(200);
+      expect(all.body).toEqual({ stepKeys: [] });
+    });
+
+    it('only one of two alternative steps can be ticked (409), and the other works after un-ticking', async () => {
+      const u = await newUser('pchoice');
+      const PUBLIC = 's2_registrar_stamp';
+      const PRIVATE = 's2b_supreme_council_stamp';
+      await http().put(`/me/progress/${PUBLIC}`).set(as(u.token)).expect(200);
+      const refused = await http()
+        .put(`/me/progress/${PRIVATE}`)
+        .set(as(u.token))
+        .expect(409);
+      expect((refused.body as { message: string }).message).toContain(
+        'University registrar stamp',
+      );
+      const still = await http().get('/me/progress').set(as(u.token));
+      expect(still.body).toEqual({ stepKeys: [PUBLIC] });
+      await http()
+        .delete(`/me/progress/${PUBLIC}`)
+        .set(as(u.token))
+        .expect(200);
+      await http().put(`/me/progress/${PRIVATE}`).set(as(u.token)).expect(200);
+      // another account is not affected by this one's choice
+      const other = await newUser('pchoice2');
+      await http()
+        .put(`/me/progress/${PUBLIC}`)
+        .set(as(other.token))
+        .expect(200);
+    });
+
+    it('404 for a step that does not exist', async () => {
+      const u = await newUser('pnone');
+      await http().put('/me/progress/not_a_step').set(as(u.token)).expect(404);
+    });
+
+    it("user B sees none of user A's progress, and B changing theirs leaves A's alone", async () => {
+      const a = await newUser('pa');
+      const b = await newUser('pb');
+      await http().put(`/me/progress/${A1}`).set(as(a.token)).expect(200);
+      const bList = await http().get('/me/progress').set(as(b.token));
+      expect(bList.body).toEqual({ stepKeys: [] });
+      await http().put(`/me/progress/${A2}`).set(as(b.token)).expect(200);
+      await http().delete(`/me/progress/${A1}`).set(as(b.token)).expect(200);
+      await http().delete('/me/progress').set(as(b.token)).expect(200);
+      const aList = await http().get('/me/progress').set(as(a.token));
+      expect(aList.body).toEqual({ stepKeys: [A1] });
+    });
+
+    it('survives logging out and in, and removing a program from the checklist', async () => {
+      const u = await newUser('prelog');
+      await http().put(`/me/progress/${A1}`).set(as(u.token)).expect(200);
+      await http()
+        .put(`/me/shortlist/${programs[0]}`)
+        .set(as(u.token))
+        .expect(200);
+      await http()
+        .delete(`/me/shortlist/${programs[0]}`)
+        .set(as(u.token))
+        .expect(200);
+      const login = await http()
+        .post('/auth/login')
+        .send({ username: `${RUN}_prelog`, password: PASSWORD })
+        .expect(200);
+      const token = (login.body as { accessToken: string }).accessToken;
+      const res = await http().get('/me/progress').set(as(token)).expect(200);
+      expect(res.body).toEqual({ stepKeys: [A1] });
+    });
+
+    it('deleting the account deletes its progress', async () => {
+      const u = await newUser('pgone');
+      await http().put(`/me/progress/${A1}`).set(as(u.token)).expect(200);
+      const profile = await prisma.userProfile.findUniqueOrThrow({
+        where: { userId: u.id },
+      });
+      await prisma.user.delete({ where: { id: u.id } });
+      expect(
+        await prisma.progress.count({ where: { profileId: profile.id } }),
+      ).toBe(0);
     });
   });
 

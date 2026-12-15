@@ -135,6 +135,10 @@ const step = z.object({
   depends_on_any: z.array(key).default([]), // at least one of these must be done first
   applies_to: z.string().min(1).optional(), // e.g. "private universities only" (display text)
   when: when.optional(), // the same rule as a machine-readable condition
+  // GM-43: steps with the same value are alternatives (the registrar stamp or the Higher Education
+  // stamp): only one applies to a student, so the checklist lets them tick one and counts the
+  // group as one step in the progress.
+  choose_one: key.optional(),
   tips: z.array(z.string().min(1)).default([]),
   warnings: z.array(z.string().min(1)).default([]),
   verified_at: isoDate.optional(), // set only when an official page confirms it; omitted = not verified (first-hand)
@@ -223,6 +227,18 @@ export function checkContent({
         problems.push(`step "${s.key}": unknown step "${dep}" in depends_on`);
       }
       if (dep === s.key) problems.push(`step "${s.key}": depends on itself`);
+    }
+  }
+  const groups = new Map<string, number>();
+  for (const s of steps) {
+    if (s.choose_one)
+      groups.set(s.choose_one, (groups.get(s.choose_one) ?? 0) + 1);
+  }
+  for (const [group, count] of groups) {
+    if (count < 2) {
+      problems.push(
+        `choose_one "${group}": needs at least two steps, has ${count}`,
+      );
     }
   }
   for (const s of steps) {

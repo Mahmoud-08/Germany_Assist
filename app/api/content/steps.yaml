@@ -142,6 +142,7 @@ steps:
     where: The university secretary-general's office
     applies_to: Public universities only
     when: { university_kind: public }
+    choose_one: university_stamp
     depends_on: [s1_university_stamp]
     tips:
       - "The Foreign Ministry asks for two endorsements on government-university certificates: the faculty first, then the university secretary-general."
@@ -167,6 +168,7 @@ steps:
     where: Ministry of Higher Education and Scientific Research
     applies_to: Private universities only (replaces the registrar stamp)
     when: { university_kind: private }
+    choose_one: university_stamp
     depends_on: [s1_university_stamp]
     tips:
       - "The Foreign Ministry lists the Ministry of Higher Education and Scientific Research as the endorsement for private-university certificates."
