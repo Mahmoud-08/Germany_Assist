@@ -12,6 +12,11 @@ import {
 // Older runs used other document kinds, so they are not shown.
 const FIRST_CHECKLIST_PROMPT = 3;
 
+// GM-68: runs by these models are never shown (owner: quality first). In the 10-program pilot
+// Flash-Lite found 55 document items where the better models found 92. Same list as
+// scraper/src/extract/client.ts.
+export const EXCLUDED_MODELS = ['gemini-3.5-flash-lite'];
+
 // We pick exactly which columns leave the API (select), instead of returning whole rows.
 // That keeps internal fields such as Source.contentHash private.
 
@@ -247,6 +252,7 @@ export class ProgramsService {
         programId,
         status: 'succeeded',
         promptVersion: { gte: FIRST_CHECKLIST_PROMPT },
+        model: { notIn: EXCLUDED_MODELS },
       },
       orderBy: { createdAt: 'desc' },
       select: {

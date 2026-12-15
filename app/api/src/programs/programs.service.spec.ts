@@ -257,6 +257,11 @@ describe('ProgramsService', () => {
       expect(prisma.program.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({ where: { id: 'abc' } }),
       );
+      // GM-68: a Flash-Lite run is never shown (it missed too much in the pilot).
+      const [args] = prisma.extraction.findFirst.mock.calls[0] as [
+        { where: { model: unknown } },
+      ];
+      expect(args.where.model).toEqual({ notIn: ['gemini-3.5-flash-lite'] });
     });
 
     it('also sends the open questions from extra as a clean list', async () => {
