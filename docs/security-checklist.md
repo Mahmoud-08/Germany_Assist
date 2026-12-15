@@ -61,7 +61,7 @@ Status: **done** = built and tested, **limit** = works, with a stated limit, **l
 | Item | Status | Where / how it is checked |
 |---|---|---|
 | Delete account: removes user, profile, checklist and sessions; needs the typed username, plus the password for password accounts | done | `security.e2e-spec.ts`; real Chrome |
-| Per-account data: every `/me/*` query uses the id from the token | done | `me.e2e-spec.ts` (user B never sees user A) |
+| Per-account data: every `/me/*` query uses the id from the token (profile, checklist, ticked steps) | done | `me.e2e-spec.ts` (user B never sees user A's profile, checklist or progress); `me.service.spec.ts` |
 | Privacy page (`/privacy`, linked from the footer): what is stored, what is not, the one cookie, deletion | done | real Chrome; the page matches the code: no analytics, no external fonts, localStorage holds only the theme |
 | No email, no real name, no Google email stored | done | `schema.prisma` |
 
