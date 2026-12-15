@@ -29,6 +29,7 @@ function stepDetails(s: StepItem): Prisma.InputJsonObject {
     where: s.where,
     appliesTo: s.applies_to,
     when: s.when,
+    chooseOne: s.choose_one,
     dependsOnAny: s.depends_on_any.length > 0 ? s.depends_on_any : undefined,
     tips: s.tips.length > 0 ? s.tips : undefined,
     warnings: s.warnings.length > 0 ? s.warnings : undefined,

@@ -65,4 +65,26 @@ export class MeController {
   clearShortlist(@CurrentUser() user: AuthUser) {
     return this.me.clearShortlist(user.id);
   }
+
+  // GM-43: ticked checklist steps, by step key. An unknown key is a 404 on PUT; on DELETE it is
+  // simply not there (nothing to remove).
+  @Get('progress')
+  progress(@CurrentUser() user: AuthUser) {
+    return this.me.getProgress(user.id);
+  }
+
+  @Put('progress/:stepKey')
+  markDone(@CurrentUser() user: AuthUser, @Param('stepKey') stepKey: string) {
+    return this.me.markStepDone(user.id, stepKey);
+  }
+
+  @Delete('progress/:stepKey')
+  unmark(@CurrentUser() user: AuthUser, @Param('stepKey') stepKey: string) {
+    return this.me.unmarkStep(user.id, stepKey);
+  }
+
+  @Delete('progress')
+  clearProgress(@CurrentUser() user: AuthUser) {
+    return this.me.clearProgress(user.id);
+  }
 }

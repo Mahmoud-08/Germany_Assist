@@ -113,4 +113,74 @@ export class MeService {
     await this.prisma.shortlist.deleteMany({ where: { profile: { userId } } });
     return { programIds: [] };
   }
+
+  // GM-43: which checklist steps the user has ticked. The wire uses the step's `key` (the web
+  // already has it); the table uses the step's id. Progress belongs to the account and the step,
+  // not to a program: a step two programs need is ticked once.
+  async getProgress(userId: string): Promise<{ stepKeys: string[] }> {
+    const rows = await this.prisma.progress.findMany({
+      where: { profile: { userId } },
+      orderBy: { completedAt: 'asc' },
+      select: { step: { select: { key: true } } },
+    });
+    return { stepKeys: rows.map((r) => r.step.key) };
+  }
+
+  // Ticking a step that is already ticked is fine and changes nothing (two tabs, a double click).
+  async markStepDone(userId: string, stepKey: string) {
+    const step = await this.prisma.step.findUnique({
+      where: { key: stepKey },
+      select: { id: true, details: true },
+    });
+    if (!step) throw new NotFoundException('Step not found');
+
+    // Alternatives (content `choose_one`, stored as details.chooseOne): only one of them applies
+    // to a student, so a second tick is refused. The web disables the box; this is the real rule.
+    const group = (step.details as { chooseOne?: string } | null)?.chooseOne;
+    if (group) {
+      const other = await this.prisma.progress.findFirst({
+        where: {
+          profile: { userId },
+          step: {
+            id: { not: step.id },
+            details: { path: ['chooseOne'], equals: group },
+          },
+        },
+        select: { step: { select: { title: true } } },
+      });
+      if (other) {
+        throw new ConflictException(
+          `You already ticked "${other.step.title}". Only one of these applies to you: untick it first.`,
+        );
+      }
+    }
+
+    // Progress hangs off the profile row, so a user who has not saved a profile yet gets an
+    // empty one here (same as the checklist).
+    const profile = await this.prisma.userProfile.upsert({
+      where: { userId },
+      create: { userId },
+      update: {},
+      select: { id: true },
+    });
+    await this.prisma.progress.upsert({
+      where: { profileId_stepId: { profileId: profile.id, stepId: step.id } },
+      create: { profileId: profile.id, stepId: step.id },
+      update: {}, // keep the first completed_at
+    });
+    return this.getProgress(userId);
+  }
+
+  // deleteMany: un-ticking something that is not ticked is fine too.
+  async unmarkStep(userId: string, stepKey: string) {
+    await this.prisma.progress.deleteMany({
+      where: { step: { key: stepKey }, profile: { userId } },
+    });
+    return this.getProgress(userId);
+  }
+
+  async clearProgress(userId: string) {
+    await this.prisma.progress.deleteMany({ where: { profile: { userId } } });
+    return { stepKeys: [] };
+  }
 }
