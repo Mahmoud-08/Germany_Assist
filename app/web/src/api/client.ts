@@ -267,6 +267,7 @@ export interface ContentStep {
   links: ContentLink[];
   links_kind?: ContentLinkKind;
   applies_to?: string;
+  choose_one?: string; // steps with the same value are alternatives: only one applies (GM-43)
   tips: string[];
   warnings: string[];
   verified_at?: string; // set only when an official page confirms the step

@@ -9,6 +9,12 @@ interface Props {
   item: ChecklistStep;
   // program id -> name, to say which shortlisted programs cause this step
   programNames: Map<string, string>;
+  // GM-43: has the student ticked this step, and what to do when they click the box
+  done: boolean;
+  onToggle: () => void;
+  // Set when the other step of a "pick one" pair is ticked: the title of that step. The box is
+  // locked until it is un-ticked.
+  lockedBy?: string;
 }
 
 // Why a step is only "maybe": the first missing fact decides the words.
@@ -34,7 +40,13 @@ function OwnSource({ source }: { source?: ContentSource }) {
   );
 }
 
-export function ChecklistStepItem({ item, programNames }: Props) {
+export function ChecklistStepItem({
+  item,
+  programNames,
+  done,
+  onToggle,
+  lockedBy,
+}: Props) {
   const { step } = item;
   const neededBy = item.neededBy.map((id) => programNames.get(id) ?? id);
 
@@ -42,8 +54,25 @@ export function ChecklistStepItem({ item, programNames }: Props) {
     <li>
       <details className="step">
         <summary>
-          <span className="step-title">{step.title}</span>
+          {/* A box inside the summary does not open or close the step when it is clicked. */}
+          <input
+            type="checkbox"
+            checked={done}
+            onChange={onToggle}
+            disabled={lockedBy !== undefined}
+            aria-label={`Mark done: ${step.title}`}
+          />
+          <span className={done ? 'step-title step-done' : 'step-title'}>
+            {step.title}
+          </span>
           <span className="badges">
+            {step.choose_one && (
+              <span className="badge">
+                {lockedBy
+                  ? `Locked: you ticked “${lockedBy}”`
+                  : 'Pick one of the two'}
+              </span>
+            )}
             {item.status === 'conditional' && (
               <span className="badge badge-conditional">
                 {conditionalReason(item.unknownFacts)}

@@ -11,6 +11,8 @@ import { ChecklistStepItem } from '../components/ChecklistStepItem';
 import { LineBadge } from '../components/ui/LineBadge';
 import { groupByPhase } from '../lib/groupByPhase';
 import { loadProfile, useProfile } from '../lib/profile';
+import { lockedBy, phaseProgress, progressOf } from '../lib/progress-math';
+import { useProgress } from '../lib/progress';
 import { useShortlist } from '../lib/shortlist';
 
 // The answer for ONE request. `key` says which request it belongs to (same idea as the other pages).
@@ -24,12 +26,18 @@ interface Result {
 export function ChecklistPage() {
   const shortlist = useShortlist();
   const profileState = useProfile();
+  const progress = useProgress();
   const university = profileState.profile.university; // a key from the list, or undefined
-  // Both come from the account (GM-42): ask the API for the checklist only once both are loaded.
+  // All three come from the account (GM-42, GM-43): ask the API for the checklist only once they
+  // are loaded.
   const ready =
-    shortlist.status === 'ready' && profileState.status === 'ready';
+    shortlist.status === 'ready' &&
+    profileState.status === 'ready' &&
+    progress.status === 'ready';
   const loadFailed =
-    shortlist.status === 'error' || profileState.status === 'error';
+    shortlist.status === 'error' ||
+    profileState.status === 'error' ||
+    progress.status === 'error';
 
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
@@ -73,8 +81,23 @@ export function ChecklistPage() {
           and private universities: public ones get the registrar stamp, private
           ones a Higher Education stamp. Do the ones that match your university.
         </p>
-        {checklist && <PhaseTrack phases={groupByPhase(checklist.steps).map((g) => g.phase)} />}
+        {checklist && <ProgressSummary checklist={checklist} doneKeys={progress.keys} />}
+        {checklist && (
+          <PhaseTrack
+            phases={groupByPhase(checklist.steps).map((g) => ({
+              name: g.phase,
+              complete: phaseProgress(g.items, progress.keys).complete,
+            }))}
+          />
+        )}
       </section>
+
+      {/* A tick that could not be saved: the list was put back, this says why. */}
+      {progress.error && progress.status === 'ready' && (
+        <p role="alert" className="error">
+          Could not save your progress: {progress.error}
+        </p>
+      )}
 
       {loading && <p aria-live="polite">Loading…</p>}
 
@@ -82,12 +105,13 @@ export function ChecklistPage() {
         <div role="alert" className="error">
           <p>
             Could not load your saved data:{' '}
-            {shortlist.error ?? profileState.error}
+            {shortlist.error ?? profileState.error ?? progress.error}
           </p>
           <button
             onClick={() => {
               if (shortlist.status === 'error') shortlist.reload();
               if (profileState.status === 'error') loadProfile();
+              if (progress.status === 'error') progress.reload();
             }}
           >
             Retry
@@ -116,6 +140,8 @@ export function ChecklistPage() {
         <ChecklistView
           checklist={checklist}
           onRemove={shortlist.remove}
+          doneKeys={progress.keys}
+          onToggle={progress.toggle}
           hasPrograms={programIds.length > 0}
         />
       )}
@@ -123,19 +149,79 @@ export function ChecklistPage() {
   );
 }
 
-// Stitch's U-Bahn track, with the real phases of THIS checklist as the stations, in order. It is a
-// map of the route, not progress: marking steps done comes with progress tracking (GM-43).
-function PhaseTrack({ phases }: { phases: string[] }) {
-  if (phases.length < 2) return null;
+// How far the student is (GM-43): a bar, the count, and the next step. Numbers come from
+// `progressOf`, which counts only the steps every student needs.
+function ProgressSummary({
+  checklist,
+  doneKeys,
+}: {
+  checklist: ChecklistResponse;
+  doneKeys: string[];
+}) {
+  const p = progressOf(checklist.steps, doneKeys);
+  if (p.total === 0 && p.conditionalOpen === 0) return null;
   return (
-    <div className="px-2 pt-2" aria-hidden>
+    <div className="flex flex-col gap-2" data-testid="progress-summary">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="font-mono text-mono-md" aria-live="polite">
+          {p.done} of {p.total} steps done · {p.percent}%
+        </p>
+        {p.nextTitle && (
+          <p className="card-meta">
+            Next: <strong>{p.nextTitle}</strong>
+          </p>
+        )}
+        {!p.nextTitle && p.total > 0 && (
+          <p className="card-meta">
+            Every step you need is done. Check the rest below.
+          </p>
+        )}
+      </div>
+      <div
+        role="progressbar"
+        aria-label="Checklist progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={p.percent}
+        className="h-2 w-full overflow-hidden rounded-full bg-surface-high"
+      >
+        <div
+          className="h-full rounded-full bg-ubahn-gold"
+          style={{ width: `${p.percent}%` }}
+        />
+      </div>
+      {p.conditionalOpen > 0 && (
+        <p className="card-meta">
+          {p.conditionalOpen} more {p.conditionalOpen === 1 ? 'step depends' : 'steps depend'}{' '}
+          on your situation and {p.conditionalOpen === 1 ? 'is' : 'are'} not in
+          the percentage.
+        </p>
+      )}
+    </div>
+  );
+}
+
+// Stitch's U-Bahn track, with the real phases of THIS checklist as the stations, in order. A
+// station is filled in when every step you need in that phase is done (GM-43).
+function PhaseTrack({
+  phases,
+}: {
+  phases: Array<{ name: string; complete: boolean }>;
+}) {
+  if (phases.length < 2) return null;
+  // The tram stands at the first phase that is not finished (at the last one when all are).
+  const firstOpen = phases.findIndex((p) => !p.complete);
+  const here = firstOpen === -1 ? phases.length - 1 : firstOpen;
+  return (
+    <div className="px-2 pt-2" aria-hidden data-testid="phase-track">
       <div className="relative">
         <div className="h-1.5 w-full rounded-full bg-ubahn-gold/40" />
         <div className="-mt-3 flex items-center justify-between">
-          {phases.map((_, i) =>
-            i === 0 ? (
+          {phases.map((phase, i) =>
+            i === here ? (
               <span
                 key={i}
+                data-complete={phase.complete}
                 className="inline-flex size-7 items-center justify-center rounded-full bg-ubahn-gold text-on-gold"
               >
                 <TramFront size={14} />
@@ -143,7 +229,12 @@ function PhaseTrack({ phases }: { phases: string[] }) {
             ) : (
               <span
                 key={i}
-                className="size-4 rounded-full border-2 border-surface-container bg-ubahn-gold"
+                data-complete={phase.complete}
+                className={
+                  phase.complete
+                    ? 'size-4 rounded-full border-2 border-surface-container bg-ubahn-gold'
+                    : 'size-4 rounded-full border-2 border-ubahn-gold bg-surface-container'
+                }
               />
             ),
           )}
@@ -155,7 +246,7 @@ function PhaseTrack({ phases }: { phases: string[] }) {
             key={i}
             className="max-w-28 font-mono text-mono-sm text-on-surface-variant first:text-start last:text-end"
           >
-            {phase}
+            {phase.name}
           </span>
         ))}
       </div>
@@ -166,10 +257,14 @@ function PhaseTrack({ phases }: { phases: string[] }) {
 function ChecklistView({
   checklist,
   onRemove,
+  doneKeys,
+  onToggle,
   hasPrograms,
 }: {
   checklist: ChecklistResponse;
   onRemove: (id: string) => void;
+  doneKeys: string[];
+  onToggle: (stepKey: string) => void;
   hasPrograms: boolean;
 }) {
   const programNames = useMemo(
@@ -214,23 +309,34 @@ function ChecklistView({
         </p>
       ))}
 
-      {phases.map(({ phase, items }, i) => (
-        <section key={`${phase}-${i}`} className="flex flex-col gap-4">
-          <div className="flex items-center gap-3">
-            <LineBadge color="gold">{String(i + 1).padStart(2, '0')}</LineBadge>
-            <h2 className="text-headline-md">{phase}</h2>
-          </div>
-          <ol className="steps">
-            {items.map((item) => (
-              <ChecklistStepItem
-                key={item.step.key}
-                item={item}
-                programNames={programNames}
-              />
-            ))}
-          </ol>
-        </section>
-      ))}
+      {phases.map(({ phase, items }, i) => {
+        const count = phaseProgress(items, doneKeys);
+        return (
+          <section key={`${phase}-${i}`} className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <LineBadge color="gold">{String(i + 1).padStart(2, '0')}</LineBadge>
+              <h2 className="text-headline-md">{phase}</h2>
+              {count.total > 0 && (
+                <span className="font-mono text-mono-sm text-on-surface-variant">
+                  {count.done} of {count.total} done
+                </span>
+              )}
+            </div>
+            <ol className="steps">
+              {items.map((item) => (
+                <ChecklistStepItem
+                  key={item.step.key}
+                  item={item}
+                  programNames={programNames}
+                  done={doneKeys.includes(item.step.key)}
+                  onToggle={() => onToggle(item.step.key)}
+                  lockedBy={lockedBy(checklist.steps, doneKeys, item.step.key)}
+                />
+              ))}
+            </ol>
+          </section>
+        );
+      })}
 
       {checklist.documents.length > 0 && (
         <section className="flex flex-col gap-4">

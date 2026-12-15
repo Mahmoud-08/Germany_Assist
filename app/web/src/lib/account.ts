@@ -1,10 +1,11 @@
 import { getAuth, subscribeAuth } from './auth';
 import { loadProfile, resetProfile } from './profile';
+import { loadProgress, resetProgress } from './progress';
 import { loadShortlist, resetShortlist } from './shortlist';
 
-// Ties the account's data to who is logged in (GM-42). When a user logs in, their profile and
-// checklist are loaded; when they log out, both are emptied. Pages never have to remember to do
-// either, and a new account can never be shown the previous account's data.
+// Ties the account's data to who is logged in (GM-42, GM-43). When a user logs in, their profile,
+// checklist and ticked steps are loaded; when they log out, all three are emptied. Pages never
+// have to remember to do either, and a new account can never be shown the previous account's data.
 
 // Before accounts owned their data, the browser kept ONE profile and ONE checklist under these
 // keys, shared by everybody who used it. They are never read again (they are not anybody's data
@@ -33,9 +34,11 @@ function sync() {
   // Always empty first, so for a moment after switching accounts nothing of the old one shows.
   resetProfile();
   resetShortlist();
+  resetProgress();
   if (userId) {
     loadProfile();
     loadShortlist();
+    loadProgress();
   }
 }
 

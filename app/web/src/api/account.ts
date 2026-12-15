@@ -47,6 +47,24 @@ export const removeFromMyShortlist = (programId: string) =>
 export const clearMyShortlist = () =>
   call<ShortlistResponse>('shortlist', { method: 'DELETE' });
 
+// Ticked checklist steps (GM-43), by step key. Mirrors the /me/progress routes.
+interface ProgressResponse {
+  stepKeys: string[];
+}
+
+export const getMyProgress = (signal?: AbortSignal) =>
+  call<ProgressResponse>('progress', { signal });
+
+export const markMyStepDone = (stepKey: string) =>
+  call<ProgressResponse>(`progress/${encodeURIComponent(stepKey)}`, {
+    method: 'PUT',
+  });
+
+export const unmarkMyStep = (stepKey: string) =>
+  call<ProgressResponse>(`progress/${encodeURIComponent(stepKey)}`, {
+    method: 'DELETE',
+  });
+
 // --- Account settings (GM-57): /auth routes that need a login -----------------------------------
 // Same pattern as above, different prefix. A wrong current password comes back as a 400 with
 // { fields }, so it shows under the right input; it is never a 401 (that would mean "logged out").

@@ -33,7 +33,7 @@ export function PrivacyPage() {
           <li>
             <strong>Your profile answers</strong> (degree, university, grades, language
             certificates, preferences) and <strong>the programs you saved</strong> to your
-            checklist. They are tied to your account, so each account sees only its own.
+            checklist, and <strong>which checklist steps you ticked as done</strong>. They are tied to your account, so each account sees only its own.
           </li>
           <li>
             <strong>Your logins:</strong> for each device that is logged in, a hash of its login
@@ -71,7 +71,7 @@ export function PrivacyPage() {
         <ul className="note">
           <li>
             <strong>Delete everything:</strong> <Link to="/account">Account</Link> → “Delete
-            account” removes your account, profile, checklist and logins right away.
+            account” removes your account, profile, checklist, ticked steps and logins right away.
           </li>
           <li>
             <strong>Forgot your password?</strong> There is no email, so the recovery code you got

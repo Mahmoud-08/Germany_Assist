@@ -316,6 +316,10 @@
   .step-title {
     @apply font-headline text-title-lg;
   }
+  /* A ticked step: still readable and still opens, just quieter. */
+  .step-done {
+    @apply text-on-surface-variant line-through;
+  }
 
   /* Match reasons: one row per requirement, the outcome as a word. */
   .reasons {
