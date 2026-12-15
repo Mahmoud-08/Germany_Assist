@@ -135,7 +135,7 @@ export function createGroqClient(
   }
 
   return {
-    async extract({ model, system, user }) {
+    async extract({ model, system, user, schema }) {
       // "groq/openai/gpt-oss-120b" -> "openai/gpt-oss-120b" for the API.
       const apiModel = model.startsWith(GROQ_PREFIX)
         ? model.slice(GROQ_PREFIX.length)
@@ -151,7 +151,7 @@ export function createGroqClient(
           json_schema: {
             name: 'answer',
             strict: true,
-            schema: RESPONSE_SCHEMA,
+            schema: schema ? z.toJSONSchema(schema) : RESPONSE_SCHEMA,
           },
         },
         max_completion_tokens: MAX_OUTPUT_TOKENS,

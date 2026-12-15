@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { EXCLUDED_MODELS } from './extract/client.js';
 
 // Settings come from the environment and are checked once at startup, so a missing value stops
 // the worker with a clear message instead of failing later inside a job (same idea as the api's
@@ -18,6 +19,12 @@ const schema = z
     // start without the key of its provider (see requireApiKey). Never put them in a VITE_
     // variable or commit them.
     GEMINI_API_KEY: z.string().min(1).optional(),
+    // GM-68: a second Gemini free-tier account doubles the daily quota (120 requests/day).
+    // Same models, separate key — each key has its own independent quota.
+    GEMINI_API_KEY2: z.string().min(1).optional(),
+    // A third free account (another person's), for more lanes at once.
+    GEMINI_API_KEY3: z.string().min(1).optional(),
+    GEMINI_API_KEY4: z.string().min(1).optional(),
     ANTHROPIC_API_KEY: z.string().min(1).optional(),
     // GM-68: Groq's free tier as extra lanes in the batch run (models named "groq/..." in
     // EXTRACT_MODELS). Only needed when such a lane is listed.
@@ -72,6 +79,17 @@ const schema = z
         code: 'custom',
         path: ['EXTRACT_MODELS'],
         message: 'every model must be a model of EXTRACT_PROVIDER, or groq/...',
+      });
+    // GM-68: a model whose answers are not good enough is refused at startup.
+    const excluded = [
+      env.EXTRACT_MODEL,
+      ...env.EXTRACT_MODELS.map((m) => m.model),
+    ].filter((m) => (EXCLUDED_MODELS as readonly string[]).includes(m));
+    if (excluded.length > 0)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EXTRACT_MODELS'],
+        message: `${excluded.join(', ')} is excluded: its answers miss too much (GM-68 pilot)`,
       });
     if (
       env.EXTRACT_MODELS.some((m) => m.model.startsWith('groq/')) &&

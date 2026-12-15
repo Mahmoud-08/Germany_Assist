@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { websiteOf } from '../pages/overrides.js';
+import { EXCLUDED_MODELS } from './client.js';
 import { pageUrl } from '../pages/store.js';
 import type { Topic } from './schema.js';
 import type { PageCandidate, SkippedPage } from './select-pages.js';
@@ -89,8 +90,9 @@ export function createExtractStore(pool: pg.Pool) {
     // without reading a program twice. (The input hash includes the model, so it can't do this.)
     async doneProgramIds(promptVersion: number): Promise<Set<string>> {
       const { rows } = await pool.query<{ program_id: string }>(
-        `select distinct program_id from extraction where status = 'succeeded' and prompt_version = $1`,
-        [promptVersion],
+        `select distinct program_id from extraction
+         where status = 'succeeded' and prompt_version = $1 and not (model = any($2::text[]))`,
+        [promptVersion, [...EXCLUDED_MODELS]],
       );
       return new Set(rows.map((r) => r.program_id));
     },

@@ -42,6 +42,14 @@ export interface BatchDeps {
   // Called after every program, for the progress line.
   onResult?: (result: ProgramResult) => void;
   sleep?: (ms: number) => Promise<void>;
+  // GM-68: what one queue item is. Left out, an item is one program read by extractProgram. With
+  // groups, an item is a group key: `read` reads it with one request and returns one outcome per
+  // program, and `programsOf` names its programs (for errors and the `left` list).
+  read?: (
+    unit: string,
+    lane: Lane,
+  ) => Promise<{ programId: string; outcome: RunOutcome }[]>;
+  programsOf?: (unit: string) => string[];
   // How long a lane rests after a busy model or other API error. Default 3 minutes.
   busyPauseMs?: number;
   // How a lane with nothing to take waits for the others. It must be a real timer (not an
@@ -57,12 +65,24 @@ const realSleep = (ms: number) =>
 
 export async function runBatch(
   deps: BatchDeps,
-  programIds: string[],
+  units: string[],
 ): Promise<BatchSummary> {
+  const read =
+    deps.read ??
+    (async (programId: string, l: Lane) => [
+      {
+        programId,
+        outcome: await extractProgram(
+          { store: deps.store, client: l.client, model: l.model },
+          programId,
+        ),
+      },
+    ]);
+  const programsOf = deps.programsOf ?? ((unit: string) => [unit]);
   const sleep = deps.sleep ?? realSleep;
   const busyPauseMs = deps.busyPauseMs ?? 3 * 60_000;
   const idleWait = deps.idleWait ?? (() => realSleep(IDLE_POLL_MS));
-  const queue = [...programIds];
+  const queue = [...units];
   const errors = new Map<string, number>();
   const results: ProgramResult[] = [];
   const outOfQuota: string[] = [];
@@ -77,15 +97,12 @@ export async function runBatch(
     deps.onResult?.(result);
   };
 
-  async function lane({
-    model,
-    client,
-    keyGroup = 'all',
-  }: Lane): Promise<void> {
+  async function lane(l: Lane): Promise<void> {
+    const { model, keyGroup = 'all' } = l;
     for (;;) {
       if (refused.has(keyGroup)) return;
-      const programId = queue.shift();
-      if (programId === undefined) {
+      const unit = queue.shift();
+      if (unit === undefined) {
         // Nothing to take. If another lane is still reading, its program may come back: wait.
         if (inFlight === 0) return;
         await idleWait();
@@ -95,38 +112,36 @@ export async function runBatch(
       const started = Date.now();
       const seconds = () => Math.round((Date.now() - started) / 1000);
       try {
-        const outcome = await extractProgram(
-          { store: deps.store, client, model },
-          programId,
-        );
-        record({ programId, model, seconds: seconds(), outcome });
+        for (const { programId, outcome } of await read(unit, l))
+          record({ programId, model, seconds: seconds(), outcome });
       } catch (error) {
         if (error instanceof ApiKeyError) {
           // Every lane with this key would fail the same way: stop them all, read nothing more
           // with it. Lanes with another key go on.
-          queue.unshift(programId);
+          queue.unshift(unit);
           refused.add(keyGroup);
           stopped = stopped ? `${stopped}; ${error.message}` : error.message;
           return;
         }
         if (error instanceof DailyQuotaError) {
           // This lane is done for today; another lane reads the program.
-          queue.unshift(programId);
+          queue.unshift(unit);
           outOfQuota.push(model);
           return;
         }
-        const count = (errors.get(programId) ?? 0) + 1;
-        errors.set(programId, count);
+        const count = (errors.get(unit) ?? 0) + 1;
+        errors.set(unit, count);
         if (count >= MAX_ERRORS_PER_PROGRAM) {
-          record({
-            programId,
-            model,
-            seconds: seconds(),
-            error: String(error),
-          });
+          for (const programId of programsOf(unit))
+            record({
+              programId,
+              model,
+              seconds: seconds(),
+              error: String(error),
+            });
         } else {
           // Back at the end, for another lane or a later try; this lane rests first.
-          queue.push(programId);
+          queue.push(unit);
           await sleep(busyPauseMs);
         }
       } finally {
@@ -138,7 +153,7 @@ export async function runBatch(
   await Promise.all(deps.lanes.map((l) => lane(l)));
   return {
     results,
-    left: [...queue],
+    left: queue.flatMap(programsOf),
     outOfQuota,
     ...(stopped ? { stopped } : {}),
   };

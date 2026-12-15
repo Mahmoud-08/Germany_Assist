@@ -9,6 +9,10 @@ import { config, parse } from 'dotenv';
 // answered "API key not valid". So for the keys only, the file wins. Nothing in Windows changes.
 export const KEYS_FROM_FILE = [
   'GEMINI_API_KEY',
+  'GEMINI_API_KEY2',
+  'GEMINI_API_KEY3',
+  'GEMINI_API_KEY4',
+  'SUPABASE_URL',
   'ANTHROPIC_API_KEY',
   'GROQ_API_KEY',
 ] as const;

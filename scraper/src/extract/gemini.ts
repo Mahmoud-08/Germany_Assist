@@ -29,7 +29,14 @@ const RESPONSE_SCHEMA = z.toJSONSchema(AnswerSchema);
 // Room for the thinking plus the JSON answer.
 const MAX_OUTPUT_TOKENS = 32_000;
 const BUSY_WAITS_MS = [10_000, 30_000, 60_000];
+// GM-68: a request that gets no answer is dropped after this long. Without it, a connection that
+// died (the laptop's network paused while locked) left a lane waiting forever. A group request
+// takes 2 to 5 minutes; the error sends the group back to the queue for another try.
+const REQUEST_TIMEOUT_MS = 10 * 60_000;
 const MAX_MINUTE_RETRIES = 3;
+// GM-68: a "wait" longer than this is not a per-minute limit: the lane stops for today (it hung
+// for hours once, sleeping on a long retry delay).
+const MAX_WAIT_MS = 5 * 60_000;
 
 export interface GeminiOptions {
   // Requests per minute we allow ourselves (EXTRACT_RPM). Spaces the requests out evenly.
@@ -176,14 +183,14 @@ export function createGeminiClient(
   }
 
   return {
-    async extract({ model, system, user }) {
+    async extract({ model, system, user, schema, maxOutputTokens }) {
       const body = JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [{ text: user }] }],
         generationConfig: {
           responseMimeType: 'application/json',
-          responseJsonSchema: RESPONSE_SCHEMA,
-          maxOutputTokens: MAX_OUTPUT_TOKENS,
+          responseJsonSchema: schema ? z.toJSONSchema(schema) : RESPONSE_SCHEMA,
+          maxOutputTokens: maxOutputTokens ?? MAX_OUTPUT_TOKENS,
         },
       });
       let busy = 0;
@@ -197,6 +204,7 @@ export function createGeminiClient(
             'x-goog-api-key': apiKey,
           },
           body,
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         });
         const json = (await res.json().catch(() => ({}))) as GeminiBody;
         if (res.ok) return replyOf(model, json);
@@ -208,8 +216,10 @@ export function createGeminiClient(
         if (res.status === 400) return { kind: 'bad_request', detail };
         if (res.status === 429) {
           if (isDailyQuota(json)) throw new DailyQuotaError(detail);
+          const waitMs = retryDelayMs(json) ?? 60_000;
+          if (waitMs > MAX_WAIT_MS) throw new DailyQuotaError(detail);
           if (perMinute++ < MAX_MINUTE_RETRIES) {
-            await sleep(retryDelayMs(json) ?? 60_000);
+            await sleep(waitMs);
             continue;
           }
         }

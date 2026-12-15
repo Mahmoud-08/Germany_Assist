@@ -1,3 +1,5 @@
+import type { z } from 'zod';
+
 // The contract between the extraction and whichever model reads the pages (GM-66). Everything else
 // (run.ts, the job, the tests) uses only `ExtractClient`, so the provider is a setting: Gemini
 // (gemini.ts, free tier, the default) or Claude (claude.ts, paid, GM-31). Tests put a fake here and
@@ -30,8 +32,20 @@ export interface ExtractClient {
     model: string;
     system: string;
     user: string;
+    // GM-68: the shape the answer must have. Left out: one program's answer (AnswerSchema).
+    // A group of programs (group.ts) sends GroupAnswerSchema.
+    schema?: z.ZodType;
+    // GM-68: room for the answer. Groups need more than one program; clients have their own default.
+    maxOutputTokens?: number;
   }): Promise<ExtractReply>;
 }
+
+// GM-68: models whose answers are not good enough to show (owner, 2026-12-14: "if it affects the
+// quality, exclude it"). In the 10-program pilot Gemini 3.5 Flash-Lite found 55 document items
+// where the three better models found 92, and lost 30 facts to the quote check (9 for the others).
+// A run by one of these does not count as "done", and the program page never shows it. Same list
+// as app/api/src/programs/programs.service.ts.
+export const EXCLUDED_MODELS = ['gemini-3.5-flash-lite'] as const;
 
 // Thrown when the provider's quota for TODAY is used up (Gemini free tier). The job does not burn
 // its retries on it: it puts the program back on the queue for after the daily reset (GM-66).

@@ -16,7 +16,7 @@ export function createClaudeClient(apiKey: string): ExtractClient {
   // still fails after that is thrown, and pg-boss retries the job later.
   const client = new Anthropic({ apiKey, maxRetries: 4 });
   return {
-    async extract({ model, system, user }) {
+    async extract({ model, system, user, schema }) {
       try {
         const message = await client.beta.messages
           .stream({
@@ -26,7 +26,7 @@ export function createClaudeClient(apiKey: string): ExtractClient {
             // Reading German regulations closely is worth "high" (the model's default is medium).
             output_config: {
               effort: 'high',
-              format: betaZodOutputFormat(AnswerSchema),
+              format: betaZodOutputFormat(schema ?? AnswerSchema),
             },
             // If the model declines for a policy reason, the API retries on its default fallback
             // model inside the same call. Recommended for Opus 5.5 in the API guide.

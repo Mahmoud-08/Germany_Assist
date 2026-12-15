@@ -58,11 +58,11 @@ describe('loadConfig', () => {
   it('reads the model list for the batch run, in order, each with its pace', () => {
     const config = loadConfig({
       DATABASE_URL: 'postgresql://x',
-      EXTRACT_MODELS: 'gemini-4-hydrogen:5, gemini-3.5-flash-lite:15',
+      EXTRACT_MODELS: 'gemini-4-hydrogen:5, gemini-3.6-flash:15',
     });
     expect(config.EXTRACT_MODELS).toEqual([
       { model: 'gemini-4-hydrogen', rpm: 5 },
-      { model: 'gemini-3.5-flash-lite', rpm: 15 },
+      { model: 'gemini-3.6-flash', rpm: 15 },
     ]);
   });
 
@@ -126,5 +126,16 @@ describe('Groq lanes (GM-68)', () => {
   });
   it('refuses a groq/ model without GROQ_API_KEY and names it', () => {
     expect(() => loadConfig(base)).toThrow(/GROQ_API_KEY/);
+  });
+});
+
+describe('excluded models (GM-68)', () => {
+  it('refuses Flash-Lite in EXTRACT_MODELS', () => {
+    expect(() =>
+      loadConfig({
+        DATABASE_URL: 'postgresql://u:p@localhost:15433/db',
+        EXTRACT_MODELS: 'gemini-3.8-flash:5,gemini-3.5-flash-lite:15',
+      }),
+    ).toThrow(/flash-lite is excluded/);
   });
 });

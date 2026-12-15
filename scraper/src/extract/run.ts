@@ -28,7 +28,12 @@ import {
 } from './select-pages.js';
 import type { ExtractStore, FactToSave } from './store.js';
 import type { ProgramInfo } from './prompt.js';
-import type { PageSelection } from './select-pages.js';
+import type {
+  PageCandidate,
+  PageSelection,
+  SkippedPage,
+} from './select-pages.js';
+import { trimPage } from './trim.js';
 
 // One program, start to finish (GM-31). The rule of the ticket lives here:
 //   invalid output is retried or discarded, never stored.
@@ -168,7 +173,22 @@ export async function prepareProgram(
   const input = await store.programInput(programId);
   if (!input) return { kind: 'program_not_found' };
   if (!input.hasWebsite) return { kind: 'no_website' };
-  const selection = choosePages(input.candidates, maxChars);
+  // GM-68: the noise is cut BEFORE the cap, so the room it frees goes to pages that matter.
+  const candidates: PageCandidate[] = [];
+  const handbooks: SkippedPage[] = [];
+  for (const c of input.candidates) {
+    const trimmed = trimPage(c);
+    if (trimmed.kind === 'dropped')
+      handbooks.push({
+        pageId: c.pageId,
+        url: c.url,
+        chars: c.text.length,
+        reason: trimmed.reason,
+      });
+    else candidates.push({ ...c, text: trimmed.text });
+  }
+  const chosen = choosePages(candidates, maxChars);
+  const selection = { ...chosen, skipped: [...chosen.skipped, ...handbooks] };
   if (selection.pages.length === 0) return { kind: 'no_text' };
   const pageVersionIds = selection.pages.map((p) => p.versionId);
   return {
