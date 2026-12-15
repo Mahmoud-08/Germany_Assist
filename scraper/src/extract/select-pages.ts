@@ -31,7 +31,8 @@ export interface SkippedPage {
   pageId: string;
   url: string;
   chars: number;
-  reason: 'over_cap' | 'no_text';
+  // module_handbook (GM-68): a course catalogue, left out as noise (trim.ts).
+  reason: 'over_cap' | 'no_text' | 'module_handbook' | 'bot_wall';
 }
 
 export interface PageSelection {
