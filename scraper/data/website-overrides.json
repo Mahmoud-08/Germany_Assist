@@ -5,6 +5,116 @@
       "url": "https://www.uni-weimar.de/en/civil-and-environmental-engineering/studies/master-degree-programmes/digital-engineering/",
       "found": "2026-12-14, web search: the faculty was renamed from civil-engineering to civil-and-environmental-engineering; the course-of-study and curriculum pages are under the new path",
       "checked": false
+    },
+    "10529": {
+      "url": "https://www.bbw-hochschule.de/eng/studiengaenge/business-engineering-in-digital-transformation.html",
+      "found": "2026-12-15, web search: the site moved from /studies/courses/master/ to /eng/studiengaenge/; the address answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "9838": {
+      "url": "https://th-deg.de/mro-m-en",
+      "found": "2026-12-15, web search: the short link changed from ir-m-en to mro-m-en; the address answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "7065": {
+      "url": "https://www.frankfurt-university.de/advanced-architecture-msc",
+      "found": "2026-12-15, web search: the site moved to short program links; the address answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "3903": {
+      "url": "https://www.frankfurt-university.de/high-integrity-systems-msc",
+      "found": "2026-12-15, web search: the site moved to short program links; the address answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "3904": {
+      "url": "https://www.frankfurt-university.de/information-technology-meng",
+      "found": "2026-12-15, web search: the site moved to short program links; the address answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "4708": {
+      "url": "https://www.uni-jena.de/en/6690/m-sc-medical-photonics",
+      "found": "2026-12-15, web search: the program page moved from uniklinikum-jena.de to uni-jena.de; the address answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "6968": {
+      "url": "https://www.tha.de/Gestaltung/Interaktive-Medien/IMS.html",
+      "found": "2026-12-15, web search: Hochschule Augsburg renamed itself Technische Hochschule Augsburg (tha.de); the address answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "10490": {
+      "url": "https://www.tu-dortmund.de/en/students/degree-programs/master/chemistry-854/",
+      "found": "2026-12-15, web search: the faculty page is gone; the central program page is used; the address answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "9585": {
+      "url": "https://www.uni-bremen.de/en/studies/orientation-application/offered-study-program/dbs/study/management-information-systems-master",
+      "found": "2026-12-15, web search: the faculty page moved; the central program page is used; the address answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "4195": {
+      "url": "https://www.neuroschool-tuebingen.de/master/comp-neurosci-neural-inf-process/",
+      "found": "2026-12-15, web search: Neural Information Processing was renamed Computational Neuroscience (2023 reaccreditation); the address answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "3961": {
+      "url": "https://www.th-koeln.de/en/academics/automation--it-master_6815.php",
+      "found": "2026-12-15, web search: the old master-ait.de site is replaced by the TH Köln program page; the address answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "6362": {
+      "url": "https://www.srh-university.de/en/master/engineering-sustainable-technology-management-industry-40-automation-robotics-3d-manufacturing/e/",
+      "found": "2026-12-15, web search: DAAD links to an SRH advertising page (/en/plp/...) with no requirements and no links; this is the program's own page under /en/master/; it answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "6364": {
+      "url": "https://www.srh-university.de/en/master/engineering-and-sustainable-technology-management-smart-building-technologies/e/",
+      "found": "2026-12-15, web search: DAAD links to an SRH advertising page (/en/plp/...) with no requirements and no links; this is the program's own page under /en/master/; it answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "4832": {
+      "url": "https://www.srh-university.de/en/master/engineering-for-renewable-energy-water-and-waste-management/e/n/",
+      "found": "2026-12-15, web search: DAAD links to an SRH advertising page (/en/plp/...) with no requirements and no links; this is the program's own page under /en/master/; it answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "4343": {
+      "url": "https://www.srh-university.de/en/master/information-technology-information-technology/i/",
+      "found": "2026-12-15, web search: DAAD links to an SRH advertising page (/en/plp/...) with no requirements and no links; this is the program's own page under /en/master/; it answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "4886": {
+      "url": "https://www.srh-university.de/en/master/applied-data-science-and-artificial-intelligence/i/",
+      "found": "2026-12-15, web search: DAAD links to an SRH advertising page (/en/plp/...) with no requirements and no links; this is the program's own page under /en/master/; it answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "6361": {
+      "url": "https://www.srh-university.de/en/master/engineering-and-sustainable-technology-management-mobility-and-automotive-industry/e/",
+      "found": "2026-12-15, web search: DAAD links to an SRH advertising page (/en/plp/...) with no requirements and no links; this is the program's own page under /en/master/; it answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "11187": {
+      "url": "https://www.srh-university.de/en/master/industrial-biotechnology-and-bioengineering/e/",
+      "found": "2026-12-15, web search: DAAD links to an SRH advertising page (/en/plp/...) with no requirements and no links; this is the program's own page under /en/master/; it answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "3981": {
+      "url": "https://www.srh-university.de/en/master/applied-computer-science/i/",
+      "found": "2026-12-15, web search: DAAD links to an SRH advertising page (/en/plp/...) with no requirements and no links; this is the program's own page under /en/master/; it answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "7730": {
+      "url": "https://www.srh-university.de/en/master/architecture-design-for-the-built-environment/a/",
+      "found": "2026-12-15, web search: DAAD links to an SRH advertising page (/en/plp/...) with no requirements and no links; this is the program's own page under /en/master/; it answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "10502": {
+      "url": "https://www.srh-university.de/en/master/artificial-intelligence-ai-in-business/b/",
+      "found": "2026-12-15, web search: DAAD links to an SRH advertising page (/en/plp/...) with no requirements and no links; this is the program's own page under /en/master/; it answered HTTP 200 on 2026-12-15",
+      "checked": false
+    },
+    "9077": {
+      "url": "https://www.srh-university.de/en/master/computer-science-big-data-artificial-intelligence/i/",
+      "found": "2026-12-15, web search: DAAD links to an SRH advertising page (/en/plp/...) with no requirements and no links; this is the program's own page under /en/master/; it answered HTTP 200 on 2026-12-15",
+      "checked": false
     }
   }
 }
