@@ -8,6 +8,7 @@ import { Prisma, PrismaClient } from '../generated/prisma/client';
 import { ParsedProgram } from './daad.parser';
 import { applyReading, Reading } from './daad.reading';
 import { ProgramTopics } from './daad.topics';
+import { institutionKind } from '../programs/institution-kind';
 
 export interface DaadProgramInput {
   id: number;
@@ -73,18 +74,25 @@ async function universityId(
   if (cached) return cached;
   const existing = await tx.university.findFirst({
     where: { name, city },
-    select: { id: true, website: true },
+    select: { id: true, website: true, type: true, kind: true },
   });
-  if (existing && !existing.website && website)
-    await tx.university.update({
-      where: { id: existing.id },
-      data: { website },
-    });
+  if (existing) {
+    // GM-69: the group follows from the stored DAAD type and the name, so it is set again here
+    // when a rule changed since the row was made.
+    const kind = institutionKind(existing.type, name);
+    const fillWebsite = !existing.website && website;
+    if (fillWebsite || kind !== existing.kind)
+      await tx.university.update({
+        where: { id: existing.id },
+        data: { ...(fillWebsite && { website }), kind },
+      });
+  }
+  const type = input.topics.universityType;
   const id =
     existing?.id ??
     (
       await tx.university.create({
-        data: { name, city, website, type: input.topics.universityType },
+        data: { name, city, website, type, kind: institutionKind(type, name) },
         select: { id: true },
       })
     ).id;

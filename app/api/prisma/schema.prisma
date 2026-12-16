@@ -33,6 +33,17 @@ enum UniversityType {
   unknown
 }
 
+// GM-69: the finer group a student filters by. DAAD only says university or applied sciences, so
+// the rest comes from the name (src/programs/institution-kind.ts). A name no rule knows is unknown.
+enum InstitutionKind {
+  research_university
+  technical_university
+  applied_sciences
+  technische_hochschule
+  dual
+  unknown
+}
+
 enum GraduationStatus {
   graduated
   final_year
@@ -352,6 +363,8 @@ model University {
   city    String?
   website String?
   type    UniversityType @default(unknown)
+  // GM-69: a real column because the programs page filters on it.
+  kind    InstitutionKind @default(unknown)
 
   programs Program[]
 
