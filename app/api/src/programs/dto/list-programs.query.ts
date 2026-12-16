@@ -10,7 +10,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { Intake, UniversityType } from '../../generated/prisma/client';
+import { InstitutionKind, UniversityType } from '../../generated/prisma/client';
 import { CATEGORY_CS, CATEGORY_ENGINEERING } from '../taxonomy';
 
 // How a program is taught, the way a student thinks about it. English only matters most
@@ -22,6 +22,18 @@ export const LANGUAGE_FILTERS = [
 ] as const;
 
 export const CATEGORIES = [CATEGORY_CS, CATEGORY_ENGINEERING] as const;
+
+// GM-69: "winter" = can start in winter (programs with both terms too), "both" = offers both.
+export const INTAKE_FILTERS = ['winter', 'summer', 'both'] as const;
+
+// GM-69: DAAD's own tuition buckets, copied from its search form on 2026-12-16 ("no fees", "up to
+// 500 EUR per semester", "up to 5000 ...", "up to 10000 ..."). "Up to" includes free programs.
+export const TUITION_FILTERS = [
+  'none',
+  'max500',
+  'max5000',
+  'max10000',
+] as const;
 
 // A repeatable parameter (?intake=winter&intake=summer): one value arrives as text, two as
 // a list, so we always wrap it into a list before validating.
@@ -55,14 +67,30 @@ export class ListProgramsQuery {
 
   @IsOptional()
   @Transform(toList)
-  @IsEnum(Intake, { each: true })
-  intake?: Intake[];
+  @IsIn(INTAKE_FILTERS, {
+    each: true,
+    message: `intake must be one of: ${INTAKE_FILTERS.join(', ')}`,
+  })
+  intake?: (typeof INTAKE_FILTERS)[number][];
 
   // University or university of applied sciences (the parameter is called "type").
   @IsOptional()
   @Transform(toList)
   @IsEnum(UniversityType, { each: true })
   type?: UniversityType[];
+
+  // GM-69: the finer group (TU, TH, UAS...), repeatable. Several mean any of them.
+  @IsOptional()
+  @Transform(toList)
+  @IsEnum(InstitutionKind, { each: true })
+  kind?: InstitutionKind[];
+
+  // GM-69: tuition for applicants from outside the EU (the Egyptian row), one bucket.
+  @IsOptional()
+  @IsIn(TUITION_FILTERS, {
+    message: `tuition must be one of: ${TUITION_FILTERS.join(', ')}`,
+  })
+  tuition?: (typeof TUITION_FILTERS)[number];
 
   // Free text, matched against the program name and the university name.
   @IsOptional()

@@ -1,8 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { LANGUAGE_FILTERS, ListProgramsQuery } from './dto/list-programs.query';
+import {
+  LANGUAGE_FILTERS,
+  ListProgramsQuery,
+  TUITION_FILTERS,
+} from './dto/list-programs.query';
 import { openQuestionsOf } from './open-questions';
+import { filterParts, tuitionPart } from './program-filters';
+import { containsPattern, foldSql } from './search-fold';
 import {
   buildUniversityDocuments,
   type UniversityDocuments,
@@ -39,7 +45,15 @@ export const listSelect = {
   startTerms: true,
   durationSemesters: true,
   verificationStatus: true,
-  university: { select: { id: true, name: true, city: true, type: true } },
+  university: {
+    select: { id: true, name: true, city: true, type: true, kind: true },
+  },
+  // GM-69: the tuition rows, so the card can say when the tuition for Egyptians is unknown
+  // (the page picks the Egyptian row, as on the detail page).
+  fees: {
+    where: { kind: 'tuition' },
+    select: { applicantGroup: true, status: true, amount: true },
+  },
   // Only a confirmed admission test (status yes) is shown as a tag on the card.
   requirements: {
     where: { type: 'admission_test', status: 'yes' },
@@ -142,48 +156,73 @@ export class ProgramsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(query: ListProgramsQuery) {
-    const { category, specialty, language, intake, type, q, page, limit } =
-      query;
+    const { category, specialty, language, type, q, page, limit } = query;
+
+    // GM-69: search ignores umlauts and accents ("munchen" finds "München"), so it runs as SQL
+    // first and gives the ids it found.
+    const searchIds = q ? await this.searchIds(q) : undefined;
+    // GM-69: institution group, start term and tuition can be unknown for a program.
+    const parts = filterParts(query);
 
     // Only the filters the caller sent become conditions. Several filters mean AND.
-    const where: Prisma.ProgramWhereInput = {
+    const base: Prisma.ProgramWhereInput = {
       // Programs DAAD no longer lists are hidden, never deleted (GM-28d).
       delistedAt: null,
       ...(category && { category }),
       ...(specialty && { specialties: { hasSome: specialty } }),
       ...(language && LANGUAGE_CONDITION[language]),
-      // Several intakes mean "starts in any of them" (OR), unlike different filters (AND).
-      ...(intake && { startTerms: { hasSome: intake } }),
       ...(type && { university: { type: { in: type } } }),
-      // Search matches the program name or the university name, ignoring case.
-      ...(q && {
-        OR: [
-          { name: { contains: q, mode: 'insensitive' } },
-          { university: { name: { contains: q, mode: 'insensitive' } } },
-        ],
-      }),
+      ...(searchIds && { id: { in: searchIds } }),
+    };
+    // Shown: what matches OR is unknown (never hidden). Matched: only what surely matches.
+    const where: Prisma.ProgramWhereInput = parts.length
+      ? { ...base, AND: parts.map((p) => ({ OR: [p.match, p.unknown] })) }
+      : base;
+    const matchedWhere: Prisma.ProgramWhereInput = {
+      ...base,
+      AND: parts.map((p) => p.match),
     };
 
-    // One round trip for both queries. Postgres defaults to read committed, so each query
-    // sees what is committed when it starts: a row added between the two could make total
+    // One round trip for the queries. Postgres defaults to read committed, so each query
+    // sees what is committed when it starts: a row added between them could make total
     // and page disagree by one. That is fine here, data only changes on seed or import.
-    const [total, data] = await this.prisma.$transaction([
+    const [total, data, matched] = await this.prisma.$transaction([
       this.prisma.program.count({ where }),
       this.prisma.program.findMany({
         where,
         select: listSelect,
         // name alone can tie, so id breaks the tie: pages never repeat or skip a row
-        // name alone can tie, so id breaks the tie: pages never repeat or skip a row
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
         skip: (page - 1) * limit,
         take: limit,
       }),
+      // Without such a filter nothing can be unknown, so no third count is needed.
+      ...(parts.length
+        ? [this.prisma.program.count({ where: matchedWhere })]
+        : []),
     ]);
 
     return {
       data,
-      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+        // GM-69: how many of `total` are shown because a filtered value is unknown.
+        unknown: parts.length ? total - matched : 0,
+      },
     };
+  }
+
+  // GM-69: the ids of the programs whose name, or whose university's name, contains the search
+  // text, with umlauts and accents folded the same way on both sides (search-fold.ts).
+  private async searchIds(q: string): Promise<string[]> {
+    const pattern = containsPattern(q);
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
+      select p.id from program p join university u on u.id = p.university_id
+      where ${foldSql('p.name')} like ${pattern} or ${foldSql('u.name')} like ${pattern}`);
+    return rows.map((r) => r.id);
   }
 
   // The options for the filter controls, with how many programs each has. Counts are over
@@ -194,12 +233,13 @@ export class ProgramsService {
       select: {
         category: true,
         specialties: true,
-        university: { select: { type: true } },
+        university: { select: { type: true, kind: true } },
       },
     });
 
     const categories = new Map<string, Map<string, number>>();
     const types = new Map<string, number>();
+    const kinds = new Map<string, number>();
     for (const p of programs) {
       const specialties =
         categories.get(p.category!) ?? new Map<string, number>();
@@ -207,7 +247,22 @@ export class ProgramsService {
         specialties.set(s, (specialties.get(s) ?? 0) + 1);
       categories.set(p.category!, specialties);
       types.set(p.university.type, (types.get(p.university.type) ?? 0) + 1);
+      kinds.set(p.university.kind, (kinds.get(p.university.kind) ?? 0) + 1);
     }
+
+    // GM-69: tuition counts use the very conditions of the filter (program-filters.ts), so the
+    // number on a pill is the number of programs it surely gives. Unknown ones are counted apart.
+    const inScope = { category: { not: null }, delistedAt: null };
+    const tuitionCounts = await this.prisma.$transaction([
+      ...TUITION_FILTERS.map((bucket) =>
+        this.prisma.program.count({
+          where: { ...inScope, AND: [tuitionPart(bucket).match] },
+        }),
+      ),
+      this.prisma.program.count({
+        where: { ...inScope, AND: [tuitionPart('none').unknown] },
+      }),
+    ]);
 
     const byValue = (a: { value: string }, b: { value: string }) =>
       a.value.localeCompare(b.value);
@@ -224,6 +279,14 @@ export class ProgramsService {
       types: [...types]
         .map(([value, count]) => ({ value, count }))
         .sort(byValue),
+      kinds: [...kinds]
+        .map(([value, count]) => ({ value, count }))
+        .sort(byValue),
+      tuition: TUITION_FILTERS.map((value, i) => ({
+        value,
+        count: tuitionCounts[i],
+      })),
+      tuitionUnknown: tuitionCounts[TUITION_FILTERS.length],
     };
   }
 

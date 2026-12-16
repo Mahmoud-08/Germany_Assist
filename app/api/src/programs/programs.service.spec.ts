@@ -16,6 +16,8 @@ describe('ProgramsService', () => {
       findUnique: jest.fn(),
     },
     extraction: { findFirst: jest.fn() },
+    // GM-69: the umlaut search runs as SQL and gives program ids
+    $queryRaw: jest.fn(),
     // the real $transaction receives the already-started queries and waits for all of them
     $transaction: jest.fn((queries: Promise<unknown>[]) =>
       Promise.all(queries),
@@ -90,18 +92,22 @@ describe('ProgramsService', () => {
       });
     });
 
-    it('searches program name or university name, ignoring case', async () => {
-      await service.findAll(query({ q: 'bonn' }));
+    it('searches with umlauts folded, then keeps only the programs it found', async () => {
+      prisma.$queryRaw.mockResolvedValue([{ id: 'p1' }, { id: 'p2' }]);
 
+      await service.findAll(query({ q: 'München' }));
+
+      // the typed text arrives folded, as a parameter (never pasted into the SQL)
+      const [sql] = prisma.$queryRaw.mock.calls[0] as [{ values: unknown[] }];
+      expect(sql.values).toContain('%munchen%');
       expect(prisma.program.count).toHaveBeenCalledWith({
-        where: {
-          delistedAt: null,
-          OR: [
-            { name: { contains: 'bonn', mode: 'insensitive' } },
-            { university: { name: { contains: 'bonn', mode: 'insensitive' } } },
-          ],
-        },
+        where: { delistedAt: null, id: { in: ['p1', 'p2'] } },
       });
+    });
+
+    it('does not run the search SQL without a search text', async () => {
+      await service.findAll(query());
+      expect(prisma.$queryRaw).not.toHaveBeenCalled();
     });
 
     it('english_only means has English and does not have German', async () => {
@@ -147,19 +153,56 @@ describe('ProgramsService', () => {
           where: {
             delistedAt: null,
             teachingLanguages: { hasEvery: ['English', 'German'] },
-            startTerms: { hasSome: ['winter', 'summer'] },
+            // GM-69: matches OR unknown, so a program with no start term is not hidden
+            AND: [
+              {
+                OR: [
+                  {
+                    OR: [
+                      { startTerms: { has: 'winter' } },
+                      { startTerms: { has: 'summer' } },
+                    ],
+                  },
+                  { startTerms: { isEmpty: true } },
+                ],
+              },
+            ],
           },
         }),
       );
     });
 
     it('uses the same conditions for the count and for the page', async () => {
-      await service.findAll(query({ intake: ['winter'] }));
+      await service.findAll(query({ kind: ['dual'] }));
 
-      const where = { delistedAt: null, startTerms: { hasSome: ['winter'] } };
+      const where = {
+        delistedAt: null,
+        AND: [
+          {
+            OR: [
+              { university: { kind: { in: ['dual'] } } },
+              { university: { kind: 'unknown' } },
+            ],
+          },
+        ],
+      };
       expect(prisma.program.count).toHaveBeenCalledWith({ where });
       expect(prisma.program.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ where }),
+      );
+    });
+
+    it('counts how many shown programs are there only because a value is unknown', async () => {
+      // first count: shown (match or unknown), second count: surely matching
+      prisma.program.count.mockResolvedValueOnce(10).mockResolvedValueOnce(7);
+
+      const result = await service.findAll(query({ tuition: 'none' }));
+
+      expect(prisma.program.count).toHaveBeenLastCalledWith({
+        where: { delistedAt: null, AND: [expect.any(Object)] },
+      });
+      expect(result.meta).toEqual(
+        expect.objectContaining({ total: 10, unknown: 3 }),
       );
     });
 
@@ -183,7 +226,7 @@ describe('ProgramsService', () => {
 
       expect(result).toEqual({
         data: [{ id: 'a' }],
-        meta: { page: 3, limit: 2, total: 5, totalPages: 3 },
+        meta: { page: 3, limit: 2, total: 5, totalPages: 3, unknown: 0 },
       });
     });
 
@@ -203,17 +246,17 @@ describe('ProgramsService', () => {
         {
           category: 'Computer Science',
           specialties: ['Artificial Intelligence', 'Data Science'],
-          university: { type: 'university' },
+          university: { type: 'university', kind: 'technical_university' },
         },
         {
           category: 'Computer Science',
           specialties: ['Artificial Intelligence'],
-          university: { type: 'applied_sciences' },
+          university: { type: 'applied_sciences', kind: 'unknown' },
         },
         {
           category: 'Engineering',
           specialties: ['Civil Engineering'],
-          university: { type: 'university' },
+          university: { type: 'university', kind: 'research_university' },
         },
       ]);
 
@@ -239,6 +282,19 @@ describe('ProgramsService', () => {
           { value: 'applied_sciences', count: 1 },
           { value: 'university', count: 2 },
         ],
+        kinds: [
+          { value: 'research_university', count: 1 },
+          { value: 'technical_university', count: 1 },
+          { value: 'unknown', count: 1 },
+        ],
+        // the count mock answers 5 for every bucket and for the unknown ones
+        tuition: [
+          { value: 'none', count: 5 },
+          { value: 'max500', count: 5 },
+          { value: 'max5000', count: 5 },
+          { value: 'max10000', count: 5 },
+        ],
+        tuitionUnknown: 5,
       });
     });
   });

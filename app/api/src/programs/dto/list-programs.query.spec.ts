@@ -58,9 +58,32 @@ describe('ListProgramsQuery', () => {
   it('rejects an unknown intake with the allowed values in the message', async () => {
     const { messages } = await check({ intake: 'autumn' });
 
-    expect(messages).toEqual([
-      'each value in intake must be one of the following values: winter, summer',
-    ]);
+    expect(messages).toEqual(['intake must be one of: winter, summer, both']);
+  });
+
+  it('accepts the GM-69 filters: group (repeatable), both terms, a tuition bucket', async () => {
+    const { dto, messages } = await check({
+      kind: 'technische_hochschule',
+      intake: 'both',
+      tuition: 'max5000',
+    });
+
+    expect(messages).toEqual([]);
+    expect(dto.kind).toEqual(['technische_hochschule']);
+    expect(dto.intake).toEqual(['both']);
+  });
+
+  it.each([
+    [
+      { tuition: 'cheap' },
+      'tuition must be one of: none, max500, max5000, max10000',
+    ],
+    [
+      { kind: 'tu' },
+      'each value in kind must be one of the following values: research_university, technical_university, applied_sciences, technische_hochschule, dual, unknown',
+    ],
+  ])('rejects %j', async (plain, expected) => {
+    expect((await check(plain)).messages).toEqual([expected]);
   });
 
   it('rejects an unsupported language and lists the supported ones', async () => {
