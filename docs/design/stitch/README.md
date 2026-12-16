@@ -13,6 +13,6 @@ shows only what the API returns, with its source. Never copy a fact from these f
 | `2-program-search.html` | Program search | `ProgramListPage`, `ProgramCard`, filters |
 | `3-program-detail.html` | Program detail | `ProgramDetailPage` |
 | `4-document-checklist.html` | Document checklist | `ChecklistPage` (no status tracking until GM-43) |
-| `5-application-timeline.html` | Timeline | not built yet (needs the timeline engine, GM-44/45) |
+| `5-application-timeline.html` | Timeline | `TimelinePage` (GM-45, layout only) |
 
 Open a file in a browser to see it. It loads Tailwind and fonts from the internet.
