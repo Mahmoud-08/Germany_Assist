@@ -170,12 +170,13 @@ export function buildTimeline(input: TimelineInput): Timeline {
       const headline = plan(required, closes);
       const withConditional = plan(all, closes);
 
-      // Required steps take their dates from the headline plan, conditional steps from the plan
-      // that includes them.
+      // The DATES of every step come from the plan that includes the conditional steps. It only
+      // differs for a step a conditional one waits for: the anabin checks tell you whether you
+      // need the ZAB statement, so they must be finished before its 90 days start. The VERDICT
+      // below still counts the required steps only.
       for (const c of all) {
-        const source = c.status === 'required' ? headline : withConditional;
-        const start = source.startBy.get(c.step.key)!;
-        const finish = source.finishBy.get(c.step.key)!;
+        const start = withConditional.startBy.get(c.step.key)!;
+        const finish = withConditional.finishBy.get(c.step.key)!;
         const current = best.get(c.step.key);
         if (!current || start < current.start) {
           best.set(c.step.key, { start, finish, program: program.id });

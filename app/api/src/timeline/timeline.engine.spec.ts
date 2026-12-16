@@ -310,6 +310,26 @@ describe('buildTimeline: conditional steps', () => {
     expect(byKey(t, 'stamp').startBy).toBe('2027-05-20');
   });
 
+  it('dates a required step early enough for the conditional step that waits for it', () => {
+    const t = run({
+      checklist: checklist(
+        kept('check', { phase_order: 5 }),
+        kept(
+          'zab',
+          { estimated_days: 90, phase_order: 5, depends_on: ['check'] },
+          [],
+          'conditional',
+        ),
+        kept('apply', { estimated_days: 42, phase_order: 20 }),
+      ),
+    });
+    expect(byKey(t, 'zab').startBy).toBe('2027-04-16');
+    expect(byKey(t, 'check').finishBy).toBe('2027-04-16');
+    expect(byKey(t, 'apply').startBy).toBe('2027-06-03');
+    // The verdict still counts the required steps only.
+    expect(t.programs[0].schedule!.latestStart).toBe('2027-06-03');
+  });
+
   it('has no "if" summary when nothing is conditional', () => {
     expect(
       run({ checklist: chain() }).programs[0].ifConditionalApply,
@@ -498,6 +518,11 @@ describe('buildTimeline with the real Egypt content', () => {
     expect(p.schedule!.latestStart).toBe('2027-05-20');
     expect(p.ifConditionalApply!.latestStart).toBe(
       toIso(toDayNumber('2027-07-15') - 90),
+    );
+
+    // The anabin checks come before the ZAB statement, so they are dated before it starts.
+    expect(byKey(t, 'a2_anabin_degree').finishBy).toBe(
+      byKey(t, 'a3_zab_statement').startBy,
     );
 
     // Steps with no time in the content are flagged, not guessed.

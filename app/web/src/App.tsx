@@ -14,6 +14,7 @@ import { ProgramDetailPage } from './pages/ProgramDetailPage';
 import { ProgramListPage } from './pages/ProgramListPage';
 import { RecoveryCodePage } from './pages/RecoveryCodePage';
 import { RegisterPage } from './pages/RegisterPage';
+import { TimelinePage } from './pages/TimelinePage';
 
 // Every page is nested in AppShell (header, navigation, footer); AppShell shows the open page
 // where it puts <Outlet />. GM-64: "/" is the landing page, the program list moved to /programs.
@@ -27,6 +28,7 @@ function App() {
         {/* Your own data: needs an account (GM-42). Logged out, these send you to /login. */}
         <Route element={<RequireAuth />}>
           <Route path="/checklist" element={<ChecklistPage />} />
+          <Route path="/timeline" element={<TimelinePage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/matches" element={<MatchesPage />} />
           <Route path="/account" element={<AccountPage />} />

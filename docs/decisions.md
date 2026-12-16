@@ -535,6 +535,17 @@
 - **The percentage is computed in the web (`lib/progress-math.ts`), pure and tested.** Reason: plain deterministic code, no AI, and the checklist it counts over is already in the page.
 - **The two stamp steps are alternatives: tick one, the other locks, and the pair counts as ONE step (owner, 2026-12-15).** Reason: every student needs exactly one of them, we just do not know which (we do not classify universities), so "0 of 2" was wrong and a student could tick both. Built as a content field `choose_one` (same value on both steps, stored as `details.chooseOne`, a group needs at least two members). The web locks the other box and the API refuses the second tick with a 409, so the rule holds even if the web is bypassed. Un-ticking frees the other.
 
+## GM-45 Timeline page and calendar export (2026-12-16)
+- **The calendar file is built in the browser, with no new endpoint.** Reason: the page already has every date, and a text file needs no server.
+- **The page calls `/checklist` for titles and names and `/timeline` for dates, instead of adding them to the timeline answer.** Reason: no API change, and both are built by the same checklist engine.
+- **One calendar event per step, on the day to act.** Reason: start and finish events for every step would fill the calendar; the finish date is in the description.
+- **A late step goes on today as "Start now", with the real date in the description.** Reason: an event in the past is never seen.
+- **No yearly repeat.** Reason: next year's deadlines are not published, and repeating this year's would invent dates.
+- **The intake switch is in the URL and does not change the profile; without a saved intake it shows winter and says so.** Reason: looking at the other intake should not rewrite what you told us.
+- **Every step's dates come from the plan WITH the conditional steps; the verdict still uses required steps only (changes the GM-44 rule, owner).** Reason: the anabin checks tell you whether you need the ZAB statement, so dating them as if it did not exist showed them three months after it had to start.
+- **Dates on screen are formatted in UTC.** Reason: a plain date is midnight UTC, which is the day before in a timezone west of Greenwich.
+- **The phone navigation wraps instead of scrolling sideways.** Reason: with a fifth link, Profile was off the screen.
+
 ## GM-44 Timeline engine (2026-12-15)
 - **Only the application phases (5, 10, 20) get dates; the visa chain (30 and 40) comes back as `afterAdmission`, no dates (owner).** Reason: those steps wait for the admission date, which nobody knows yet. Dating them would need a made-up semester start, and a made-up date breaks the trust rule.
 - **A step with an unknown duration counts as 0 days and is flagged; "impossible" is only said when the known times alone do not fit (owner).** Reason: today only 5 of the 12 application steps have a time (ZAB 90, stamp 14, high-school certificate 1, uni-assist 42 twice). Refusing to plan would give almost no timeline; guessing would break the trust rule. Every plan carries a `duration_unknown` conflict listing those steps, so the UI can say "the real start-by date may be earlier". For GM-45: such a step has `durationDays: null` and its `startBy` is just its `finishBy`, so show "finish by", not "start by".

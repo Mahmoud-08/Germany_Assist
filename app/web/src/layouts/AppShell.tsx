@@ -11,6 +11,7 @@ const NAV = [
   { to: '/programs', label: 'Programs' },
   { to: '/matches', label: 'Matches' },
   { to: '/checklist', label: 'Checklist' },
+  { to: '/timeline', label: 'Timeline' },
   { to: '/profile', label: 'Profile' },
 ];
 
@@ -28,7 +29,7 @@ export function AppShell() {
           <Logo />
           <nav
             aria-label="Main"
-            className="order-last flex w-full gap-5 overflow-x-auto md:order-none md:w-auto md:gap-6"
+            className="order-last flex w-full flex-wrap gap-x-5 gap-y-2 md:order-none md:w-auto md:gap-x-6"
           >
             {NAV.map(({ to, label }) => (
               <NavLink key={to} to={to} className={navLink}>
