@@ -286,6 +286,8 @@ steps:
     where: Online, My assist
     cost: { min: 75, max: 75, currency: EUR }
     estimated_days: 42
+    # GM-44: uni-assist asks for certificates stamped by the issuing institution (see the tips), so the timeline plans the stamp first.
+    depends_on: [s1_university_stamp]
     applies_to: Programs that use uni-assist (check per program)
     when: { route: [uni_assist] }
     tips:
@@ -318,6 +320,7 @@ steps:
     where: Online, My assist, then the university's own application site
     cost: { min: 75, max: 75, currency: EUR }
     estimated_days: 42
+    depends_on: [s1_university_stamp]
     applies_to: Programs where the university asks for a VPD (check per program)
     when: { route: [uni_assist, unknown] }
     tips:

@@ -11,6 +11,7 @@ import { ProfileModule } from './profile/profile.module';
 import { MatchingModule } from './matching/matching.module';
 import { AuthModule } from './auth/auth.module';
 import { MeModule } from './me/me.module';
+import { TimelineModule } from './timeline/timeline.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { MeModule } from './me/me.module';
     PrismaModule,
     ProgramsModule,
     ChecklistModule,
+    TimelineModule,
     ProfileModule,
     MatchingModule,
     AuthModule,

@@ -12,5 +12,6 @@ import { CONTENT } from './checklist.tokens';
     ChecklistService,
     { provide: CONTENT, useFactory: () => getContent() },
   ],
+  exports: [ChecklistService], // the timeline builds on the checklist (GM-44)
 })
 export class ChecklistModule {}
