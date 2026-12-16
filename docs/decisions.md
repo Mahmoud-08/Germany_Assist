@@ -495,3 +495,15 @@
 - **The Chrome fallback uses `playwright-core` with the installed Chrome (14 MB), not full Playwright (about 150 MB).** PDFs never go through Chrome. Reason: Chrome's PDF viewer gave back the viewer instead of the file (8 "Invalid PDF structure" in the first real run).
 - **Every page version records how it was obtained: `fetch`, `browser` or `manual`.** Reason: a page saved by a person must always be visible as such.
 - **Status and failures are computed from the database each time (`programs:status`), never kept in a file.** Reason: it stays right after a crash or a re-run.
+
+## GM-69: program filters
+
+- **A fee filter after all (reverses "No fee filter" from GM-13b).** Reason: the owner asked for it; and the data shows fees do differ for Egyptians (non-EU 500 EUR at several Bavarian THs, up to 10,000 elsewhere).
+- **Tuition buckets are DAAD's own (no fees, up to 500, 5000, 10000 EUR per semester), read from its live search form on 2026-12-16, not invented.** "Up to" includes free programs, as the words say.
+- **A program whose filtered value is unknown stays in the results, tagged, and the count says how many.** Reason: trust over completeness; hiding it would tell the student it does not fit, which we do not know.
+- **University type: DAAD's type is the authority, the name only splits it; a name no rule knows is "unknown".** Reason: DAAD does not separate TU from Universität or TH from FH, and a guessed group would mislead. 14 names stay unknown.
+- **The group is a real column (`university.kind`), set by plain code at sync time.** Reason: fields used for filtering are real columns, and the rules can be tested against every real name.
+- **Search folds umlauts the same way on both sides, in plain SQL, not with the `unaccent` extension.** Reason: no migration for an extension, and `unaccent` alone would not make "muenchen" find "München".
+- **Desktop filters are a sticky sidebar, not a top bar.** Reason: six groups of pills do not fit in one bar without hiding them in dropdowns.
+- **The mobile sheet is the browser's own `<dialog>`, no new package.** Reason: it already keeps focus inside and closes on Esc.
+
