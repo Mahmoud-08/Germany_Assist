@@ -12,14 +12,18 @@ import { ShortlistButton } from './ShortlistButton';
 // `children` sits under the card's details: the matches page puts the reasons there.
 // `titleLevel` is the heading level of the program name: 2 on the list page, 3 on the matches
 // page where the group headings (Eligible, ...) are the h2s above the cards.
+// `notes` (GM-69): what this card does not know for the filters that are on ("Tuition not known").
+// The program is listed because an unknown is never hidden; the note says why it is here.
 export function ProgramCard({
   program,
   children,
   titleLevel = 2,
+  notes = [],
 }: {
   program: ProgramListItem;
   children?: ReactNode;
   titleLevel?: 2 | 3;
+  notes?: string[];
 }) {
   const { university } = program;
   const Title = `h${titleLevel}` as const;
@@ -62,6 +66,11 @@ export function ProgramCard({
             {program.requirements.length > 0 && (
               <span className="badge badge-test">Admission test</span>
             )}
+            {notes.map((note) => (
+              <span key={note} className="badge badge-conditional">
+                {note}
+              </span>
+            ))}
           </div>
         </header>
 

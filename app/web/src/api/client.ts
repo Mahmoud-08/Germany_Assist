@@ -28,14 +28,34 @@ export interface ProgramListItem {
   startTerms: string[];
   durationSemesters: number | null;
   verificationStatus: VerificationStatus;
-  university: { id: string; name: string; city: string; type: string };
+  university: {
+    id: string;
+    name: string;
+    city: string;
+    type: string;
+    // GM-69: the filter group (technical_university, technische_hochschule...), or 'unknown'.
+    kind: string;
+  };
+  // GM-69: the tuition rows only, so the card can tell when tuition for Egyptians is unknown.
+  fees: Array<{
+    applicantGroup: ApplicantGroup;
+    status: YesNoUnknown;
+    amount: string | null;
+  }>;
   // Only confirmed admission tests (status yes) come back, so any entry means "has a test".
   requirements: Array<{ value: { kind?: string } | null }>;
 }
 
 export interface ProgramsPage {
   data: ProgramListItem[];
-  meta: { page: number; limit: number; total: number; totalPages: number };
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    // GM-69: how many of `total` are shown only because a filtered value is unknown.
+    unknown: number;
+  };
 }
 
 // The filters the API accepts on GET /programs. Empty ones are left out of the URL.
@@ -46,6 +66,9 @@ export interface ProgramFilters {
   language?: string;
   intake?: string;
   type?: string;
+  // GM-69
+  kind?: string[];
+  tuition?: string;
   q?: string;
   page?: number;
 }
@@ -58,6 +81,10 @@ export interface FilterOption {
 export interface FilterOptions {
   categories: Array<FilterOption & { specialties: FilterOption[] }>;
   types: FilterOption[];
+  // GM-69
+  kinds: FilterOption[];
+  tuition: FilterOption[];
+  tuitionUnknown: number;
 }
 
 // A 400 from the API names the fields that are wrong: { "gpa": ["..."], "english.score": ["..."] }.

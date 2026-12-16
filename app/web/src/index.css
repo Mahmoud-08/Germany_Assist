@@ -293,6 +293,48 @@
     @apply rounded-full border-ubahn-gold bg-ubahn-gold px-3 text-on-gold;
   }
 
+  /* GM-69: program filters as pill toggles. A pressed pill uses the same gold as the chips and
+     the active step. `aria-pressed` is both the state for screen readers and the style hook. */
+  .filter-group {
+    @apply flex flex-col gap-2 border-0 p-0;
+  }
+  .filter-group legend {
+    @apply mb-2 font-mono text-mono-sm text-on-surface-variant uppercase;
+  }
+  .pills {
+    @apply flex flex-wrap gap-2;
+  }
+  .pill {
+    @apply min-h-9 rounded-full bg-surface-container px-3 text-label-md;
+  }
+  .pill[aria-pressed='true'] {
+    @apply border-ubahn-gold bg-ubahn-gold text-on-gold;
+  }
+  .pill .count {
+    @apply font-mono text-mono-sm opacity-70 tabular-nums;
+  }
+  /* A pill with a hint under its label (university type): a full-width row. */
+  .pill-row {
+    @apply flex w-full flex-col items-start gap-0.5 rounded-lg bg-surface-container px-3 py-2 text-start;
+  }
+  .pill-row[aria-pressed='true'] {
+    @apply border-ubahn-gold bg-ubahn-gold text-on-gold;
+  }
+  .pill-row .hint {
+    @apply text-body-sm opacity-80;
+  }
+  .text-button {
+    @apply min-h-0 border-0 bg-transparent p-0 text-label-md text-primary underline underline-offset-4 hover:border-0 dark:text-ubahn-gold;
+  }
+
+  /* GM-69: the mobile filter sheet, a native <dialog> (Esc closes it, focus stays inside). */
+  .sheet {
+    @apply fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85svh] w-full max-w-none rounded-t-2xl border border-b-0 border-outline-variant bg-surface-low p-0 text-on-surface;
+  }
+  .sheet::backdrop {
+    @apply bg-black/60;
+  }
+
   /* Rows of labelled form controls (program filters, profile questions). */
   .filters {
     @apply grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3;
@@ -402,5 +444,15 @@
   }
   .train-route {
     animation: train-route 6.5s var(--ease-glide) infinite;
+  }
+  /* GM-69: the filter sheet slides up, short (180 ms). */
+  @keyframes sheet-up {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+  .sheet[open] {
+    animation: sheet-up 180ms var(--ease-glide);
   }
 }
