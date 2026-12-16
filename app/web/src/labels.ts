@@ -117,11 +117,14 @@ export function formatDayMonth(
   return name ? `${day} ${name}` : null;
 }
 
+// UTC, because a plain date ('2027-03-03') means midnight UTC: in a timezone west of Greenwich
+// the local time is still the day before.
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
+    timeZone: 'UTC',
   });
 }
 

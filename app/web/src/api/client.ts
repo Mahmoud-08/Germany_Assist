@@ -392,6 +392,83 @@ export async function postChecklist(
   return response.json();
 }
 
+// These types mirror the answer of POST /timeline (app/api/src/timeline/timeline.types.ts).
+// Dates are 'YYYY-MM-DD' strings. The answer has step keys and program ids only: the names and
+// titles come from POST /checklist, which the API's timeline is built from too.
+export type Intake = 'winter' | 'summer';
+
+export type TimelineVerdict =
+  'on_track' | 'tight' | 'impossible' | 'no_deadline';
+
+export interface TimelineConflict {
+  code:
+    | 'known_time_exceeds_deadline' // days = how many days short
+    | 'window_not_open_yet' // date = when applications open
+    | 'no_deadline_dates'
+    | 'duration_unknown'; // stepKeys = steps with no known time
+  stepKeys?: string[];
+  days?: number;
+  date?: string;
+}
+
+export interface TimelineStep {
+  stepKey: string;
+  status: 'required' | 'conditional';
+  state: 'todo' | 'done' | 'not_needed';
+  durationDays: number | null; // null = we do not know how long it takes
+  startBy: string | null;
+  finishBy: string | null;
+  boundBy: string | null; // the program whose deadline forces the date
+  late: boolean;
+}
+
+export interface ScheduleSummary {
+  latestStart: string;
+  slackDays: number; // negative = already late
+  verdict: Exclude<TimelineVerdict, 'no_deadline'>;
+}
+
+export interface TimelineProgramResult {
+  programId: string;
+  deadline: string | null;
+  opensOn: string | null;
+  verdict: TimelineVerdict;
+  schedule: ScheduleSummary | null;
+  ifConditionalApply: ScheduleSummary | null;
+  conflicts: TimelineConflict[];
+}
+
+export interface TimelineResponse {
+  targetIntake: Intake;
+  today: string;
+  tightDays: number;
+  steps: TimelineStep[];
+  programs: TimelineProgramResult[];
+  afterAdmission: string[]; // step keys with no dates
+}
+
+export async function postTimeline(
+  body: {
+    profile: ChecklistProfile;
+    programIds: string[];
+    targetIntake: Intake;
+    doneStepKeys: string[];
+  },
+  signal?: AbortSignal,
+): Promise<TimelineResponse> {
+  const response = await fetch(`${API_URL}/timeline`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (response.status === 404) {
+    throw new NotFoundError((await readError(response)).message);
+  }
+  if (!response.ok) throw await readError(response);
+  return response.json();
+}
+
 // These types mirror the answer of POST /matching (app/api/src/matching/matching.service.ts and
 // matching.types.ts). The reason `code` is for tests and the Arabic switch; the page shows `message`.
 export type Eligibility = 'eligible' | 'partially_eligible' | 'not_eligible';

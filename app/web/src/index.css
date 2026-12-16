@@ -321,6 +321,39 @@
     @apply text-on-surface-variant line-through;
   }
 
+  .badge-late {
+    @apply border-error text-error;
+  }
+
+  /* Timeline (GM-45): a vertical U-Bahn line. Each stop draws its own dot and the piece of line
+     down to the next one, so the line stops at the last dot. */
+  .route > li {
+    @apply relative flex flex-col items-start gap-1 pb-6 ps-8;
+  }
+  .route > li::before {
+    content: '';
+    @apply absolute top-3 -bottom-3 start-[5px] w-1.5 bg-ubahn-gold/40;
+  }
+  .route > li:last-child::before {
+    content: none;
+  }
+  .route > li::after {
+    content: '';
+    @apply absolute top-1 start-0 size-4 rounded-full border-2 border-ubahn-gold bg-surface;
+  }
+  .route > li[data-kind='today']::after {
+    @apply bg-ubahn-gold;
+  }
+  .route > li[data-kind='opens']::after {
+    @apply border-ubahn-green;
+  }
+  .route > li[data-kind='deadline']::after {
+    @apply border-ubahn-red bg-ubahn-red;
+  }
+  .route > li[data-late='true']::after {
+    @apply border-ubahn-red;
+  }
+
   /* Match reasons: one row per requirement, the outcome as a word. */
   .reasons {
     @apply flex flex-col gap-2 self-stretch;

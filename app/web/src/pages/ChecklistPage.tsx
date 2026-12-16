@@ -81,6 +81,7 @@ export function ChecklistPage() {
           and private universities: public ones get the registrar stamp, private
           ones a Higher Education stamp. Do the ones that match your university.
         </p>
+        <Link to="/timeline">When to start each step: see your timeline</Link>
         {checklist && <ProgressSummary checklist={checklist} doneKeys={progress.keys} />}
         {checklist && (
           <PhaseTrack
